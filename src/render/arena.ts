@@ -53,29 +53,29 @@ export function makeProps() {
   propGeometry.can = mergeGeometries(cg)!; return { crate, can };
 }
 
-export function buildArena(): { group: THREE.Group; lamps: THREE.Object3D[] } {
+export function buildArena(): { group: THREE.Group; lamps: THREE.Object3D[]; east: THREE.Object3D; north: THREE.Object3D } {
   const group = new THREE.Group(), H = ARENA.half, add = (gs: THREE.BufferGeometry[], m: THREE.Material, cast = false, receive = true) => { const x = new THREE.Mesh(mergeGeometries(gs)!, m); x.castShadow = cast; x.receiveShadow = receive; x.matrixAutoUpdate = false; group.add(x); return x; };
   const fl = new THREE.PlaneGeometry(H * 2, H * 2); fl.rotateX(-Math.PI / 2); add([fl], new THREE.MeshStandardMaterial({ map: floorTex(), roughness: 0.82, metalness: 0.02 }));
   const wt = wallTex(), wallM = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.8, metalness: 0.15, side: THREE.FrontSide });
   // Walls face inward only, so the camera can look through them from outside.
   const walls = [0, 1, 2, 3].map((i) => { const g = new THREE.PlaneGeometry(H * 2, 5.4); const u = g.attributes.uv!; for (let k = 0; k < u.count; k++) u.setX(k, u.getX(k) * 4); g.translate(0, 2.7, -H); g.rotateY((i * Math.PI) / 2); return g; }); add(walls, wallM);
   const mt = metalTex(), metal = new THREE.MeshStandardMaterial({ map: mt, roughness: 0.5, metalness: 0.55 }), hz = new THREE.MeshStandardMaterial({ map: hazard(), roughness: 0.7 }), paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.12 });
-  const m: THREE.BufferGeometry[] = [], h: THREE.BufferGeometry[] = [], p: THREE.BufferGeometry[] = [];
+  const m: THREE.BufferGeometry[] = [], h: THREE.BufferGeometry[] = [], p: THREE.BufferGeometry[] = [], east: THREE.BufferGeometry[] = [], north: THREE.BufferGeometry[] = [];
   for (const b of BOXES) {
     const { x, y, z } = b.at, k = b.half;
     if (b.look === 'platform') { m.push(box(k.x, 0.05, k.z, x, y * 2 - 0.05, z, 0.8)); h.push(box(0.012, 0.055, k.z, x + k.x + 0.004, y * 2 - 0.055, z, 3), box(k.x, 0.055, 0.012, x, y * 2 - 0.055, z + k.z + 0.004, 3)); p.push(tint(box(k.x - 0.02, y - 0.06, k.z - 0.02, x, y - 0.05, z), '#30383d')); for (let i = -2; i <= 2; i++) p.push(tint(box(0.04, y - 0.05, 0.02, x + i * 1.2, y - 0.04, z + k.z), '#59646b')); }
     if (b.look === 'ramp') { m.push(box(k.x, k.y, k.z, x, y, z, 0.8, 0, RAMP_TILT)); }
-    if (b.look === 'bench') { p.push(tint(box(k.x + 0.05, 0.045, k.z + 0.05, x, y * 2 - 0.045, z), '#8b6238')); for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.push(tint(box(0.045, y - 0.05, 0.045, x + sx * (k.x - 0.06), y - 0.05, z + sz * (k.z - 0.06)), '#2c3236')); p.push(tint(box(k.x - 0.05, 0.02, k.z - 0.08, x, 0.25, z), '#4a4f52'), tint(box(0.18, 0.11, 0.26, x + 0.12, y * 2 + 0.11, z + 0.85), '#b5281c'), tint(box(0.05, 0.02, 0.1, x + 0.12, y * 2 + 0.25, z + 0.85), '#222'), tint(box(0.12, 0.1, 0.08, x - 0.3, y * 2 + 0.1, z - 1), '#3d5a73'), tint(cyl(0.05, 0.12, x - 0.1, y * 2 + 0.06, z + 0.1), '#e7e2d4'), tint(box(0.22, 0.14, 0.2, x + 0.1, 0.41, z - 0.6), '#5b4a34'), tint(box(0.18, 0.1, 0.24, x, 0.37, z + 0.4), '#2f5d46')); }
-    if (b.look === 'lockers') { for (let i = 0; i < 4; i++) { const zz = z - k.z + 0.3 + i * 0.6; p.push(tint(box(k.x, k.y, 0.292, x, y, zz), i === 2 ? '#8a3b22' : '#3f6170'), tint(box(0.008, 0.05, 0.012, x - k.x - 0.008, 1.05, zz + 0.2), '#c9cdd0')); for (let j = 0; j < 4; j++) p.push(tint(box(0.004, 0.008, 0.14, x - k.x - 0.003, 1.62 + j * 0.05, zz), '#1c2528')); } }
+    if (b.look === 'bench') { east.push(tint(box(k.x + 0.05, 0.045, k.z + 0.05, x, y * 2 - 0.045, z), '#8b6238')); for (const sx of [-1, 1]) for (const sz of [-1, 1]) east.push(tint(box(0.045, y - 0.05, 0.045, x + sx * (k.x - 0.06), y - 0.05, z + sz * (k.z - 0.06)), '#2c3236')); east.push(tint(box(k.x - 0.05, 0.02, k.z - 0.08, x, 0.25, z), '#4a4f52'), tint(box(0.18, 0.11, 0.26, x + 0.12, y * 2 + 0.11, z + 0.85), '#b5281c'), tint(box(0.05, 0.02, 0.1, x + 0.12, y * 2 + 0.25, z + 0.85), '#222'), tint(box(0.12, 0.1, 0.08, x - 0.3, y * 2 + 0.1, z - 1), '#3d5a73'), tint(cyl(0.05, 0.12, x - 0.1, y * 2 + 0.06, z + 0.1), '#e7e2d4'), tint(box(0.22, 0.14, 0.2, x + 0.1, 0.41, z - 0.6), '#5b4a34'), tint(box(0.18, 0.1, 0.24, x, 0.37, z + 0.4), '#2f5d46')); }
+    if (b.look === 'lockers') { for (let i = 0; i < 4; i++) { const zz = z - k.z + 0.3 + i * 0.6; east.push(tint(box(k.x, k.y, 0.292, x, y, zz), i === 2 ? '#8a3b22' : '#3f6170'), tint(box(0.008, 0.05, 0.012, x - k.x - 0.008, 1.05, zz + 0.2), '#c9cdd0')); for (let j = 0; j < 4; j++) east.push(tint(box(0.004, 0.008, 0.14, x - k.x - 0.003, 1.62 + j * 0.05, zz), '#1c2528')); } }
     if (b.look === 'pillar') { p.push(tint(box(k.x, k.y, k.z, x, y, z), '#565c5e')); h.push(box(k.x + 0.012, 0.45, k.z + 0.012, x, 0.75, z, 2.2)); }
   }
   // Pegboard with tools, shelves, pipes and a stack of tyres: dressing only, outside the fight.
-  p.push(tint(box(0.03, 0.75, 1.5, H - 0.05, 1.95, -3.2), '#a4814f'));
-  for (let i = 0; i < 7; i++) { const z = -4.4 + i * 0.4, l = 0.16 + ((i * 37) % 10) / 45; p.push(tint(box(0.012, l, 0.02, H - 0.1, 2.05, z), i % 3 ? '#9aa3a8' : '#5d4630'), tint(box(0.02, 0.045, 0.062, H - 0.1, 2.05 + l, z), i % 2 ? '#9aa3a8' : '#a3301c')); }
-  for (const y of [4.3, 4.55]) { const g = cyl(0.06, H * 2, 0, 0, 0, 10); g.rotateZ(Math.PI / 2); g.translate(0, y, -H + 0.12); p.push(tint(g, y > 4.4 ? '#9c4a22' : '#6e7a80')); }
+  east.push(tint(box(0.03, 0.75, 1.5, H - 0.05, 1.95, -3.2), '#a4814f'));
+  for (let i = 0; i < 7; i++) { const z = -4.4 + i * 0.4, l = 0.16 + ((i * 37) % 10) / 45; east.push(tint(box(0.012, l, 0.02, H - 0.1, 2.05, z), i % 3 ? '#9aa3a8' : '#5d4630'), tint(box(0.02, 0.045, 0.062, H - 0.1, 2.05 + l, z), i % 2 ? '#9aa3a8' : '#a3301c')); }
+  for (const y of [4.3, 4.55]) { const g = cyl(0.06, H * 2, 0, 0, 0, 10); g.rotateZ(Math.PI / 2); g.translate(0, y, -H + 0.12); north.push(tint(g, y > 4.4 ? '#9c4a22' : '#6e7a80')); }
   for (let i = 0; i < 4; i++) { const t = new THREE.TorusGeometry(0.27, 0.105, 8, 18); t.rotateX(Math.PI / 2); t.translate(-6.4 + (i % 2) * 0.05, 0.11 + i * 0.2, 5.9); p.push(tint(t, '#1b1c1d')); }
-  p.push(tint(box(1.1, 1.35, 0.04, 2.6, 1.35, -H + 0.05), '#2a3135')); for (let i = 0; i < 9; i++) p.push(tint(box(1.06, 0.012, 0.012, 2.6, 0.15 + i * 0.3, -H + 0.1), '#59646b'));
-  add(m, metal, true); add(h, hz); add(p, paint, true);
+  north.push(tint(box(1.1, 1.35, 0.04, 2.6, 1.35, -H + 0.05), '#2a3135')); for (let i = 0; i < 9; i++) north.push(tint(box(1.06, 0.012, 0.012, 2.6, 0.15 + i * 0.3, -H + 0.1), '#59646b'));
+  add(m, metal, true); add(h, hz); add(p, paint, true); const E = add(east, paint, true), N = add(north, paint);
   // Sign, painted on the back wall.
   const sign = canvas(1024, 320, (c, r) => { c.clearRect(0, 0, 1024, 320); c.fillStyle = '#e9e0cb'; c.font = '700 300px "Barlow Condensed",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('DUME', 512, 158); c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(0,0,0,${r()})`; c.fillRect(r() * 1024, r() * 320, r() * 9, r() * 3); } for (const x of [306, 512, 718]) c.fillRect(x - 160, 0, 0, 0); }, 21);
   const sm = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.31), new THREE.MeshStandardMaterial({ map: sign, transparent: true, roughness: 0.9 })); sm.position.set(-1.2, 3.35, -H + 0.02); group.add(sm);
@@ -83,5 +83,5 @@ export function buildArena(): { group: THREE.Group; lamps: THREE.Object3D[] } {
   const s2 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.39), new THREE.MeshStandardMaterial({ map: sub, transparent: true, roughness: 0.9 })); s2.position.set(-1.2, 2.52, -H + 0.02); group.add(s2);
   const lamps: THREE.Object3D[] = []; const lampM = new THREE.MeshStandardMaterial({ color: '#20262a', roughness: 0.5, metalness: 0.6, side: THREE.DoubleSide }), bulb = new THREE.MeshBasicMaterial({ color: '#ffe7bd' });
   for (const [x, z] of [[-2.6, -1], [2.2, 0.6]] as const) { const g = new THREE.Group(); const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.42, 0.26, 20, 1, true), lampM), b = new THREE.Mesh(new THREE.CircleGeometry(0.3, 18), bulb), rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.6, 5), lampM); b.rotation.x = Math.PI / 2; b.position.y = -0.1; rod.position.y = 0.9; g.add(shade, b, rod); g.position.set(x, 4.5, z); group.add(g); lamps.push(g); }
-  return { group, lamps };
+  return { group, lamps, east: E, north: N };
 }

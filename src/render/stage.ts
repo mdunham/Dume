@@ -17,7 +17,7 @@ export class Stage {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(40, 1, 0.08, 60);
   lib: FighterLibrary; views = new Map<string, FighterView>(); gore = new Gore(); adaptive = new AdaptiveScale();
   private propMeshes = new Map<string, THREE.Mesh>(); private mats: ReturnType<typeof makeProps>; private bleeds: Bleed[] = [];
-  private sun: THREE.DirectionalLight; private ring: THREE.Mesh; private marker: THREE.Mesh; private lamps: THREE.Object3D[]; private lines: THREE.LineSegments | null = null;
+  private blobs: THREE.InstancedMesh; private fit = 0; private sun: THREE.DirectionalLight; private ring: THREE.Mesh; private marker: THREE.Mesh; private lamps: THREE.Object3D[]; private east: THREE.Object3D; private north: THREE.Object3D; private lines: THREE.LineSegments | null = null;
   tier: Tier = TIERS.medium; tierId = 'medium'; yaw = 0.42; pitch = 0.3; dist = 5.3; target = new THREE.Vector3(0, 0.95, 0.6); shake = 0; private t = 0;
   lastOrbit = -9; private close = 0; selected: string | null = null; seamHint: { npc: Npc; seam: SeamId } | null = null; debug = false; w = 1; h = 1;
 
@@ -26,12 +26,14 @@ export class Stage {
     const r = this.renderer; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = true;
     this.lib = new FighterLibrary(r); this.scene.background = new THREE.Color('#0d1012'); this.scene.fog = new THREE.Fog('#0d1012', 16, 32);
     const pm = new THREE.PMREMGenerator(r); this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.05).texture; this.scene.environmentIntensity = 0.38; pm.dispose();
-    const a = buildArena(); this.scene.add(a.group); this.lamps = a.lamps; this.mats = makeProps(); this.scene.add(this.gore.group);
+    const a = buildArena(); this.scene.add(a.group); this.lamps = a.lamps; this.east = a.east; this.north = a.north; this.mats = makeProps(); this.scene.add(this.gore.group);
     this.sun = new THREE.DirectionalLight('#ffe2b8', 2.7); this.sun.position.set(-3.4, 8.4, 4.6); this.sun.target.position.set(0, 0, 0); this.sun.castShadow = true;
-    const c = this.sun.shadow.camera; c.left = c.bottom = -8.2; c.right = c.top = 8.2; c.near = 1; c.far = 20; this.sun.shadow.bias = -0.0008; this.sun.shadow.normalBias = 0.04;
+    const c = this.sun.shadow.camera; c.left = c.bottom = -6; c.right = c.top = 6; c.near = 1; c.far = 20; this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.018;
     const rim = new THREE.DirectionalLight('#7fb4d8', 1.15); rim.position.set(5, 4, -6); this.scene.add(this.sun, this.sun.target, rim, new THREE.HemisphereLight('#c8d6df', '#3a2c20', 0.55));
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.455, 40), new THREE.MeshBasicMaterial({ color: '#ffb31f', transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; this.ring.renderOrder = 2;
     this.marker = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.009, 6, 26), new THREE.MeshBasicMaterial({ color: '#ff3b22', depthTest: false, transparent: true })); this.marker.visible = false; this.marker.renderOrder = 9; this.scene.add(this.ring, this.marker);
+    const bc = document.createElement('canvas'); bc.width = bc.height = 64; const g = bc.getContext('2d')!, gr = g.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, '#777'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); const pg = new THREE.PlaneGeometry(1, 1); pg.rotateX(-Math.PI / 2);
+    this.blobs = new THREE.InstancedMesh(pg, new THREE.MeshBasicMaterial({ color: '#000', alphaMap: new THREE.CanvasTexture(bc), transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 48); this.blobs.frustumCulled = false; this.scene.add(this.blobs);
     this.setQuality('auto');
   }
   setQuality(id: QualityId) {
@@ -70,6 +72,13 @@ export class Stage {
   }
   private place(o: THREE.Object3D, l: Loose, a: number) { const t = l.body.translation(), r = l.body.rotation(), p = l.prev; o.position.set(p.p.x, p.p.y, p.p.z).lerp(v.set(t.x, t.y, t.z), a); o.quaternion.set(p.q.x, p.q.y, p.q.z, p.q.w).slerp(q.set(r.x, r.y, r.z, r.w), a); }
 
+  /** Soft contact shadows. They ground boots and bodies on every tier, including where the shadow map is coarse. */
+  private contact(sim: Sim) {
+    let i = 0; const m = new THREE.Matrix4(), put = (p: THREE.Vector3, ground: number, r: number, reach: number) => { const h = p.y - ground, k = Math.max(0, 1 - h / reach); if (k <= 0 || h < -0.1 || i >= 48) return; const s = r * (0.55 + 0.45 * k); m.makeScale(s, 1, s); m.setPosition(p.x, ground + 0.003, p.z); this.blobs.setMatrixAt(i++, m); };
+    for (const x of this.views.values()) { const n = x.npc; for (const id of ['shinL', 'shinR'] as const) { const g = x.partGroup(id); put(v.set(0, -0.28 * n.rag.rig.scale, 0.03).applyQuaternion(g.quaternion).add(g.position), n.groundY, 0.42, 0.3); } put(x.partGroup('pelvis').position, n.groundY, 0.75, 0.45); put(x.partGroup('chest').position, n.groundY, 0.75, 0.45); }
+    for (const l of sim.loose) { const o = this.propMeshes.get(l.id); if (o) put(v.copy(o.position).setY(o.position.y - l.radius * 0.9), o.position.y < 1.2 ? 0 : 1.35, l.kind === 'crate' ? 0.9 : 0.44, 0.5); }
+    this.blobs.count = i; this.blobs.instanceMatrix.needsUpdate = true;
+  }
   private frameCamera(sim: Sim, dt: number) {
     const sel = this.selected ? this.views.get(this.selected) : undefined; v.set(0, 0, 0); let k = 0;
     for (const x of this.views.values()) if (x.npc.conscious || this.views.size < 3) { const g = x.partGroup('pelvis').position, wt = x.npc.rival || x === sel ? 2.4 : 1; v.addScaledVector(g, wt); k += wt; }
@@ -80,7 +89,10 @@ export class Stage {
     // In a fight, push in a little and drift side-on so neither fighter hides the other. Any orbit by the player wins.
     const f = sim.activeFights.at(-1), a = f && this.views.get(f.a), b = f && this.views.get(f.b); this.close += ((a && b ? 1 : 0) - this.close) * (1 - Math.exp(-dt * 1.6));
     if (a && b && !sim.grab && this.t - this.lastOrbit > 5) { const p = a.partGroup('pelvis').position, q2 = b.partGroup('pelvis').position; if (p.distanceTo(q2) > 0.35) { let off = Math.atan2(q2.x - p.x, q2.z - p.z) + Math.PI / 2 - this.yaw; off -= Math.PI * Math.round(off / Math.PI); const want = Math.abs(off) > 0.45 ? off : 0; this.yaw += Math.max(-0.55, Math.min(0.55, want)) * dt; } }
-    const cp = Math.cos(this.pitch), d = this.dist > 3 ? this.dist * (1 - this.close * 0.2) : this.dist; this.camera.position.set(this.target.x + Math.sin(this.yaw) * cp * d, Math.max(0.25, this.target.y + Math.sin(this.pitch) * d), this.target.z + Math.cos(this.yaw) * cp * d);
+    const cp = Math.cos(this.pitch), base = this.dist > 3 ? this.dist * (1 - this.close * 0.2) : this.dist;
+    // Back off far enough to keep everyone who is awake in frame. Zooming in past 3 m turns this off.
+    let need = 0; if (this.dist > 3) { const th = Math.tan((this.camera.fov * Math.PI) / 360) * Math.min(1.5, this.camera.aspect) * 0.8, sx = Math.cos(this.yaw), sz = -Math.sin(this.yaw), fx = Math.sin(this.yaw), fz = Math.cos(this.yaw); for (const x of this.views.values()) if (x.npc.conscious) { const g = x.partGroup('chest').position, dx = g.x - this.target.x, dz = g.z - this.target.z; need = Math.max(need, (Math.abs(dx * sx + dz * sz) + 0.35) / th + (dx * fx + dz * fz) * cp); } need = Math.min(need, 9.5); }
+    this.fit += (Math.max(0, need - base) - this.fit) * (1 - Math.exp(-dt * (sim.grab ? 0.6 : 2))); const d = base + this.fit; this.camera.position.set(this.target.x + Math.sin(this.yaw) * cp * d, Math.max(0.25, this.target.y + Math.sin(this.pitch) * d), this.target.z + Math.cos(this.yaw) * cp * d);
     this.camera.position.x += Math.sin(this.t * 71) * this.shake; this.camera.position.y += Math.sin(this.t * 83 + 1) * this.shake; this.camera.lookAt(this.target); this.camera.updateMatrixWorld();
   }
 
@@ -95,6 +107,9 @@ export class Stage {
     for (const b of this.bleeds) { b.t += simDt; b.next -= simDt; const x = this.views.get(b.npc); if (b.t < 9 && b.next <= 0 && simDt > 0 && x) { b.next = 0.09 + b.t * 0.06; for (const end of ['body', 'limb'] as const) if (end === 'body' || b.t < 2.5) if (x.stump(b.seam, end, v, w)) this.gore.spray(v, w, Math.max(0.1, 0.42 - b.t * 0.05)); } }
     this.bleeds = this.bleeds.filter((b) => b.t < 9); this.gore.update(simDt);
     const s = this.selected ? this.views.get(this.selected) : undefined; this.ring.visible = !!s; if (s) { const p = s.partGroup('pelvis').position; this.ring.position.set(p.x, s.npc.groundY + 0.012, p.z); this.ring.scale.setScalar(1 + Math.sin(this.t * 4) * 0.03); }
+    // Furniture against a wall steps aside with that wall when the camera is behind it.
+    this.east.visible = cam.x < 5.6; this.north.visible = cam.z > -6.8;
+    this.contact(sim); const sx = Math.round(Math.max(-2, Math.min(2, this.target.x)) * 4) / 4, sz2 = Math.round(Math.max(-2, Math.min(2, this.target.z)) * 4) / 4; this.sun.position.set(sx - 3.4, 8.4, sz2 + 4.6); this.sun.target.position.set(sx, 0, sz2);
     this.marker.visible = false; if (this.seamHint) { const { npc, seam } = this.seamHint, j = npc.rag.joints.get(seam); if (j) { const p = npc.rag.point(j.spec.parent, j.a1); this.marker.visible = true; this.marker.position.set(p.x, p.y, p.z); this.marker.quaternion.copy(this.camera.quaternion); } }
     this.lamps.forEach((l, i) => { l.rotation.z = Math.sin(this.t * 0.9 + i * 2) * (0.012 + this.shake); });
     this.drawDebug(sim); this.renderer.render(this.scene, this.camera);
