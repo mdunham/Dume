@@ -12,7 +12,7 @@ import { isArmSeam, PART_IDS, type PartId, SEAM_IDS, type SeamId } from './rig.t
 
 export const DT = 1 / 60;
 /** Chosen from scripts/spike.ts: see docs/physics-spike.md. */
-export const SOLVER = { outer: 4, inner: 4 };
+export const SOLVER = { outer: 4, inner: 4, substeps: 2 };
 export const GRAB_SPEED = 9;
 export const DEFAULT_NPC_CAP = 4;
 export const MAX_PROPS = 10;
@@ -26,7 +26,7 @@ export interface Loose {
   /** For limbs: whose it was, and which piece. */
   owner?: ActorId; root?: PartId; parts?: PartId[];
 }
-export type Owner = { kind: 'static'; id: string } | { kind: 'npc'; npc: Npc; part: PartId } | { kind: 'loose'; item: Loose };
+export type Owner = { kind: 'static'; id: string } | { kind: 'npc'; npc: Npc; part: PartId } | { kind: 'loose'; item: Loose; body?: { vel: V3 } };
 export interface Fight { id: number; a: ActorId; b: ActorId; by: ActorId; over: boolean }
 export interface Fx { kind: 'blood' | 'spark' | 'dust' | 'spurt'; at: V3; dir: V3; power: number; npc?: ActorId; part?: PartId }
 interface Grab { anchor: RigidBody; joint: ImpulseJoint; target: V3; local: V3; npc: Npc | null; item: Loose | null; part: PartId | null }
@@ -53,8 +53,8 @@ export class Sim {
 
   private build() {
     this.world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
-    this.world.timestep = DT; this.world.numSolverIterations = SOLVER.outer; this.world.numInternalPgsIterations = SOLVER.inner;
-    this.events = new RAPIER.EventQueue(true);
+    this.world.timestep = DT / SOLVER.substeps; this.world.numSolverIterations = SOLVER.outer; this.world.numInternalPgsIterations = SOLVER.inner;
+    this.events = new RAPIER.EventQueue(false);
     this.rng = new Rng(this.seed);
     const box = (id: string, at: V3, half: V3, q: Q4 = { x: 0, y: 0, z: 0, w: 1 }, friction = 0.9) => {
       const c = this.world.createCollider(RAPIER.ColliderDesc.cuboid(half.x, half.y, half.z).setTranslation(at.x, at.y, at.z).setRotation(q).setFriction(friction).setCollisionGroups(STATIC_GROUPS));
@@ -207,6 +207,7 @@ export class Sim {
   }
 
   resolveStrike(who: Npc, m: Move) {
+    if (!who.moveLive(m)) return;
     const tip = who.strikeTip(m);
     let hit: { npc: Npc; part: PartId; k: number } | null = null;
     for (const o of this.npcs) {
@@ -252,8 +253,9 @@ export class Sim {
     const item: Loose = { id: `limb-${++this.ids}`, kind: 'limb', body: root.body, colliders: r.parts.flatMap((p) => n.rag.parts[p].colliders), radius: 0.12, mass: r.parts.reduce((a, p) => a + n.rag.parts[p].mass, 0), influence: { by, source: 'saw', t: this.time }, heldBy: null, vel: root.body.linvel(), prev: root.prev, owner: n.id, root: r.root, parts: r.parts };
     // A forearm cut from an already detached arm can't happen: detach() rejects seams on loose pieces.
     this.loose.push(item);
-    for (const c of item.colliders) this.owners.set(c.handle, { kind: 'loose', item });
-    if (grabbedPart && r.parts.includes(grabbedPart)) { this.grab!.npc = null; this.grab!.item = item; n.released(); }
+    for (const id of r.parts) for (const c of n.rag.parts[id].colliders) this.owners.set(c.handle, { kind: 'loose', item, body: n.rag.parts[id] });
+    // The old constraint was sized for the whole fighter, so let go and take hold of the piece itself.
+    if (grabbedPart && r.parts.includes(grabbedPart)) { const to = this.grab!.target; this.releaseGrab(); this.startGrab({ item }, item.body.translation()); this.moveGrab(to); }
     const limbs = this.loose.filter((l) => l.kind === 'limb');
     if (limbs.length > MAX_DETACHED) { const old = limbs.find((l) => l !== item && l !== this.grab?.item); if (old) this.dropLoose(old); }
     const dir = norm(sub(root.body.translation(), r.anchor));
@@ -331,16 +333,20 @@ export class Sim {
     this.tick++; this.time = this.tick * DT;
     for (const n of this.npcs) n.rag.capture();
     for (const l of this.loose) { l.vel = l.body.linvel(); l.prev = { p: l.body.translation(), q: l.body.rotation() }; }
+    let handFrom: V3 | null = null, handTo: V3 | null = null;
     if (this.grab) {
       const p = this.grab.anchor.translation(), d = sub(this.grab.target, p), max = GRAB_SPEED * DT, L = len(d);
       const next = L > max ? add(p, mul(d, max / L)) : this.grab.target;
       // Leash: if the body is snagged, the hand waits instead of winding up a huge pull.
       const held = this.grab.npc ? this.grab.npc.rag.parts[this.grab.part!].body : this.grab.item!.body;
       const at = add(held.translation(), rot(held.rotation(), this.grab.local)), pull = sub(next, at), P = len(pull);
-      this.grab.anchor.setNextKinematicTranslation(P > 0.6 ? add(at, mul(pull, 0.6 / P)) : next);
+      handTo = P > 0.6 ? add(at, mul(pull, 0.6 / P)) : next; handFrom = p;
     }
     for (const n of [...this.npcs]) n.update(DT);
-    this.world.step(this.events);
+    for (let i = 1; i <= SOLVER.substeps; i++) {
+      if (this.grab && handFrom && handTo) this.grab.anchor.setNextKinematicTranslation(add(handFrom, mul(sub(handTo, handFrom), i / SOLVER.substeps)));
+      this.world.step(this.events);
+    }
     this.contacts();
     this.guard();
   }
@@ -355,7 +361,7 @@ export class Sim {
     for (const [a, b, f] of hits) {
       const n = a.kind === 'npc' ? a : b.kind === 'npc' ? b : null; if (!n) { this.propVsProp(a, b); continue; }
       const o = n === a ? b : a;
-      if (o.kind === 'loose') this.looseHit(n, o.item);
+      if (o.kind === 'loose') this.looseHit(n, o.item, o.body?.vel ?? o.item.vel);
       else if (o.kind === 'npc') { if (o.npc !== n.npc) this.bodyHit(n, o); }
       else this.surfaceHit(n, f);
     }
@@ -368,8 +374,8 @@ export class Sim {
     const [src, dst] = len(a.item.vel) > len(b.item.vel) ? [a.item, b.item] : [b.item, a.item];
     if (src.influence && len(src.vel) > 1.5 && this.time - src.influence.t < 4) dst.influence = { ...src.influence, t: this.time };
   }
-  private looseHit(n: Extract<Owner, { kind: 'npc' }>, item: Loose) {
-    const npc = n.npc, pv = npc.rag.parts[n.part].vel, rel = sub(item.vel, pv), speed = len(rel), itemSpeed = len(item.vel);
+  private looseHit(n: Extract<Owner, { kind: 'npc' }>, item: Loose, itemVel: V3) {
+    const npc = n.npc, pv = npc.rag.parts[n.part].vel, rel = sub(itemVel, pv), speed = len(rel), itemSpeed = len(itemVel);
     if (item.heldBy === npc.id) return;
     // Kicking or shoving a resting prop passes the fighter's own influence on to it.
     if (len(pv) > itemSpeed + 0.4) { if (npc.alive && len(pv) > 1 && !(item.influence && this.time - item.influence.t < 1)) item.influence = { by: npc.influence && this.time - npc.influence.t < 2 ? npc.influence.by : npc.id, source: item.kind, t: this.time }; }
@@ -413,17 +419,17 @@ export class Sim {
       return Number.isFinite(p.x + p.y + p.z) && p.y > -1 && Math.abs(p.x) < H && Math.abs(p.z) < H && p.y < ARENA.wallHeight + 0.5;
     };
     for (const n of [...this.npcs]) {
-      let ok = true; for (const id of PART_IDS) if (n.rag.parts[id].body.isEnabled() && !check(n.rag.parts[id].body)) ok = false;
+      let ok = true; for (const id of PART_IDS) if (n.rag.has(id) && !check(n.rag.parts[id].body)) ok = false;
       if (!ok) this.rescue(n);
     }
-    for (const l of [...this.loose]) if (l.kind !== 'limb' && !check(l.body)) { this.recoveredFromEscape++; this.dropLoose(l); }
+    for (const l of [...this.loose]) if (l.body.isEnabled() && !(l.kind === 'limb' ? (l.parts!.map((p) => this.npc(l.owner!)!.rag.parts[p].body)) : [l.body]).map(check).every(Boolean)) { this.recoveredFromEscape++; this.dropLoose(l); }
   }
   private rescue(n: Npc) {
     this.recoveredFromEscape++;
     const p = n.rag.pos('pelvis'), fin = Number.isFinite(p.x + p.y + p.z);
     if (!fin) { const prof = n.profile; this.remove(n); this.spawn(prof); return; }
     const to = { x: clamp(p.x, -ARENA.half + 1, ARENA.half - 1), y: Math.max(1.2, Math.min(p.y, 4)), z: clamp(p.z, -ARENA.half + 1, ARENA.half - 1) }, d = sub(to, p);
-    for (const id of PART_IDS) { const b = n.rag.parts[id].body; if (!n.rag.has(id) && b.translation().y > 0) continue; b.setTranslation(add(b.translation(), d), true); b.setLinvel({ x: 0, y: 0, z: 0 }, true); }
+    for (const id of PART_IDS) { const b = n.rag.parts[id].body; if (!n.rag.has(id)) continue; b.setTranslation(add(b.translation(), d), true); b.setLinvel({ x: 0, y: 0, z: 0 }, true); }
     n.fall();
   }
 

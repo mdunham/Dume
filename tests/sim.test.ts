@@ -2,7 +2,8 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ROSTER } from '../src/content/profiles.ts';
 import type { SimEvent } from '../src/sim/events.ts';
-import { dist, len } from '../src/sim/math.ts';
+import { dist, len, rot } from '../src/sim/math.ts';
+import { MOVES } from '../src/sim/moves.ts';
 import { PART_IDS, SEAM_CHILD, SEAM_IDS } from '../src/sim/rig.ts';
 import { Sim } from '../src/sim/sim.ts';
 
@@ -28,9 +29,10 @@ describe('detach', () => {
   for (const seam of SEAM_IDS) it(`${seam}: opens once, keeps pose and motion, no fling`, () => {
     const s = new Sim(5); const n = s.spawn(vic)!, foe = s.spawn(mara)!; s.startFight(n, foe); steps(s, 150);
     const joints = s.counts().joints, ev = log(s), root = n.rag.parts[SEAM_CHILD[seam]].body;
-    const p0 = root.translation(), v0 = root.linvel(), w0 = root.angvel();
+    const sub = PART_IDS.filter((id) => n.rag.joints.get(seam)!.spec.child === id || [...n.rag.joints.values()].some((j) => j.spec.child === id && j.spec.parent === SEAM_CHILD[seam]));
+    const state = () => JSON.stringify(sub.map((id) => { const b = n.rag.parts[id].body; return [b.translation(), b.rotation(), b.linvel(), b.angvel()]; })), before = state(), v0 = root.linvel();
     expect(s.detach(n, seam)).toBe(true);
-    expect(dist(p0, root.translation())).toBe(0); expect(dist(v0, root.linvel())).toBe(0); expect(dist(w0, root.angvel())).toBe(0);
+    expect(state()).toBe(before);
     expect(s.detach(n, seam)).toBe(false);
     expect(s.counts().joints).toBe(joints - 1);
     let peak = 0; for (let i = 0; i < 90; i++) { s.step(); peak = Math.max(peak, len(root.linvel())); }
@@ -62,6 +64,33 @@ describe('detach', () => {
     const s = new Sim(9); const a = s.spawn(mara)!; s.kill(a); steps(s, 120); const ev = log(s);
     expect(s.detach(a, 'kneeR')).toBe(true); steps(s, 200); expect(a.state).toBe('dead');
     expect(ev.some((e) => e.type === 'INJURED_RECOVERY')).toBe(false); expect(s.kill(a)).toBe(false); expect(s.knockOut(a)).toBe(false); s.dispose();
+  });
+});
+
+describe('ownership after a cut (Astra spike review)', () => {
+  it('a severed arm keeps its elbow but has no muscle', () => {
+    const s = new Sim(5); const n = s.spawn(vic)!; steps(s, 30); s.detach(n, 'shoulderL'); const p = n.rag.parts; steps(s, 240);
+    p.foreArmL.body.applyTorqueImpulse(rot(p.foreArmL.body.rotation(), { x: -0.8, y: 0, z: 0 }), true); let moved = 0; const a0 = n.rag.rel('upperArmL', 'foreArmL').x; for (let i = 0; i < 60; i++) { s.step(); moved = Math.max(moved, Math.abs(n.rag.rel('upperArmL', 'foreArmL').x - a0)); }
+    expect(n.rag.joints.has('elbowL')).toBe(true); const j = n.rag.joints.get('elbowL')!; const held = j.easedHinge; steps(s, 30); expect(j.easedHinge).toBe(held); expect(moved).toBeGreaterThan(0.02); s.dispose();
+  });
+  it('cutting the grabbed arm leaves the hand holding only the arm', () => {
+    const s = new Sim(5); const n = s.spawn(vic)!; steps(s, 30); s.startGrab({ npc: n, part: 'foreArmL' }, n.rag.pos('foreArmL')); steps(s, 20); const before = s.counts();
+    s.detach(n, 'shoulderL'); expect(s.grab?.npc).toBeNull(); expect(s.grab?.item?.root).toBe('upperArmL'); expect(s.counts().joints).toBe(before.joints - 1); expect(s.counts().bodies).toBe(before.bodies);
+    s.moveGrab({ x: 3, y: 2, z: 3 }); steps(s, 90); expect(dist(n.rag.pos('foreArmL'), n.rag.pos('chest'))).toBeGreaterThan(1); s.releaseGrab(); s.dispose();
+  });
+  it('a severed arm cannot land the swipe it started', () => {
+    const s = new Sim(5); const a = s.spawn(mara, { x: 0, y: 0, z: 0 })!, b = s.spawn(vic, { x: 0, y: 0, z: 1 })!; steps(s, 10); a.rival = b.id; a.beginMove(MOVES.gutshot!); const side = a.moveSide, move = a.move!;
+    s.detach(a, `shoulder${side}`); const ev = log(s); s.resolveStrike(a, move); expect(a.move).toBeNull(); expect(ev.filter((e) => e.type === 'HIT')).toHaveLength(0); s.dispose();
+  });
+  it('an escaped piece is cleaned up without touching its former owner', () => {
+    const s = new Sim(5); const n = s.spawn(vic)!; steps(s, 30); s.detach(n, 'elbowL'); steps(s, 120); const p = { ...n.rag.pos('pelvis') }, st = n.state;
+    n.rag.parts.foreArmL.body.setTranslation({ x: 20, y: 1, z: 0 }, true); steps(s, 3); expect(dist(p, n.rag.pos('pelvis'))).toBeLessThan(0.05); expect(n.state).toBe(st); expect(s.loose.some((l) => l.kind === 'limb')).toBe(false); expect(s.recoveredFromEscape).toBe(1); s.dispose();
+  });
+  it('collisions across the cut come back even when the limb lands beside its owner', () => {
+    const s = new Sim(5); const n = s.spawn(vic)!; steps(s, 30); s.knockOut(n); steps(s, 120); s.detach(n, 'shoulderL'); steps(s, 420); expect(n.rag.muted).toEqual([]); s.dispose();
+  });
+  it('a fighter cannot take a prop out of the operator hand', () => {
+    const s = new Sim(5); const a = s.spawn(lenP, { x: 0, y: 0, z: 0 })!, b = s.spawn(vic, { x: 4, y: 0, z: 0 })!; const can = s.addProp('can', { x: 1, y: 0.2, z: 0 }); s.startFight(a, b); a.fetching = can; a.set('fetch'); s.startGrab({ item: can }, can.body.translation()); steps(s, 60); expect(can.heldBy).toBeNull(); s.dispose();
   });
 });
 

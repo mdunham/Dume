@@ -97,7 +97,7 @@ export class Npc {
   limbLost(seam: SeamId, by: ActorId, seq: number) {
     const kind = isArmSeam(seam) ? 'arm' : 'leg';
     if (this.grip && !this.armOk(this.grip.side)) this.dropGrip();
-    if (this.move && !this.moveAvailable(this.move)) { this.move = null; if (this.state === 'windup' || this.state === 'strike') this.set('recover'); }
+    if (this.move && !this.moveLive(this.move)) { this.move = null; this.moveHit = false; if (this.state === 'windup' || this.state === 'strike') this.set('recover'); }
     if (!this.conscious) return;
     this.hitT = 0; this.stamina = Math.max(12, this.stamina - 18);
     this.influence = { by, source: 'saw', t: this.sim.time };
@@ -191,6 +191,9 @@ export class Npc {
 
   moveAvailable(m: Move) { return m.use === 'arm' ? this.arms > 0 : m.use === 'leg' ? this.legs === 2 : true; }
 
+  /** The limb this move is already using is still on. */
+  moveLive(m: Move) { return m.use === 'arm' ? this.armOk(this.moveSide) : m.use === 'leg' ? this.legs === 2 : true; }
+
   private think(dt: number) {
     const rng = this.sim.rng, st = this.style;
     const rival = this.rival ? this.sim.npc(this.rival) : undefined;
@@ -256,7 +259,7 @@ export class Npc {
         break;
       case 'fetch': {
         const item = this.fetching;
-        if (!item || item.heldBy || this.stateT > 3.5 || !this.sim.loose.includes(item)) { this.fetching = null; this.cooldown = 0.4; this.set('approach'); break; }
+        if (!item || item.heldBy || this.sim.grab?.item === item || this.arms === 0 || this.stateT > 3.5 || !this.sim.loose.includes(item)) { this.fetching = null; this.cooldown = 0.4; this.set('approach'); break; }
         const gap = flat(sub(item.body.translation(), me));
         this.wantYaw = Math.atan2(gap.x, gap.z);
         this.wantVel = mul(norm(gap), len(gap) > 0.45 ? st.speed : 0);

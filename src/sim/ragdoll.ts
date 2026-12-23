@@ -48,7 +48,7 @@ export class Ragdoll {
   hold: { pelvis: ImpulseJoint; chest: ImpulseJoint };
   world: World; rig: RigSpec; slot: number;
   /** Parts whose collisions with their former owner are muted until they clear the cut. */
-  private clearing: { parts: PartId[]; near: PartId; until: number }[] = [];
+  private clearing: { parts: PartId[]; from: number }[] = [];
   private ticks = 0;
 
   constructor(world: World, rig: RigSpec, slot: number, at: V3, yaw: number, tag: (c: Collider, part: PartId) => void) {
@@ -129,6 +129,7 @@ export class Ragdoll {
   /** Drive every live joint toward its target. tone 0 leaves only light joint friction. */
   drive(tone: number, omega: number) {
     for (const [, j] of this.joints) {
+      if (!this.parts[j.spec.parent].attached) continue; // a severed limb keeps its joint but never its muscles
       const gain = j.gain, w = Math.min(34, omega * gain), I = j.spec.inertia, k = tone > 0.01 ? I * w * w * tone : 0, c = tone > 0.01 ? 2 * 0.9 * I * w * Math.sqrt(tone) : 0.6;
       const max = tone > 0.01 ? j.spec.torque * tone * Math.max(1, gain) : 2.5;
       if (j.spec.kind === 'hinge') {
@@ -171,27 +172,41 @@ export class Ragdoll {
       h.configureMotor(o.hinge, 0, 0, 0.6); h.setMotorMaxForce(1.5);
     }
     this.parts[j.spec.parent].body.wakeUp();
-    this.clearing.push({ parts, near: j.spec.parent, until: this.ticks + 240 });
+    this.clearing.push({ parts, from: this.ticks + 6 });
     return { seam, root, parts, anchor };
   }
 
-  /** Restore collisions between a cut piece and its former owner once they have separated. */
+  /** Restore collisions between a cut piece and its former owner once their real shapes no longer overlap. */
   updateClearing() {
     this.ticks++;
+    if (!this.clearing.length) return;
     this.clearing = this.clearing.filter((c) => {
-      const far = c.parts.every((id) => PART_IDS.every((o) => !this.parts[o].attached || dist(this.pos(id), this.pos(o)) > 0.55 * this.rig.scale));
-      if (!far && this.ticks < c.until) return true;
-      if (!far) { c.until = this.ticks + 60; return true; }
+      if (this.ticks < c.from || this.ticks % 4) return true;
+      for (const id of c.parts) for (const mine of this.parts[id].colliders) for (const o of PART_IDS) {
+        if (!this.parts[o].attached) continue;
+        for (const other of this.parts[o].colliders) { const hit = mine.contactCollider(other, 0); if (hit && hit.distance < -0.01) return true; }
+      }
       for (const id of c.parts) for (const col of this.parts[id].colliders) col.setCollisionGroups(groups(G_DEBRIS, 0xffff));
       return false;
     });
   }
+  get muted() { return this.clearing.flatMap((c) => c.parts); }
 
   /** Largest gap between the two anchors of any live joint, in metres. */
   drift(): number {
     let d = 0;
     for (const [, j] of this.joints) d = Math.max(d, dist(this.point(j.spec.parent, j.a1), this.point(j.spec.child, j.a2)));
     return d;
+  }
+  /** Worst excess beyond an authored limit over all live joints, in radians. */
+  limitExcess(): { hinge: number; ball: number } {
+    const out = { hinge: 0, ball: 0 };
+    for (const [, j] of this.joints) {
+      const r = this.rel(j.spec.parent, j.spec.child), s = r.w < 0 ? -1 : 1;
+      if (j.spec.kind === 'hinge') { const a = 2 * Math.atan2(r.x * s, r.w * s), [lo, hi] = j.spec.limits[0]!; out.hinge = Math.max(out.hinge, lo - a, a - hi); }
+      else [r.x, r.y, r.z].forEach((v, i) => { const a = 2 * Math.asin(clamp(v * s, -1, 1)), [lo, hi] = j.spec.limits[i]!; out.ball = Math.max(out.ball, lo - a, a - hi); });
+    }
+    return out;
   }
   seamLive(s: SeamId) { return this.joints.has(s) && this.parts[SEAM_CHILD[s]].attached; }
   dispose() {
