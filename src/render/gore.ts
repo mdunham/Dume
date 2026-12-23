@@ -23,7 +23,7 @@ export class Gore {
     g.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2, d = 27 + r() * 12 + (r() > 0.82 ? r() * 14 : 0); g.lineTo(64 + Math.cos(a) * d, 64 + Math.sin(a) * d); } g.fill();
     for (let i = 0; i < 26; i++) { const a = r() * 7, d = 36 + r() * 25; g.beginPath(); g.ellipse(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, 1 + r() * 4.5, 1 + r() * 2.5, a, 0, 7); g.fill(); }
     const t = new THREE.CanvasTexture(c), pl = new THREE.PlaneGeometry(1, 1); pl.rotateX(-Math.PI / 2);
-    this.decals = new THREE.InstancedMesh(pl, new THREE.MeshStandardMaterial({ alphaMap: t, transparent: true, depthWrite: false, roughness: 0.42, envMapIntensity: 0.45, color: '#fff', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), MAX_D + MAX_POOL);
+    this.decals = new THREE.InstancedMesh(pl, new THREE.MeshStandardMaterial({ alphaMap: t, transparent: true, depthWrite: false, roughness: 0.85, envMapIntensity: 0.2, color: '#fff', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), MAX_D + MAX_POOL);
     const lump = new THREE.IcosahedronGeometry(1, 1), lp = lump.getAttribute('position'); for (let i = 0; i < lp.count; i++) { const x = lp.getX(i), y = lp.getY(i), z = lp.getZ(i), k2 = 0.78 + 0.32 * Math.sin(x * 5.1 + y * 3.7) * Math.cos(z * 4.3 + x); lp.setXYZ(i, x * k2 * 1.35, y * k2 * 0.72, z * k2); } lump.computeVertexNormals();
     this.bits = new THREE.InstancedMesh(lump, new THREE.MeshStandardMaterial({ color: '#fff', roughness: 0.28 }), MAX_C); this.bits.setColorAt(0, col.set('#5a0a0c')); this.bits.castShadow = true;
     this.decals.setColorAt(0, col.set('#4a0306'));
