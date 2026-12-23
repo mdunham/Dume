@@ -32,7 +32,7 @@ export class Stage {
     this.lib = new FighterLibrary(r); this.scene.background = new THREE.Color('#0b0d0f'); this.scene.fog = new THREE.Fog('#14161a', 9, 34);
     this.scene.add(this.gore.group);
     this.sun = new THREE.DirectionalLight('#ffe9cc', 3); this.sun.position.set(-3.4, 8.4, -4.6); this.sun.target.position.set(0, 0, 0); this.sun.castShadow = true;
-    const c = this.sun.shadow.camera; c.left = c.bottom = -6; c.right = c.top = 6; c.near = 1; c.far = 20; this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.018;
+    const c = this.sun.shadow.camera; c.left = c.bottom = -6; c.right = c.top = 6; c.near = 1; c.far = 20; this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.04;
     const rim = new THREE.DirectionalLight('#ff8238', 0.95); rim.position.set(1.5, 2.6, 9); this.scene.add(this.sun, this.sun.target, rim, new THREE.HemisphereLight('#a9c0d0', '#3a2a20', 0.35));
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.455, 40), new THREE.MeshBasicMaterial({ color: '#ffb31f', transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; this.ring.renderOrder = 2;
     this.marker = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.009, 6, 26), new THREE.MeshBasicMaterial({ color: '#ff3b22', depthTest: false, transparent: true })); this.marker.visible = false; this.marker.renderOrder = 9; this.scene.add(this.ring, this.marker);

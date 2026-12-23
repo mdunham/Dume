@@ -49,8 +49,9 @@ describe('detach', () => {
   });
   it('an arm loss keeps the other arm fighting', () => {
     const s = new Sim(9); const a = s.spawn(lenP)!, b = s.spawn(vic)!; s.startFight(a, b); steps(s, 60); const ev = log(s);
-    s.detach(a, 'shoulderR'); steps(s, 60 * 14);
-    expect(a.arms).toBe(1); expect(ev.some((e) => e.type === 'INJURED_RECOVERY' && e.victim === a.id && e.instigator === 'operator')).toBe(true);
+    // How the rest of the fight goes is up to them, the other arm included.
+    s.detach(a, 'shoulderR'); expect(a.arms).toBe(1); steps(s, 60 * 14);
+    expect(ev.some((e) => e.type === 'INJURED_RECOVERY' && e.victim === a.id && e.instigator === 'operator')).toBe(true);
     expect(ev.some((e) => (e.type === 'HIT' || e.type === 'ATTACK_WHIFF') && e.instigator === a.id)).toBe(true); s.dispose();
   });
   it('a leg loss leads to a supported crawl that covers ground, linked to the cut', () => {

@@ -33,7 +33,7 @@ export function goreMaterial(m: THREE.MeshStandardMaterial) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vGore; varying vec3 vBind; float soak; ${NOISE}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         soak=0.; if(vGore.x+vGore.y+vGore.z>.004){ float g1=dn(vBind*46.)*.6+dn(vBind*170.)*.4;
-        diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.34,.5),clamp(vGore.y*(.7+.6*g1),0.,1.)*.75);
+        diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.08,.52,.5),vec3(.62,.36,.6),smoothstep(.35,.8,vGore.y*(.5+g1))),clamp(vGore.y*(.5+g1),0.,1.)*.85);
         soak=smoothstep(.0,.13,vGore.x-g1*.62+.02)*step(.01,vGore.x); float thick=smoothstep(.45,1.,vGore.x+g1*.2);
         diffuseColor.rgb=mix(diffuseColor.rgb*mix(vec3(1.),vec3(.75,.42,.4),smoothstep(0.,.35,vGore.x)),mix(vec3(.2,.006,.007),vec3(.075,.001,.003),thick),soak*.94);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.01,.009),clamp(vGore.z*(.6+g1*.8),0.,.95)); }`)

@@ -22,6 +22,11 @@ const G = 9.81;
 
 interface Foot { plant: V3; from: V3; to: V3; t: number; swinging: boolean }
 
+/** Getting up, as [time, hip height, hip pitch, chest pitch, how much of the lift is helped]. */
+const RISE_BACK: number[][] = [[0, 0.15, -1.35, -1.4, 0.2], [0.2, 0.15, -0.95, -0.55, 0.2], [0.4, 0.18, -0.6, 0.2, 0.3], [0.6, 0.45, 0.3, 0.85, 1], [0.8, 0.74, 0.3, 0.6, 1], [1, 1, 0, 0.06, 1]];
+const RISE_FRONT: number[][] = [[0, 0.15, 1.4, 1.45, 0.2], [0.22, 0.24, 1.2, 0.95, 0.5], [0.42, 0.42, 0.85, 0.9, 0.9], [0.62, 0.5, 0.25, 0.65, 1], [0.8, 0.76, 0.2, 0.5, 1], [1, 1, 0, 0.06, 1]];
+const pose = (k: number[][], t: number) => { let i = 0; while (i < k.length - 2 && t > k[i + 1]![0]!) i++; const a = k[i]!, b = k[i + 1]!, u = smooth((t - a[0]!) / (b[0]! - a[0]!)); return [1, 2, 3, 4].map((n) => lerp(a[n]!, b[n]!, u)) as [number, number, number, number]; };
+
 export class Npc {
   id: ActorId; name: string; profile: FighterProfile; rag: Ragdoll;
   state: NpcState = 'idle'; stateT = 0;
@@ -48,6 +53,8 @@ export class Npc {
   bleedUntil = 0; bleedBy: ActorId = WORLD; private pullAt = 0; private brave = false; private hunted = false;
   /** Set on limb loss and cleared by the first successful injured recovery. */
   pendingInjury: { seq: number; by: ActorId; t: number; kind: 'arm' | 'leg'; from: V3 | null } | null = null;
+  /** Where the last knock landed, which way it came (in their own frame) and how hard. The muscles there go slack for a moment. */
+  private knock: { part: PartId; dir: V3; k: number } | null = null; private trim = { x: 0, z: 0 }; private gait = 0; private plank = false; private faceUp = false;
   private feet: Record<Side, Foot>;
   private strafeDir = 1; private downTime = 1; private crawlPhase = 0; private home: V3 | null = null; private bad = 0;
 
@@ -79,11 +86,12 @@ export class Npc {
   /** Apply an impact. Damage and toppling come from authored numbers, motion from the impulse. */
   impact(part: PartId, impulse: V3, damage: number, balance: number, by: ActorId, source: Source) {
     const p = this.rag.parts[part];
-    p.body.applyImpulse(mul(impulse, 0.55), true);
+    // Heads and hands take it off centre, so they whip round rather than slide.
+    if (part === 'head' || part.startsWith('foreArm') || part.startsWith('shin')) p.body.applyImpulseAtPoint(mul(impulse, 0.55), add(p.body.translation(), { x: 0, y: part === 'head' ? 0.06 : -0.05, z: 0 }), true); else p.body.applyImpulse(mul(impulse, 0.55), true);
     this.rag.parts[part === 'pelvis' ? 'chest' : 'pelvis'].body.applyImpulse(mul(impulse, 0.45), true);
     if (!this.alive) return;
     this.influence = { by, source, t: this.sim.time };
-    this.hitT = 0;
+    this.hitT = 0; this.knock = { part, dir: rot(qy(-this.yaw), norm(impulse)), k: clamp(len(impulse) / 95, 0.25, 1.2) };
     const head = part === 'head' ? 1.35 : 1;
     if (this.state === 'ko') { this.vitality -= damage * 0.8 * head; if (this.vitality <= 0) this.sim.kill(this, by, source); return; }
     this.stamina -= damage * head;
@@ -99,7 +107,7 @@ export class Npc {
   fall(by?: ActorId, source: Source = 'none') {
     if (!this.conscious || this.state === 'down') return;
     this.dropGrip(); this.letGo(); this.move = null; this.queue = [];
-    const wasUp = this.upright;
+    const wasUp = this.upright; this.plank = this.sim.rng.next() < 0.45;
     this.set('down');
     this.downTime = this.sim.rng.range(0.7, 1.3) * this.style.getup;
     if (wasUp) this.sim.emit('KNOCKDOWN', by ?? this.blame(), this.id, source, {});
@@ -213,7 +221,7 @@ export class Npc {
     if (this.grippedBy) this.balance = Math.min(this.balance, 0.55);
 
     switch (this.state) {
-      case 'ko': this.relax(0); if (this.stateT > 9) { this.stamina = 42; this.set('down'); this.downTime = 0.2; } return;
+      case 'ko': this.relax(this.stateT < 0.32 ? 0.34 : 0); this.fence(); if (this.stateT > 9) { this.stamina = 42; this.set('down'); this.downTime = 0.2; } return;
       case 'held': this.flail(); return;
       case 'down': this.lieDown(); return;
       case 'getup': this.getUp(); return;
@@ -255,6 +263,8 @@ export class Npc {
   }
   private touching(id: PartId, tip: V3, r = 0.13) { if (!this.rag.has(id)) return false; const p = this.rag.point(id, tip); return p.y - this.under(p.x, p.z) < r; }
 
+  /** Knocked cold, the arms go out stiff for a second before everything lets go. */
+  private fence() { if (this.stateT < 0.3 && this.stateT > 0.04) for (const s of SIDES) this.arm(s, qmul(qz(0.35), qx(-1.35)), 0.35, 1.3); }
   /** No muscle: used for KO and death. Assist motors release completely. */
   private relax(tone: number) {
     this.tone = tone; this.assist(0, 0, 0, 0, 0);
@@ -494,7 +504,10 @@ export class Npc {
     const v = rot(qy(-this.yaw), this.wantVel);
     motor(pelvis, 1, height, 0, hStrength ? M * 150 : 0, hStrength ? M * 20 : 0, M * G * 2.1 * hStrength);
     motor(pelvis, 0, 0, v.x, 0, M * 9, M * 8 * travel); motor(pelvis, 2, 0, v.z, 0, M * 9, M * 8 * travel);
-    const a = (j: typeof pelvis, x: number, y: number, z: number, k: number, max: number) => { motor(j, 3, x, 0, k, k * 0.14, max); motor(j, 4, y, 0, k, k * 0.14, max * 0.6); motor(j, 5, z, 0, k, k * 0.14, max); };
+    // Steady on their feet they correct their own lean. For a moment after a knock they can't.
+    const steady = upright * (this.upright && this.state !== 'stagger' ? smooth((this.hitT - 0.15) / 0.5) : 0), firm = 1 + 1.6 * steady;
+    { const u = rot(qmul(qy(-this.yaw), this.rag.quat('chest')), { x: 0, y: 1, z: 0 }), ex = pitch + lean - Math.asin(clamp(u.z, -1, 1)), ez = roll + Math.asin(clamp(u.x, -1, 1)); this.trim.x = steady > 0.5 ? clamp(this.trim.x + ex * 0.03, -0.3, 0.3) : this.trim.x * 0.95; this.trim.z = steady > 0.5 ? clamp(this.trim.z + ez * 0.03, -0.3, 0.3) : this.trim.z * 0.95; pitch += this.trim.x; roll += this.trim.z; }
+    const a = (j: typeof pelvis, x: number, y: number, z: number, k: number, max: number) => { k *= firm; max *= 0.5 + firm * 0.5; motor(j, 3, x, 0, k, k * 0.14, max); motor(j, 4, y, 0, k, k * 0.14, max * 0.6); motor(j, 5, z, 0, k, k * 0.14, max); };
     a(pelvis, pitch + lean * 0.35, 0, roll * 0.5, 520, 260 * upright);
     a(chest, pitch + lean, chestTwist, roll, 420, 230 * upright);
   }
@@ -510,22 +523,23 @@ export class Npc {
   private legs_(dt: number) {
     const st = this.style, k = this.rag.rig.scale, rate = st.stepRate * (this.state === 'stagger' ? 1.35 : 1);
     const speed = len(flat(this.rag.parts.pelvis.vel));
-    const err = (s: Side) => len(flat(sub(this.feet[s].plant, this.footIdeal(s, 0.1))));
+    const err = (s: Side) => len(flat(sub(this.feet[s].plant, this.footIdeal(s, 0))));
     if (!this.feet.L.swinging && !this.feet.R.swinging) {
       const s: Side = err('L') > err('R') ? 'L' : 'R';
-      if (err(s) > 0.11 + 0.05 * Math.min(1, speed)) { const f = this.feet[s]; f.swinging = true; f.t = 0; f.from = { ...f.plant }; }
+      if (err(s) > 0.1 + 0.1 * Math.min(1.8, speed)) { const f = this.feet[s]; f.swinging = true; f.t = 0; f.from = { ...f.plant }; }
     }
     for (const s of SIDES) {
       const f = this.feet[s];
       if (f.swinging) {
         f.t += dt * rate * (1 + speed * 0.35);
-        f.to = this.footIdeal(s, 0.2);
+        f.to = this.footIdeal(s, 0.18);
         const t = smooth(f.t);
-        f.plant = { x: lerp(f.from.x, f.to.x, t), y: lerp(f.from.y, f.to.y, t) + Math.sin(Math.min(1, f.t) * Math.PI) * st.stepLift, z: lerp(f.from.z, f.to.z, t) };
+        f.plant = { x: lerp(f.from.x, f.to.x, t), y: lerp(f.from.y, f.to.y, t) + Math.sin(Math.min(1, f.t) * Math.PI) * st.stepLift * (0.75 + 0.3 * Math.min(2, speed)), z: lerp(f.from.z, f.to.z, t) };
         if (f.t >= 1) { f.swinging = false; f.plant.y = this.under(f.plant.x, f.plant.z); }
       } else { f.plant.y = this.under(f.plant.x, f.plant.z); if (err(s) > 0.6) f.plant = this.footIdeal(s, 0); }
       this.legTo(s, { x: f.plant.x, y: f.plant.y + 0.075 * k, z: f.plant.z });
     }
+    const w = (s: Side) => (this.feet[s].swinging ? Math.sin(Math.min(1, this.feet[s].t) * Math.PI) : 0); this.gait += (w('L') - w('R') - this.gait) * Math.min(1, dt * 11);
   }
 
   /** Two-bone IK expressed as hip and knee motor targets, so contacts and hits still win. */
@@ -569,8 +583,12 @@ export class Npc {
       const cover = armsN === 1 && fight ? qmul(qy(-0.45), qx(-0.25)) : Q_ID;
       const idle = qmul(qz(0.12 + st.swagger * 0.1), qx(Math.sin(T * 1.3 + (s === 'L' ? 0 : 2)) * 0.05 * (1 + st.swagger)));
       const guard = qmul(cover, qmul(qy(gy), qmul(qz(gz), qx(gx + this.bob * 1.5))));
-      if (fight) this.arm(s, guard, st.guardElbow, 1); else this.arm(s, idle, 0.25 + st.swagger * 0.3, 0.8);
+            // Walking, the arms swing against the legs. In a guard they only rock.
+      const pace = Math.min(1.6, len(flat(this.rag.parts.pelvis.vel))), sw = this.gait * pace * (s === 'L' ? 1 : -1);
+      if (fight) this.arm(s, qmul(guard, qx(sw * 0.1)), st.guardElbow, 1); else this.arm(s, qmul(idle, qx(sw * (0.55 + st.swagger * 0.25))), 0.25 + st.swagger * 0.3 + Math.max(0, -sw) * 0.5, 0.9);
     }
+    // Weight rolls over whichever foot is down, and the body leads into a change of speed.
+    { const v = rot(qy(-this.yaw), sub(this.wantVel, this.rag.parts.pelvis.vel)), pace = Math.min(1.5, len(flat(this.rag.parts.pelvis.vel))); roll += this.gait * 0.05 * (0.4 + pace) * (1 + st.swagger * 0.6); twist -= this.gait * 0.13 * pace; if (this.state !== 'stagger') { lean += clamp(v.z * 0.07, -0.12, 0.16) + pace * 0.05 * (this.wantVel.x || this.wantVel.z ? 1 : 0); roll -= clamp(v.x * 0.05, -0.09, 0.09); } }
     this.set_('waist', Q_ID, 1); this.set_('neck', Q_ID, 1);
     let kick: { at: V3 } | null = null;
     const rival = this.foe();
@@ -629,7 +647,15 @@ export class Npc {
       const d = norm(rot(qinv(this.rag.quat('chest')), sub(look, this.rag.pos('head'))));
       this.set_('neck', qmul(qy(clamp(Math.atan2(d.x, d.z), -0.8, 0.8)), qx(clamp(-Math.asin(clamp(d.y, -1, 1)), -0.45, 0.45))), 1);
     }
+    const kn = this.knock, soft = kn ? 1 - smooth(this.hitT / (0.26 + kn.k * 0.22)) : 0;
+    if (kn && soft > 0.01) {
+      const core = kn.part === 'chest' || kn.part === 'pelvis', g = 1 - 0.8 * soft, a = soft * kn.k;
+      if (kn.part === 'head') { this.set_('neck', qmul(qy(clamp(kn.dir.x, -1, 1) * 0.8 * a), qx(clamp(-kn.dir.z, -1, 1) * 0.55 * a)), g); const w = this.rag.joints.get('waist'); if (w) w.gain *= 1 - 0.55 * soft; twist += kn.dir.x * 0.5 * a; lean += kn.dir.z * 0.16 * a; }
+      else if (core) { lean += (kn.dir.z < 0 ? 0.5 : -0.3) * a; crouch += 0.09 * a; const n = this.rag.joints.get('neck'); if (n) n.gain *= g; if (kn.dir.z < 0 && kn.k > 0.6 && this.state !== 'stagger') for (const s of SIDES) if (!this.move || s !== this.moveSide) this.arm(s, qmul(qy(-0.7), qx(-0.35)), 1.9, 1.1); }
+      else { const j = this.rag.joints.get((kn.part.startsWith('foreArm') ? 'elbow' : kn.part.startsWith('upper') ? 'shoulder' : kn.part.startsWith('thigh') ? 'hip' : 'knee') + kn.part.slice(-1) as SeamId); if (j) j.gain *= g; if (kn.part.startsWith('shin') || kn.part.startsWith('thigh')) crouch += 0.12 * a; }
+    }
     this.legs_(dt);
+    if (kn && soft > 0.01 && (kn.part.startsWith('shin') || kn.part.startsWith('thigh'))) { const s = kn.part.slice(-1), k = this.rag.joints.get(`knee${s}` as SeamId); if (k) k.gain *= 1 - 0.7 * soft; }
     if (kick) this.legTo(this.moveSide, kick.at, m!.gain);
     const strength = this.state === 'stagger' ? 0.55 : clamp(0.55 + this.balance * 0.6, 0.3, 1);
     this.tone = this.state === 'stagger' ? 0.65 : 1;
@@ -653,15 +679,19 @@ export class Npc {
   }
 
   private lieDown() {
-    // Curl to protect the head on the way down, then go loose, then decide how to move again.
-    const early = this.stateT < 0.35;
-    this.tone = early ? 0.35 : 0.14; this.assist(0, 0, 0, 0, 0);
-    for (const s of SIDES) { this.arm(s, qmul(qz(0.5), qx(-1.0)), 1.3); this.set_(`hip${s}`, qx(-0.5)); const kn = this.rag.joints.get(`knee${s}`); if (kn) kn.hinge = 0.7; }
-    this.set_('waist', qx(0.25)); this.set_('neck', qx(0.3));
+    // On the way down some go over like a plank and some fold up, but the hands go out either way. Then loose.
+    const early = this.stateT < 0.55, t = this.stateT, v = rot(qy(-this.yaw), this.rag.parts.chest.vel), high = this.rag.pos('chest').y - this.groundY > 0.55, back = v.z < -0.3;
+    this.tone = early && high ? 0.5 : t < 0.8 ? 0.22 : 0.12; this.assist(0, 0, 0, 0, 0);
+    for (const s of SIDES) {
+      if (early && high) { const w = Math.sin(t * 15 + (s === 'L' ? 0 : 2)) * 0.4; if (back) this.arm(s, qmul(qz(0.9 + w), qx(0.55)), 0.4, 1.3); else this.arm(s, qmul(qz(0.35 + w * 0.3), qx(-1.55)), 0.3, 1.5); }
+      else this.arm(s, qmul(qz(0.5), qx(-0.8)), 1.1);
+      this.set_(`hip${s}`, qx(this.plank && early ? (s === 'L' ? -0.3 : 0.05) : -0.6)); const kn = this.rag.joints.get(`knee${s}`); if (kn) kn.hinge = this.plank && early ? 0.12 : 0.85;
+    }
+    this.set_('waist', qx(back ? 0.35 : 0.1)); this.set_('neck', qx(back ? 0.5 : -0.35));
     this.rag.drive(this.tone, 12);
     if (this.stateT < this.downTime || this.support === 0) return;
     if (len(this.rag.parts.pelvis.vel) > 0.9 && this.stateT < this.downTime + 2) return;
-    this.yaw = this.lyingYaw();
+    this.yaw = this.lyingYaw(); this.faceUp = rot(this.rag.quat('chest'), { x: 0, y: 0, z: 1 }).y > 0;
     this.set(this.canStand ? 'getup' : 'crawl');
   }
   /** Heading for someone on the floor: where the head points, flipped if they are on their back. */
@@ -673,17 +703,31 @@ export class Npc {
   }
 
   private getUp() {
-    const T = 1.5 * this.style.getup, t = this.stateT / T, stand = this.rag.rig.standHeight;
-    const h = this.rag.pos('pelvis').y - this.groundY;
+    const T = 1.8 * this.style.getup, t = this.stateT / T, stand = this.rag.rig.standHeight, k = this.rag.rig.scale;
+    const me = this.rag.pos('pelvis'), h = me.y - this.groundY;
     if (this.support === 0 && this.airT > 0.3) { this.set('down'); this.downTime = 0.6; return; }
-    const rise = smooth((t - 0.25) / 0.7), torso = smooth(t / 0.6);
-    this.tone = lerp(0.5, 0.95, t > 1 ? 1 : t);
-    // Hands plant first, then a knee, then the legs drive.
-    for (const s of SIDES) this.arm(s, rise < 0.45 ? qx(-0.75) : qmul(qz(0.35), qx(-0.3)), rise < 0.45 ? 0.35 : 0.7, 1.1);
-    this.set_('waist', qx(0.25 * (1 - rise))); this.set_('neck', Q_ID);
-    for (const s of SIDES) { const f = this.feet[s]; const i = this.footIdeal(s, 0); f.swinging = false; f.plant = { x: lerp(f.plant.x, i.x, 0.12), y: i.y, z: lerp(f.plant.z, i.z, 0.12) }; if (dist(f.plant, i) > 0.7) f.plant = i; this.legTo(s, { ...f.plant, y: f.plant.y + 0.075 }, 1.2); }
-    this.assist(lerp(Math.max(0.2, stand * 0.35), stand * 0.98, rise), 0.4 + 0.6 * rise, 0.7, 0.25 + 0.75 * torso, 0.55 * (1 - rise));
-    this.rag.drive(this.tone, 15);
+    // On their back they sit up, rock over their feet and drive up. On their front they push up, bring a foot through and drive up.
+    const keys = this.faceUp ? RISE_BACK : RISE_FRONT, [high, hips, chest, grip] = pose(keys, t);
+    this.tone = lerp(0.6, 0.95, Math.min(1, t * 1.5));
+    const lead: Side = this.rag.slot % 2 ? 'L' : 'R', onKnee = t > 0.52 && t < 0.84, f = rot(qy(this.yaw), { x: 0, y: 0, z: 1 });
+    for (const s of SIDES) {
+      if (s === lead && onKnee) this.reach(s, this.rag.point(`thigh${s}`, { x: 0, y: -0.2 * k, z: 0.1 }), 0.55, 1.2);
+      else if (t < 0.45) { if (this.faceUp) this.arm(s, qmul(qz(0.35), qx(lerp(0.2, 0.95, smooth(t / 0.25)))), lerp(0.9, 0.15, smooth(t / 0.3)), 1.2); else this.arm(s, qmul(qz(0.2), qx(-1.35)), lerp(1.7, 0.25, smooth(t / 0.28)), 1.5); }
+      else this.arm(s, qmul(qz(0.4), qx(-0.45 * (1 - smooth((t - 0.6) / 0.4)))), 0.5, 1);
+    }
+    this.set_('waist', qx(clamp(chest - hips, -0.4, 0.8))); this.set_('neck', qx(this.faceUp && t < 0.45 ? 0.45 : -0.35 * (1 - smooth((t - 0.6) / 0.35))));
+    // Feet go to a spot on the floor and stay there. The body moves over them.
+    for (const s of SIDES) {
+      const ft = this.feet[s], first = s === lead; let z: number, move = 0.1;
+      if (this.faceUp) { z = first ? 0.36 : 0.46; if (t > 0.34 && t < 0.86) move = 0; else if (t >= 0.86) z = 0; } else { z = first ? (t < 0.36 ? -0.55 : 0.2) : t < 0.7 ? -0.5 : 0; if (first && t > 0.56 && t < 0.86) move = 0; if (t >= 0.86) z = 0; }
+      const i0 = this.footIdeal(s, 0), i = { x: i0.x + f.x * z * k, y: i0.y, z: i0.z + f.z * z * k }, gap = dist(ft.plant, i);
+      if (gap > 0.9) ft.plant = i; else if (move) ft.plant = { x: lerp(ft.plant.x, i.x, move), y: i.y, z: lerp(ft.plant.z, i.z, move) };
+      ft.swinging = false; this.legTo(s, { ...ft.plant, y: ft.plant.y + (0.075 + (move ? Math.min(0.08, gap * 0.3) : 0)) * k }, 1.3);
+    }
+    const over = add(mul(add(this.feet.L.plant, this.feet.R.plant), 0.5), mul(f, -0.05)), go = t > 0.42 ? smooth((t - 0.42) / 0.12) : 0; this.wantVel = { x: clamp((over.x - me.x) * 5, -1.3, 1.3) * go, y: 0, z: clamp((over.z - me.z) * 5, -1.3, 1.3) * go };
+    const lean = (chest - hips) / 0.65;
+    this.assist(high * stand, grip, 0.35 + 0.65 * go, 0.75 + 0.25 * smooth(t / 0.4), lean, hips - 0.35 * lean);
+    this.rag.drive(this.tone, 16);
     const up = rot(this.rag.quat('chest'), { x: 0, y: 1, z: 0 }).y;
     if (t > 0.9 && h > stand * 0.86 && up > 0.85) {
       this.balance = 0.8; this.bad = 0; this.set(this.rival ? 'approach' : 'idle'); this.cooldown = 0.5;
