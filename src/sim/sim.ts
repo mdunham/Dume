@@ -37,6 +37,8 @@ interface Grab { anchor: RigidBody; body: RigidBody; joint: ImpulseJoint; target
 
 const PART_RADIUS: Partial<Record<PartId, number>> = { head: 0.17, chest: 0.27, pelvis: 0.22 };
 
+/** Strings land far more often than single swings did, so each hit tires people a little less. Keeps a fight around half a minute. */
+const PACE = 0.68;
 export class Sim {
   world!: World; events!: InstanceType<typeof RAPIER.EventQueue>;
   rng!: Rng; seed: number;
@@ -315,7 +317,7 @@ export class Sim {
     // A really good low kick takes the shin with it.
     const shin = hit.part.startsWith('shin') && m.use === 'leg' && m.damage * power > 6.5 && this.rng.next() < 0.14 ? (`knee${hit.part.slice(-1) as Side}` as SeamId) : null;
     if (m.damage * power > 6) this.fx.push({ kind: 'blood', at: tip.at, dir, power: m.damage * power / 12, npc: hit.npc.id, part: hit.part });
-    hit.npc.impact(hit.part, j, m.damage * power, m.balance * power, who.id, who.strikeSource(m));
+    hit.npc.impact(hit.part, j, m.damage * power * PACE, m.balance * power, who.id, who.strikeSource(m));
     if (shin && this.detach(foe, shin, who.id, 'foot')) foe.rag.parts[hit.part].body.applyImpulse({ x: dir.x * 22, y: 14, z: dir.z * 22 }, true);
     this.provoke(foe, who);
   }
