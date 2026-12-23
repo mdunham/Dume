@@ -1,4 +1,5 @@
 // Builds the dog from the Rocketbox German Shepherd (MIT): one skinned mesh on 23 bones, in the torso's own space.
+import { pack } from './cast/pack.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { encodeToKTX2 } from 'ktx2-encoder';
@@ -24,4 +25,4 @@ for (const t of av.tris) { const tri = t.v.map((v) => { const p = v.p.toArray().
 const glb = new Glb('dog'); glb.skeleton(bones.map(([name, at]) => ({ name, parent: null, at })), {});
 const m = glb.material('fur', { color: glb.image('dog_color', await tex('private/rocketbox/out/dog_color.png', false)), normal: glb.image('dog_normal', await tex('private/rocketbox/out/dog_normal.png', true)) });
 glb.skin('dog_skin', { pos: new Float32Array(P), nor: N, uv: U, joint: JJ, weight: W, seg: new Array(P.length / 3).fill(0), morphs: null, names: [] }, new Uint32Array(idx), new Uint32Array(idx.slice(0, 3)), m);
-mkdirSync('public/assets/dog', { recursive: true }); const bin = glb.finish(); writeFileSync('public/assets/dog/dog.glb', bin); console.log(`dog: ${P.length / 3}v ${idx.length / 3}t ${(bin.length / 1024).toFixed(0)} KB`); for (const [n, a] of bones) console.log(n, a.map((x) => x.toFixed(3)).join(' '));
+mkdirSync('public/assets/dog', { recursive: true }); const bin = pack(glb.finish()); writeFileSync('public/assets/dog/dog.glb', bin); console.log(`dog: ${P.length / 3}v ${idx.length / 3}t ${(bin.length / 1024).toFixed(0)} KB`); for (const [n, a] of bones) console.log(n, a.map((x) => x.toFixed(3)).join(' '));

@@ -27,4 +27,11 @@ function noEval(): Plugin {
     mkdirSync('node_modules/.dume', { recursive: true }); writeFileSync(out, (src.slice(0, i) + call + src.slice(j + end.length)).replace(from, () => to));
   }, transform(code, id) { if (!/KTX2Loader\.js/.test(id)) return; const a = "'../libs/basis/basis_transcoder.js'"; if (!code.includes(a)) this.error('KTX2Loader.js has changed, check the no-eval patch'); return { code: code.replace(a, `'${relative(resolve('node_modules/three/examples/jsm/loaders'), out).replaceAll('\\', '/')}'`), map: null }; } };
 }
-export default defineConfig({ plugins: [offline(), noEval()], build: { target: 'es2022', chunkSizeWarningLimit: 6000, assetsInlineLimit: 0 }, server: { host: '127.0.0.1' }, preview: { host: '127.0.0.1' }, test: { testTimeout: 60000 } } as Parameters<typeof defineConfig>[0]);
+/** The physics engine arrives as four megabytes of base64 inside a script. Ship the real file instead: smaller to send, nothing to decode, compiled while it downloads. */
+function realWasm(): Plugin {
+  return { name: 'dume-real-wasm', apply: 'build', enforce: 'pre', transform(code, id) {
+    if (!/rapier3d-compat[\\/]dist[\\/]rapier\.mjs/.test(id)) return; const m = /\w+\.toByteArray\("([A-Za-z0-9+/=]{100000,})"\)\.buffer/.exec(code); if (!m) this.error('rapier.mjs has changed, check the wasm patch');
+    const ref = this.emitFile({ type: 'asset', name: 'rapier.wasm', source: Buffer.from(m[1]!, 'base64') }); return { code: `${code.slice(0, m.index)}fetch(import.meta.ROLLUP_FILE_URL_${ref})${code.slice(m.index + m[0].length)}`, map: null };
+  } };
+}
+export default defineConfig({ plugins: [offline(), noEval(), realWasm()], build: { target: 'es2022', chunkSizeWarningLimit: 6000, assetsInlineLimit: 0 }, server: { host: '127.0.0.1' }, preview: { host: '127.0.0.1' }, test: { testTimeout: 60000 } } as Parameters<typeof defineConfig>[0]);

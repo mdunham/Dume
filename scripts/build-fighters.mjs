@@ -1,5 +1,6 @@
 // Builds the six fighters from Microsoft Rocketbox avatars (MIT). The avatars themselves are not in the repository: see docs/asset-contract.md.
 // Output: public/assets/fighters/<id>/fight.glb, one skinned model with textures, wound caps and a low detail index.
+import { pack } from './cast/pack.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { encodeToKTX2 } from 'ktx2-encoder';
@@ -61,6 +62,6 @@ for (const p of ROSTER) {
     glb.skin(`skin_${part}`, { pos, nor: N, uv: U, joint: J, weight: W, seg: S, morphs: part === 'head' ? M : null, names: MORPHS }, I, far, mats[part]); full += I.length / 3; low += far.length / 3; say.push(`${part} ${P.length / 3}v ${I.length / 3}t`);
   }
   glb.caps(f.caps, Object.keys(f.caps.ranges).length); glb.extras({ caps: f.caps.ranges, stumps: f.caps.stumps });
-  const bin = glb.finish(); mkdirSync(`public/assets/fighters/${p.id}`, { recursive: true }); writeFileSync(`public/assets/fighters/${p.id}/fight.glb`, bin);
+  const bin = pack(glb.finish()); mkdirSync(`public/assets/fighters/${p.id}`, { recursive: true }); writeFileSync(`public/assets/fighters/${p.id}/fight.glb`, bin);
   console.log(`${p.id}: ${say.join(', ')}, far ${low} of ${full}, caps ${f.caps.idx.length / 3}, ${(bin.length / 1024).toFixed(0)} KB, ${((performance.now() - t0) / 1000).toFixed(1)} s\n   ${f.report.join('  ')}`);
 }
