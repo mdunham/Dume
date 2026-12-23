@@ -2,13 +2,13 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 import type { Npc } from '../sim/npc.ts';
-import type { PartId } from '../sim/rig.ts';
+import type { PartId, SeamId } from '../sim/rig.ts';
 import type { Loose, Sim } from '../sim/sim.ts';
 import type { Stage } from '../render/stage.ts';
 export type Tool = 'grab' | 'look' | 'saw';
 export interface Hit { npc?: Npc; part?: PartId; item?: Loose; at: THREE.Vector3 }
-interface Ptr { x: number; y: number; x0: number; y0: number; t: number; hit: Hit | null; moved: boolean; mode: 'pending' | 'grab' | 'orbit' | 'dead'; button: number }
-export interface InputHooks { tap(hit: Hit | null, tool: Tool): void; grabbed(npc: Npc | null): void; released(npc: Npc | null): void }
+interface Ptr { x: number; y: number; x0: number; y0: number; t: number; hit: Hit | null; moved: boolean; mode: 'pending' | 'grab' | 'saw' | 'orbit' | 'dead'; button: number; seam?: SeamId }
+export interface InputHooks { tap(hit: Hit | null, tool: Tool): void; grabbed(npc: Npc | null): void; released(npc: Npc | null): void; /** Saw travel in pixels. True once the joint is through. */ sawed(npc: Npc, seam: SeamId, px: number): boolean }
 
 export class Input {
   tool: Tool = 'grab'; enabled = false; private p = new Map<number, Ptr>(); private stage: Stage; private sim: Sim; private el: HTMLElement; private hooks: InputHooks;
@@ -34,7 +34,7 @@ export class Input {
     if (!this.enabled) return; const { x, y } = this.xy(e); this.stage.seamHint = null; try { this.el.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     if (this.p.size >= 1) { this.endGrab(); for (const q of this.p.values()) { q.mode = 'orbit'; q.moved = true; /* part of a gesture now, so never a tap */ } this.p.set(e.pointerId, { x, y, x0: x, y0: y, t: performance.now(), hit: null, moved: true, mode: 'orbit', button: 0 }); this.pinch = 0; return; }
     const touch = e.pointerType !== 'mouse', hit = e.button === 0 ? this.pick(x, y, touch ? 30 : 6) : null;
-    const canGrab = hit && this.tool === 'grab'; const q: Ptr = { x, y, x0: x, y0: y, t: performance.now(), hit, moved: false, mode: canGrab ? 'pending' : 'orbit', button: e.button }; this.p.set(e.pointerId, q);
+    const canGrab = hit && this.tool === 'grab', seam = this.tool === 'saw' && hit?.npc && hit.part ? (this.sim.seamFor(hit.npc, hit.part, hit.at) ?? undefined) : undefined; const q: Ptr = { x, y, x0: x, y0: y, t: performance.now(), hit, moved: false, mode: canGrab ? 'pending' : seam ? 'saw' : 'orbit', button: e.button, seam }; this.p.set(e.pointerId, q);
     if (canGrab) setTimeout(() => { if (this.p.get(e.pointerId) === q && q.mode === 'pending') this.beginGrab(q); }, 190);
   };
   private beginGrab(q: Ptr) {
@@ -50,14 +50,20 @@ export class Input {
     if (!q) { if (this.enabled && this.tool === 'saw' && e.pointerType === 'mouse') { const h = this.pick(x, y, 6), s = h?.npc && h.part ? this.sim.seamFor(h.npc, h.part, h.at) : null; this.stage.seamHint = s ? { npc: h!.npc!, seam: s } : null; } else if (this.enabled && e.pointerType === 'mouse') this.el.style.cursor = this.tool === 'grab' && this.pick(x, y, 6) ? 'grab' : ''; return; }
     const dx = x - q.x, dy = y - q.y; q.x = x; q.y = y; if (Math.hypot(x - q.x0, y - q.y0) > 7) q.moved = true;
     if (this.p.size >= 2) { const [a, b] = [...this.p.values()] as [Ptr, Ptr], d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; if (this.pinch) { this.zoom(this.pinch / Math.max(20, d)); this.orbit(m.x - this.mid.x, m.y - this.mid.y); } this.pinch = d; this.mid = m; return; }
-    if (q.mode === 'pending' && q.moved) this.beginGrab(q); else if (q.mode === 'grab') this.drag(q); else if (q.mode === 'orbit' && q.moved) this.orbit(dx, dy);
+    if (q.mode === 'pending' && q.moved) this.beginGrab(q); else if (q.mode === 'grab') this.drag(q); else if (q.mode === 'saw' && q.moved) this.saw(q, Math.hypot(dx, dy)); else if (q.mode === 'orbit' && q.moved) this.orbit(dx, dy);
   };
+  /** Back and forth over a joint. The operator's other hand holds the fighter still at that joint meanwhile. */
+  private saw(q: Ptr, px: number) {
+    const n = q.hit!.npc!, seam = q.seam!, j = n.rag.joints.get(seam); if (!j || !n.rag.seamLive(seam)) { this.endGrab(); q.mode = 'dead'; return; }
+    if (!this.sim.grab) { this.sim.startGrab({ npc: n, part: j.spec.parent }, n.rag.point(j.spec.parent, j.a1)); this.held = n; this.hooks.grabbed(n); }
+    this.stage.seamHint = { npc: n, seam }; if (this.hooks.sawed(n, seam, px)) { this.endGrab(); this.stage.seamHint = null; q.mode = 'dead'; }
+  }
   orbit(dx: number, dy: number) { this.stage.orbited(); const k = 5.2 / Math.max(500, this.stage.w); this.stage.yaw -= dx * k; this.stage.pitch = Math.max(-0.05, Math.min(1.35, this.stage.pitch + dy * k)); }
   zoom(f: number) { this.stage.dist = Math.max(0.95, Math.min(12, this.stage.dist * f)); }
   private wheel = (e: WheelEvent) => { e.preventDefault(); if (this.sim.grab) { this.depth = Math.max(-5, Math.min(5, this.depth - Math.sign(e.deltaY) * 0.25)); for (const q of this.p.values()) if (q.mode === 'grab') this.drag(q); return; } this.zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.002)); };
   private endGrab() { if (this.sim.grab) { const n = this.held; this.sim.releaseGrab(); this.held = null; this.hooks.released(n); } }
-  private up = (e: PointerEvent) => { const q = this.p.get(e.pointerId); if (!q) return; this.p.delete(e.pointerId); this.pinch = 0; if (q.mode === 'grab') { this.endGrab(); return; } if (!q.moved && q.button === 0 && q.mode !== 'dead' && performance.now() - q.t < 450) this.hooks.tap(q.hit ?? this.pick(q.x, q.y, 6), this.tool); };
-  private cancel = (e: PointerEvent) => { const q = this.p.get(e.pointerId); this.p.delete(e.pointerId); this.pinch = 0; if (q?.mode === 'grab') this.endGrab(); };
+  private up = (e: PointerEvent) => { const q = this.p.get(e.pointerId); if (!q) return; this.p.delete(e.pointerId); this.pinch = 0; if (q.mode === 'grab' || (q.mode === 'saw' && q.moved)) { this.endGrab(); this.stage.seamHint = null; return; } if (!q.moved && q.button === 0 && q.mode !== 'dead' && performance.now() - q.t < 450) this.hooks.tap(q.hit ?? this.pick(q.x, q.y, 6), this.tool); };
+  private cancel = (e: PointerEvent) => { const q = this.p.get(e.pointerId); this.p.delete(e.pointerId); this.pinch = 0; if (q?.mode === 'grab' || q?.mode === 'saw') this.endGrab(); };
   private lost = (e: PointerEvent) => { if (this.p.has(e.pointerId)) this.cancel(e); };
   /** App switch, rotation, reset: let go of everything rather than leaving a fighter hanging in the air. */
   cancelAll = () => { this.p.clear(); this.pinch = 0; this.endGrab(); this.stage.seamHint = null; };

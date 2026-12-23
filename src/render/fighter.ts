@@ -156,7 +156,7 @@ export class FighterView {
   }
   /** Localised blood: painted into this instance's vertex colours, on every loaded LOD, so it survives a detail switch. */
   stain(part: PartId, world: { x: number; y: number; z: number }, r: number) {
-    if (this.stains.length >= 26) return; const g = this.groups[part];
+    if (this.stains.length >= 44) return; const g = this.groups[part];
     const at = new THREE.Vector3(world.x, world.y, world.z).sub(g.position).applyQuaternion(qa.copy(g.quaternion).invert()); const L = at.length(); if (L > 0.26) at.multiplyScalar(0.26 / L);
     const s = { part, at, r, seed: Math.random() * 9 }; this.stains.push(s); for (const lv of Object.values(this.levels)) for (const m of lv!.skin[part]) this.paint(m, s);
   }

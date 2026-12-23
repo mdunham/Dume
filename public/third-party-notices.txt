@@ -6,4 +6,26 @@ meshoptimizer       MIT License                      Copyright Arseny Kapoulkine
 Basis Universal     Apache License 2.0               Copyright Binomial LLC            https://github.com/BinomialLLC/basis_universal
 Barlow Condensed    SIL Open Font License 1.1        Copyright The Barlow Project Authors  https://github.com/jpt/barlow
 
-Fighter models, portraits, workshop art, textures, icons, sounds and dialogue were made for Dume.
+Gore sounds are cut from these Freesound recordings, all Creative Commons Zero 1.0 (public domain).
+
+  MrM_CeleryBreaking.wav by mrmccormack  https://freesound.org/s/116595/
+  Chicken Meat Slime by qubodup  https://freesound.org/s/211605/
+  Chicken Bone Break by qubodup  https://freesound.org/s/211606/
+  Sponge_Soaked_Squeeze_Quick_Slow.wav by LamaMakesMusic  https://freesound.org/s/403520/
+  Squishy guts 01.wav by thepodcastdoctor  https://freesound.org/s/487546/
+  Water dripping slow into metal sink V1 by martin-bn  https://freesound.org/s/500310/
+  BODY FALL - V HVY - DIRT by leonelmail  https://freesound.org/s/504626/
+  Saw wood 3.wav by Pagey1969  https://freesound.org/s/566040/
+  Bones Crushing (celery crushed in hand) by ericnorcross81  https://freesound.org/s/574751/
+  Bone Breaks (celery snaps) by ericnorcross81  https://freesound.org/s/574752/
+  squishing gel between hands by breadparticles  https://freesound.org/s/575333/
+  Gore Cabbage by IENBA  https://freesound.org/s/607909/
+  Flesh Slice and Slash by sillygrizzlies  https://freesound.org/s/635046/
+  Gore Impact - 'LOT OF HEART' by magnuswaker  https://freesound.org/s/641046/
+  Blood Gush by FlaxGod  https://freesound.org/s/654101/
+  watermelon rip squelch by MaddieCooper  https://freesound.org/s/739188/
+  squelch under boot watermelon by MaddieCooper  https://freesound.org/s/739191/
+  Gore Tear 1 by MalikArsYasakani  https://freesound.org/s/814734/
+  Gushy Impacts (Blood) by TILE_SFX  https://freesound.org/s/866651/
+
+Fighter models, portraits, workshop art, textures, icons, all other sounds and dialogue were made for Dume.

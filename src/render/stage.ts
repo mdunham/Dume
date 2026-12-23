@@ -11,7 +11,8 @@ import { FighterLibrary, FighterView } from './fighter.ts';
 import { Gore } from './gore.ts';
 
 const v = new THREE.Vector3(), w = new THREE.Vector3(), q = new THREE.Quaternion();
-interface Bleed { npc: string; seam: SeamId; t: number; next: number }
+interface Bleed { npc: string; seam: SeamId; t: number; next: number; beat: number; trail: Partial<Record<'body' | 'limb', THREE.Vector3>> }
+export type Wet = 'drop' | 'pulse' | 'splat' | 'smear';
 
 export class Stage {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(40, 1, 0.08, 60);
@@ -19,6 +20,8 @@ export class Stage {
   private propMeshes = new Map<string, THREE.Mesh>(); private mats: ReturnType<typeof makeProps>; private bleeds: Bleed[] = [];
   private blobs: THREE.InstancedMesh; private fit = 0; private closeKey = ''; private sun: THREE.DirectionalLight; private ring: THREE.Mesh; private marker: THREE.Mesh; private lamps: THREE.Object3D[]; private east: THREE.Object3D; private north: THREE.Object3D; private lines: THREE.LineSegments | null = null;
   tier: Tier = TIERS.medium; tierId = 'medium'; yaw = 0.42; pitch = 0.3; dist = 5.3; target = new THREE.Vector3(0, 0.95, 0.6); shake = 0; private t = 0;
+  /** Wet things the player should hear: what, where, how hard. */
+  onWet: (kind: Wet, at: { x: number; y: number; z: number }, power: number) => void = () => {}; private falls = new Map<string, number>(); private ndc = new THREE.Vector3();
   lastOrbit = -9; private close = 0; selected: string | null = null; seamHint: { npc: Npc; seam: SeamId } | null = null; debug = false; w = 1; h = 1;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -34,7 +37,7 @@ export class Stage {
     this.marker = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.009, 6, 26), new THREE.MeshBasicMaterial({ color: '#ff3b22', depthTest: false, transparent: true })); this.marker.visible = false; this.marker.renderOrder = 9; this.scene.add(this.ring, this.marker);
     const bc = document.createElement('canvas'); bc.width = bc.height = 64; const g = bc.getContext('2d')!, gr = g.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, '#777'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); const pg = new THREE.PlaneGeometry(1, 1); pg.rotateX(-Math.PI / 2);
     this.blobs = new THREE.InstancedMesh(pg, new THREE.MeshBasicMaterial({ color: '#000', alphaMap: new THREE.CanvasTexture(bc), transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 48); this.blobs.frustumCulled = false; this.scene.add(this.blobs);
-    this.setQuality('auto');
+    this.gore.onLand = (kind, at, power) => this.onWet(kind, at, power); this.setQuality('auto');
   }
   setQuality(id: QualityId) {
     const k = id === 'auto' ? autoTier() : id; this.tierId = k; this.tier = TIERS[k]; this.adaptive.enabled = true; this.adaptive.min = this.tier.minScale; this.adaptive.reset(); this.gore.budget = this.tier.budget;
@@ -47,20 +50,47 @@ export class Stage {
 
   private px = (at: THREE.Vector3, metres: number) => { const d = Math.max(0.1, at.distanceTo(this.camera.position)); return (metres * this.h * this.renderer.getPixelRatio()) / (2 * d * Math.tan((this.camera.fov * Math.PI) / 360)); };
 
-  clear() { for (const x of this.views.values()) x.dispose(); this.views.clear(); for (const m of this.propMeshes.values()) m.removeFromParent(); this.propMeshes.clear(); this.gore.clear(); this.bleeds = []; this.seamHint = null; }
+  clear() { for (const x of this.views.values()) x.dispose(); this.views.clear(); for (const m of this.propMeshes.values()) m.removeFromParent(); this.propMeshes.clear(); this.gore.clear(); this.bleeds = []; this.falls.clear(); this.seamHint = null; }
 
   /** Drain visual events produced by the steps that just ran. */
   effects(sim: Sim) {
     for (const f of sim.fx.splice(0)) {
       const view = f.npc ? this.views.get(f.npc) : undefined;
       if (f.kind === 'dust') { this.gore.puff(f.at, f.power); this.shake = Math.min(0.05, this.shake + f.power * 0.012); }
-      if (f.kind === 'blood') { this.gore.spray(f.at, f.dir, f.power); if (this.gore.level && f.part) view?.stain(f.part, f.at, 0.045 + f.power * 0.03); this.shake = Math.min(0.05, this.shake + f.power * 0.014); }
+      if (f.kind === 'blood') { this.gore.spray(f.at, f.dir, f.power); if (f.power > 1.05) this.gore.chunks(f.at, f.dir, 2); if (this.gore.level && f.part) view?.stain(f.part, f.at, 0.045 + f.power * 0.03); this.shake = Math.min(0.05, this.shake + f.power * 0.014); }
       if (f.kind === 'spurt') {
-        this.gore.spray(f.at, f.dir, f.power); this.gore.spray(f.at, { x: -f.dir.x, y: 0.4, z: -f.dir.z }, f.power * 0.7); this.shake = 0.05;
+        this.gore.spray(f.at, f.dir, f.power); this.gore.spray(f.at, { x: -f.dir.x, y: 0.4, z: -f.dir.z }, f.power * 0.7); this.shake = 0.05; if (this.gore.level === 3) this.splash(f.at, f.npc); this.gore.chunks(f.at, f.dir, 9);
         const n = sim.npc(f.npc!), seam = n && (Object.keys(SEAM_CHILD) as SeamId[]).filter((s) => SEAM_CHILD[s] === f.part)[0];
-        if (seam) { this.bleeds.push({ npc: f.npc!, seam, t: 0, next: 0 }); if (this.gore.level && view) { view.stain(SEAM_PARENT[seam], f.at, 0.13); view.stain(SEAM_CHILD[seam], f.at, 0.12); } }
+        if (seam) { this.bleeds.push({ npc: f.npc!, seam, t: 0, next: 0, beat: 0, trail: {} }); if (this.gore.level && view) { view.stain(SEAM_PARENT[seam], f.at, 0.13); view.stain(SEAM_CHILD[seam], f.at, 0.12); } }
       }
     }
+  }
+
+  /** Whoever stands too close wears it. */
+  private splash(at: { x: number; y: number; z: number }, from?: string) {
+    for (const x of this.views.values()) if (x.npc.id !== from) for (const id of ['head', 'chest', 'pelvis'] as const) { const p = x.partGroup(id).position; w.set(at.x, at.y, at.z).sub(p); const d = w.length(); if (d < 1.3) for (let i = 0; i < 2; i++) x.stain(id, v.copy(p).addScaledVector(w, 0.13 / d).add(new THREE.Vector3((Math.random() - 0.5) * 0.16, (Math.random() - 0.5) * 0.2, (Math.random() - 0.5) * 0.16)), 0.03 + Math.random() * 0.03); }
+  }
+  /** One pull of the saw: spray to the side, a deeper stain, and a few bits once it's into the joint. */
+  sawStroke(n: Npc, seam: SeamId, at: { x: number; y: number; z: number }, deep: number) {
+    const a = Math.random() * 7, d = { x: Math.cos(a) * 0.7, y: 0.5, z: Math.sin(a) * 0.7 }, view = this.views.get(n.id); this.gore.spray(at, d, 0.45 + deep * 0.6); if (deep > 0.3) this.gore.chunks(at, d, 1); this.shake = Math.min(0.03, this.shake + 0.012);
+    if (this.gore.level && view) { view.stain(SEAM_PARENT[seam], at, 0.05 + deep * 0.05); view.stain(SEAM_CHILD[seam], at, 0.05 + deep * 0.05); }
+  }
+  /** Stumps pump, then dribble. On the floor they pool, and dragged they leave a trail. */
+  private bleed(sim: Sim, simDt: number) {
+    if (!(simDt > 0)) return; const full = this.gore.level === 3, dur = full ? 24 : 9;
+    for (const b of this.bleeds) {
+      b.t += simDt; b.next -= simDt; b.beat -= simDt; const x = this.views.get(b.npc); if (!x) continue; const spray = b.t < dur && b.next <= 0, beat = full && b.t < 9 && b.beat <= 0;
+      if (spray) b.next = 0.09 + Math.min(0.55, b.t * 0.06); if (beat) b.beat = 0.55 + b.t * 0.05;
+      for (const end of ['body', 'limb'] as const) {
+        if (!x.stump(b.seam, end, v, w)) continue; const lively = end === 'body' || b.t < 2.5;
+        if (spray && lively) this.gore.spray(v, w, Math.max(0.08, 0.42 - b.t * 0.05)); if (beat && lively) { this.gore.spray(v, w, Math.max(0.25, 1 - b.t * 0.09)); if (end === 'body') this.onWet('pulse', v, 1 - b.t * 0.1); }
+        if (!full) continue; const f = this.gore.floorAt(v.x, v.z), low = v.y - f < 0.24, last = b.trail[end]; if (!low) { delete b.trail[end]; continue; }
+        if (b.t < dur) this.gore.pool(`${b.npc}${b.seam}${end}`, v.x, f, v.z, simDt * (end === 'body' ? 0.05 : 0.025));
+        if (!last) b.trail[end] = v.clone(); else { const dx = v.x - last.x, dz = v.z - last.z, L = Math.hypot(dx, dz); if (L > 0.07) { if (L < 0.8) { this.gore.smear((v.x + last.x) / 2, f, (v.z + last.z) / 2, dx, dz, L, b.t < 60 ? 0.15 : 0.08); this.onWet('smear', v, L / simDt / 5); } last.copy(v); } }
+      }
+    }
+    // Loose limbs slap down wetly.
+    for (const l of sim.loose) if (l.kind === 'limb') { const vy = l.body.linvel().y, was = this.falls.get(l.id) ?? 0; this.falls.set(l.id, vy); if (was < -1.5 && vy > -0.6) { const p = l.body.translation(); if (this.gore.level) { this.gore.spray(p, { x: 0, y: 0.6, z: 0 }, Math.min(0.8, -was / 7)); this.gore.splat(p.x, this.gore.floorAt(p.x, p.z), p.z, 0.22); } this.onWet('splat', p, -was / 6); } }
   }
 
   private syncViews(sim: Sim) {
@@ -108,8 +138,7 @@ export class Stage {
       x.sync(alpha, simDt, { anger: dir.peak(n.id).value / 100, talking: n.speaking, look, selected: this.selected === n.id }); x.updateLod(this.px, x === closest ? closeParts : null, this.tier.lodBias);
     }
     for (const l of sim.loose) { const m = this.propMeshes.get(l.id); if (m) this.place(m, l, alpha); }
-    for (const b of this.bleeds) { b.t += simDt; b.next -= simDt; const x = this.views.get(b.npc); if (b.t < 9 && b.next <= 0 && simDt > 0 && x) { b.next = 0.09 + b.t * 0.06; for (const end of ['body', 'limb'] as const) if (end === 'body' || b.t < 2.5) if (x.stump(b.seam, end, v, w)) this.gore.spray(v, w, Math.max(0.1, 0.42 - b.t * 0.05)); } }
-    this.bleeds = this.bleeds.filter((b) => b.t < 9); this.gore.update(simDt);
+    this.bleed(sim, simDt); this.gore.update(simDt);
     const s = this.selected ? this.views.get(this.selected) : undefined; this.ring.visible = !!s; if (s) { const p = s.partGroup('pelvis').position; this.ring.position.set(p.x, s.npc.groundY + 0.012, p.z); this.ring.scale.setScalar(1 + Math.sin(this.t * 4) * 0.03); }
     // Furniture against a wall steps aside with that wall when the camera is behind it.
     this.east.visible = cam.x < 5.6; this.north.visible = cam.z > -6.8;
@@ -125,7 +154,7 @@ export class Stage {
   }
   orbited() { this.lastOrbit = this.t; }
   /** Screen position of a world point in CSS pixels; null when behind the camera. */
-  project(p: { x: number; y: number; z: number }): { x: number; y: number } | null { v.set(p.x, p.y, p.z).project(this.camera); return v.z > 1 ? null : { x: (v.x * 0.5 + 0.5) * this.w, y: (-v.y * 0.5 + 0.5) * this.h }; }
+  project(p: { x: number; y: number; z: number }): { x: number; y: number } | null { const o = this.ndc.set(p.x, p.y, p.z).project(this.camera); return o.z > 1 ? null : { x: (o.x * 0.5 + 0.5) * this.w, y: (-o.y * 0.5 + 0.5) * this.h }; }
   ray(x: number, y: number) { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2((x / this.w) * 2 - 1, -(y / this.h) * 2 + 1), this.camera); return r.ray; }
   stats() { const i = this.renderer.info; return { calls: i.render.calls, tris: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, scale: this.adaptive.scale, pixelRatio: this.renderer.getPixelRatio(), tier: this.tierId, lods: [...this.views.values()].map((x) => `${x.npc.name}:${x.lod}`) }; }
 }
