@@ -155,7 +155,6 @@
   },
   "assets": {
     "fight": "assets/fighters/boone/fight.glb",
-    "closeup": "assets/fighters/boone/closeup.glb",
     "portrait": "assets/fighters/boone/portrait.webp",
     "rigMapping": {
       "pelvis": "seg_pelvis",

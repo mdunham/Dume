@@ -4,7 +4,7 @@ const PARTS = ['pelvis', 'chest', 'head', 'upperArmL', 'upperArmR', 'foreArmL', 
 const SEAMS = ['shoulderL', 'shoulderR', 'elbowL', 'elbowR', 'hipL', 'hipR', 'kneeL', 'kneeR'];
 const base = (id) => ({
   assets: {
-    fight: `assets/fighters/${id}/fight.glb`, closeup: `assets/fighters/${id}/closeup.glb`, portrait: `assets/fighters/${id}/portrait.webp`,
+    fight: `assets/fighters/${id}/fight.glb`, portrait: `assets/fighters/${id}/portrait.webp`,
     rigMapping: Object.fromEntries(PARTS.map((p) => [p, `seg_${p}`])), caps: Object.fromEntries(SEAMS.map((s) => [s, [`cap_${s}_body`, `cap_${s}_limb`]])),
     placeholder: true, referenceId: null,
   },

@@ -28,7 +28,6 @@ Gore, dog and women's scream sounds are cut from these Freesound recordings, all
   Gore Tear 1 by MalikArsYasakani  https://freesound.org/s/814734/
   Gushy Impacts (Blood) by TILE_SFX  https://freesound.org/s/866651/
 
-Fighter models, portraits, workshop art, textures, icons, all other sounds and dialogue were made for Dume.
   Dog snarl.mp3 by strongbot  https://freesound.org/s/341090/
   the dog growls, barking.wav by blukotek  https://freesound.org/s/424947/
   bark yelp dog small int.flac by kyles  https://freesound.org/s/452180/
@@ -47,3 +46,15 @@ The fighters' voices were generated ahead of time with Kokoro 82M v1.0 by hexgra
 
 The soundtrack is original to Dume, played on CC0 instrument recordings by Karoryfer Samples (Growlybass, Big Rusty Drums, Black And Green Guitars).
   https://github.com/sfzinstruments
+
+The fighters and the dog are built from the Microsoft Rocketbox avatar library, recoloured, reshaped, cut and re-rigged for Dume.
+  https://github.com/microsoft/Microsoft-Rocketbox
+  MIT License. Copyright (c) 2020 Microsoft Corporation.
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+  The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The plant's concrete, iron, tread plate, paint and wood surfaces, and the room its reflections come from, are Poly Haven scans, Creative Commons Zero 1.0 (public domain).
+  Concrete Floor Worn 001, Corrugated Iron 02, Metal Plate, Green Metal Rust, Wood Planks Dirt, Industrial Workshop Foundry  https://polyhaven.com
+
+Portraits, the plant itself, effects, icons, all other sounds and the dialogue were made for Dume.

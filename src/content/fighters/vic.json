@@ -150,7 +150,6 @@
   },
   "assets": {
     "fight": "assets/fighters/vic/fight.glb",
-    "closeup": "assets/fighters/vic/closeup.glb",
     "portrait": "assets/fighters/vic/portrait.webp",
     "rigMapping": {
       "pelvis": "seg_pelvis",

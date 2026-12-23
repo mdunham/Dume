@@ -1,0 +1,8 @@
+{
+  "mara": {"avatar": "Construction_Female_01", "body": "f101_body", "head": "f101_head", "tiles": [{"mat": "helmet", "tex": "f101_helmet"}], "head_scale": 1.05},
+  "vic": {"avatar": "Male_Adult_03", "body": "m004_body", "head": "m004_head", "hair": "m004_opacity"},
+  "len": {"avatar": "Construction_Male_01", "body": "m111_body", "head": "m111_head", "tiles": [{"mat": "helmet", "tex": "m111_helmet"}, {"mat": "tools", "tex": "m111_tools"}], "drop": ["opacity"]},
+  "boone": {"avatar": "Delivery_Male_01", "body": "m112_body", "head": "m112_head", "belly": 0.2},
+  "dusty": {"avatar": "Male_Adult_16", "body": "m019_body", "head": "m019_head", "hair": "f018_opacity", "tiles": [{"mat": "mane", "tex": "f018_head"}, {"mat": "swatch"}], "mane": "Female_Adult_15", "band": {"y": 0.058, "h": 0.034, "cell": 0}},
+  "roz": {"avatar": "Female_Adult_12", "body": "f012_body", "head": "f012_head", "hair": "f012_opacity", "tiles": [{"mat": "swatch"}], "head_scale": 1.05, "glasses": 0}
+}

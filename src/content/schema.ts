@@ -20,7 +20,7 @@ export interface FighterProfile {
   anger: { weights: Partial<Record<EventType, number>>; decayPerSecond: number; triggers: [string, string, string] };
   recovery: { armLost: string; legLost: string };
   assets: {
-    fight: string; closeup: string | null; portrait: string;
+    fight: string; portrait: string;
     rigMapping: Record<string, string>; caps: Record<SeamId, [string, string]>;
     placeholder: boolean; referenceId: string | null;
   };

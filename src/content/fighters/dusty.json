@@ -156,7 +156,6 @@
   },
   "assets": {
     "fight": "assets/fighters/dusty/fight.glb",
-    "closeup": "assets/fighters/dusty/closeup.glb",
     "portrait": "assets/fighters/dusty/portrait.webp",
     "rigMapping": {
       "pelvis": "seg_pelvis",

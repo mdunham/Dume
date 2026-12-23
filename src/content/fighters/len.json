@@ -148,7 +148,6 @@
   },
   "assets": {
     "fight": "assets/fighters/len/fight.glb",
-    "closeup": "assets/fighters/len/closeup.glb",
     "portrait": "assets/fighters/len/portrait.webp",
     "rigMapping": {
       "pelvis": "seg_pelvis",

@@ -148,7 +148,6 @@
   },
   "assets": {
     "fight": "assets/fighters/mara/fight.glb",
-    "closeup": "assets/fighters/mara/closeup.glb",
     "portrait": "assets/fighters/mara/portrait.webp",
     "rigMapping": {
       "pelvis": "seg_pelvis",

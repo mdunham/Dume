@@ -158,7 +158,6 @@
   },
   "assets": {
     "fight": "assets/fighters/roz/fight.glb",
-    "closeup": "assets/fighters/roz/closeup.glb",
     "portrait": "assets/fighters/roz/portrait.webp",
     "rigMapping": {
       "pelvis": "seg_pelvis",
