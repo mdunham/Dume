@@ -178,5 +178,12 @@ export class FighterView {
     const g = this.groups[end === 'body' ? SEAM_PARENT[seam] : SEAM_CHILD[seam]], s = this.t.stumps[`${seam}_${end}`]; if (!s) return false;
     out.set(...s.at).applyQuaternion(g.quaternion).add(g.position); dir.set(...s.dir).applyQuaternion(g.quaternion); return true;
   }
-  dispose() { this.root.removeFromParent(); for (const s of this.skins) { s.near.geometry.dispose(); s.far.geometry.dispose(); } this.wounds.geometry.dispose(); this.skins[0]?.near.skeleton.dispose(); this.mats.forEach((m) => m.dispose()); }
+  /** Hand this body to a new fighter of the same profile: clean skin, whole limbs. Everything on the graphics card stays put. */
+  reuse(npc: Npc) { this.npc = npc; if (this.stains) for (const s of this.skins) { (s.gore.array as Uint8Array).fill(0); s.gore.needsUpdate = true; } this.stains = 0; this.glow = 0; this.blink = Math.random() * 4; this.f = { jaw: 0, lid: 0, angry: 0, pain: 0, smile: 0 }; }
+  /** Show one detail level regardless of distance, with the wounds out. For warming up the graphics card. */
+  pose(lod: Lod) { this.bodyLod = lod; for (const s of this.skins) { s.near.visible = lod === 'fight'; s.far.visible = lod === 'far'; } }
+  dispose() {
+    // Clones share most of their buffers, and disposing a geometry frees every buffer it can see. Let go of the shared ones first.
+    const drop = (g: THREE.BufferGeometry, own: string[]) => { g.setIndex(null); for (const k of Object.keys(g.attributes)) if (!own.includes(k)) g.deleteAttribute(k); g.dispose(); };
+    this.root.removeFromParent(); for (const s of this.skins) { drop(s.near.geometry, ['aGore', 'skinIndex']); drop(s.far.geometry, []); } drop(this.wounds.geometry, []); this.skins[0]?.near.skeleton.dispose(); this.mats.forEach((m) => m.dispose()); }
 }

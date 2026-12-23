@@ -21,7 +21,7 @@ const MOOD: Record<string, string> = { ko: 'Out cold', dead: 'Dead. Passively.',
 
 export class Hud {
   root: HTMLElement; private q = <T extends HTMLElement>(s: string) => this.root.querySelector<T>(s)!;
-  private tags = new Map<string, { el: HTMLElement; name: HTMLElement; bar: HTMLElement; w: string }>(); private tagRoot: HTMLElement; private capKey = -1; private capText = ''; private last: Record<string, string> = {};
+  private tags = new Map<string, { el: HTMLElement; name: HTMLElement; bar: HTMLElement; w: string; c: string; on: boolean }>(); private tagRoot: HTMLElement; private capKey = -1; private capText = ''; private last: Record<string, string> = {};
   constructor(root: HTMLElement, tagRoot: HTMLElement, a: HudActions, s: Settings) {
     this.root = root; this.tagRoot = tagRoot;
     root.innerHTML = `<div class="tl" role="group" aria-label="Send in a fighter">${ROSTER.map((p, i) => `<button class="spawn" data-spawn="${p.id}" aria-label="Send in ${p.displayName}" title="${p.displayName}, ${p.alias} (${i + 1})"><img src="${import.meta.env.BASE_URL}${p.assets.portrait}" alt="" width="42" height="42"><span>${p.displayName}</span></button>`).join('')}<span class="count" id="count"></span></div>
@@ -69,6 +69,11 @@ export class Hud {
   driving(name: string | null) { this.root.classList.toggle('drive', !!name); this.q('#drv').hidden = !name; this.q('#pad').hidden = !name; if (name) this.q('#drv b').textContent = `You are ${name}`; const n = this.q('#stk i'); n.style.transform = ''; }
   private comboT = 0;
   combo(name: string, hits: number) { const el = this.q('#combo'); el.querySelector('b')!.textContent = name; el.querySelector('span')!.textContent = `${hits} hits`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(this.comboT); this.comboT = window.setTimeout(() => el.classList.remove('on'), 1500); }
+  /** Browsers compile text effects on first sight, which used to land in the middle of a combo. Show everything once, too faint to see. */
+  async warm(pause: () => Promise<void>) {
+    const r = this.root, was = r.hidden, h = ['#cap', '#hint', '#paused', '#toast', '#drv', '#pad', '#card'].map((q) => this.q(q)), had = h.map((e) => e.hidden); r.style.opacity = '0.01'; r.style.pointerEvents = 'none'; r.inert = true; r.hidden = false; this.combo('Combo', 3); for (const e of h) e.hidden = false; this.q('#cap').textContent = 'Ready';
+    for (let i = 0; i < 4; i++) await pause(); h.forEach((e, i) => { e.hidden = had[i]!; }); this.q('#cap').textContent = ''; this.q('#combo').classList.remove('on'); r.hidden = was; r.style.opacity = r.style.pointerEvents = ''; r.inert = false;
+  }
   private set(k: string, v: string, f: () => void) { if (this.last[k] !== v) { this.last[k] = v; f(); } }
   get modal() { return this.q<HTMLDialogElement>('#dlg').open; }
   closeModal() { this.q<HTMLDialogElement>('#dlg').close(); }
@@ -95,15 +100,16 @@ export class Hud {
   card(n: Npc | null, anger: number, at: string, foe: string) {
     const el = this.q('#card'); this.set('card', n ? n.id : '', () => { el.hidden = !n; if (n) el.querySelector('h2')!.textContent = `${n.name}, ${n.profile.alias}`; }); if (!n) return;
     const mood = MOOD[n.state] ?? (foe ? `Fighting ${foe}` : anger > 70 ? `Furious with ${at}` : anger > 45 ? `Angry with ${at}` : anger > 20 ? `Irritated with ${at}` : n.arms < 2 ? 'Down an arm, still employed' : 'Clocked in');
-    this.set('mood', mood, () => (el.querySelector('p')!.textContent = mood)); const [h, s] = el.querySelectorAll<HTMLElement>('u'); h!.style.transform = `scaleX(${(anger / 100).toFixed(2)})`; s!.style.transform = `scaleX(${Math.max(0, n.stamina / 100).toFixed(2)})`;
+    this.set('mood', mood, () => (el.querySelector('p')!.textContent = mood)); const step = (x: number) => `scaleX(${Math.round(Math.max(0, x) / 5) / 20})`, hot = step(anger), sta = step(n.stamina); this.set('bars', hot + sta, () => { const [h, s] = el.querySelectorAll<HTMLElement>('u'); h!.style.transform = hot; s!.style.transform = sta; });
     this.set('dis', `${n.conscious}${n.alive}`, () => { this.q<HTMLButtonElement>('#ko').disabled = this.q<HTMLButtonElement>('#drive').disabled = !n.conscious; this.q<HTMLButtonElement>('#kill').disabled = !n.alive; });
   }
   tag(id: string, name: string, p: { x: number; y: number } | null, anger: number, out: boolean, picked: boolean) {
-    let t = this.tags.get(id); if (!t) { const el = document.createElement('div'); el.className = 'tag'; el.innerHTML = '<span><b></b><i><u></u></i></span>'; this.tagRoot.append(el); t = { el, name: el.querySelector('b')!, bar: el.querySelector('u')!, w: '' }; t.name.textContent = name; if (id === 'dog') t.bar.parentElement!.style.display = 'none'; this.tags.set(id, t); }
-    if (!p) { t.el.style.visibility = 'hidden'; return; } t.el.style.visibility = ''; t.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; const w = (anger / 100).toFixed(2); if (w !== t.w) { t.w = w; t.bar.style.transform = `scaleX(${w})`; } t.el.className = `tag${out ? ' out' : ''}${picked ? ' picked' : ''}`;
+    let t = this.tags.get(id); if (!t) { const el = document.createElement('div'); el.className = 'tag'; el.innerHTML = '<span><b></b><i><u></u></i></span>'; this.tagRoot.append(el); t = { el, name: el.querySelector('b')!, bar: el.querySelector('u')!, w: '', c: 'tag', on: true }; t.name.textContent = name; if (id === 'dog') t.bar.parentElement!.style.display = 'none'; this.tags.set(id, t); }
+    // Only touch what changed: every repaint of a tag is work a phone could have spent on the fight.
+    if (!!p !== t.on) { t.on = !!p; t.el.style.visibility = p ? '' : 'hidden'; } if (!p) return; t.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; const w = (Math.round(anger / 6.25) / 16).toFixed(3); if (w !== t.w) { t.w = w; t.bar.style.transform = `scaleX(${w})`; } const c = `tag${out ? ' out' : ''}${picked ? ' picked' : ''}`; if (c !== t.c) { t.c = c; t.el.className = c; }
   }
   /** Instance ids start over after a reset, so nothing keyed on them may survive one. */
   reset() { this.pruneTags(new Set()); delete this.last.card; }
   pruneTags(ids: Set<string>) { for (const [id, t] of this.tags) if (!ids.has(id)) { t.el.remove(); this.tags.delete(id); } }
-  debug(t: string | null) { const d = this.q('#dbg'); d.hidden = !t; if (t) d.textContent = t; }
+  debug(t: string | null) { const d = this.q('#dbg'); if (d.hidden === !!t) d.hidden = !t; if (t) d.textContent = t; }
 }

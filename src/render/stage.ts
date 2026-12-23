@@ -57,7 +57,19 @@ export class Stage {
 
   private px = (at: THREE.Vector3, metres: number) => { const d = Math.max(0.1, at.distanceTo(this.camera.position)); return (metres * this.h * this.renderer.getPixelRatio()) / (2 * d * Math.tan((this.camera.fov * Math.PI) / 360)); };
 
-  clear() { this.shot.clear(); this.tv.set(0, 0, 0); for (const x of this.views.values()) x.dispose(); this.views.clear(); for (const m of this.propMeshes.values()) m.removeFromParent(); this.propMeshes.clear(); this.gore.clear(); this.bleeds = []; this.falls.clear(); this.seamHint = null; this.dog?.root.removeFromParent(); this.dog = null; }
+  /** Bodies are expensive to build and cheap to keep, so a cleared fighter waits here for the next one with the same face. */
+  private spare = new Map<string, FighterView[]>(); private kennel: DogView | null = null;
+  private body(n: Npc) { const x = this.spare.get(n.profile.id)?.pop(); if (x) x.reuse(n); return x ?? new FighterView(n, this.lib); }
+  private retire(x: FighterView) { const id = x.npc.profile.id, s = this.spare.get(id) ?? []; this.spare.set(id, s); if (s.length < 2) { x.root.removeFromParent(); s.push(x); } else x.dispose(); }
+  /** Draw one of everything while the loading bar is up, so nothing has to be compiled or uploaded in the middle of a punch. */
+  async warm(sim: Sim, dir: Director, pause: () => Promise<void>) {
+    const level = this.gore.level; this.gore.level = 3; this.gore.sparks({ x: 0, y: 1, z: 0 }, { x: 0, y: 1, z: 0 }, 1); this.gore.spray({ x: 0, y: 1, z: 0 }, { x: 0, y: 1, z: 0 }, 1); this.gore.chunks({ x: 0, y: 1, z: 0 }, { x: 0, y: 1, z: 0 }, 4); this.gore.puff({ x: 0, y: 1, z: 0 }, 1); this.gore.splat(0, 0, 0, 0.2); this.selected = sim.npcs[0]?.id ?? null;
+    this.frame(sim, dir, 1, 0.016, 0.016); await pause(); this.ring.visible = this.marker.visible = true;
+    for (const lod of ['far', 'fight'] as const) { for (const x of this.views.values()) x.pose(lod); this.renderer.render(this.scene, this.camera); await pause(); }
+    this.selected = null; this.gore.level = level; this.clear();
+  }
+
+  clear() { this.shot.clear(); this.tv.set(0, 0, 0); for (const x of this.views.values()) this.retire(x); this.views.clear(); for (const m of this.propMeshes.values()) m.removeFromParent(); this.propMeshes.clear(); this.gore.clear(); this.bleeds = []; this.falls.clear(); this.seamHint = null; this.dog?.root.removeFromParent(); this.dog = null; }
 
   /** Drain visual events produced by the steps that just ran. */
   effects(sim: Sim) {
@@ -109,9 +121,9 @@ export class Stage {
   }
 
   private syncViews(sim: Sim) {
-    for (const n of sim.npcs) if (!this.views.has(n.id)) { const x = new FighterView(n, this.lib); this.views.set(n.id, x); this.scene.add(x.root); }
-    for (const [id, x] of this.views) if (!sim.npcs.includes(x.npc)) { x.dispose(); this.views.delete(id); this.bleeds = this.bleeds.filter((b) => b.npc !== id); }
-    if (sim.dog && !this.dog) { this.dog = new DogView(); this.scene.add(this.dog.root); } else if (!sim.dog && this.dog) { this.dog.root.removeFromParent(); this.dog = null; }
+    for (const n of sim.npcs) if (!this.views.has(n.id)) { const x = this.body(n); this.views.set(n.id, x); this.scene.add(x.root); }
+    for (const [id, x] of this.views) if (!sim.npcs.includes(x.npc)) { this.retire(x); this.views.delete(id); this.bleeds = this.bleeds.filter((b) => b.npc !== id); }
+    if (sim.dog && !this.dog) { this.dog = this.kennel ??= new DogView(); this.dog.wash(); this.scene.add(this.dog.root); } else if (!sim.dog && this.dog) { this.dog.root.removeFromParent(); this.dog = null; }
     const live = new Set<string>();
     for (const l of sim.loose) if (l.kind !== 'limb') { live.add(l.id); if (!this.propMeshes.has(l.id)) { const m = new THREE.Mesh(propGeometry[l.kind]!, this.mats[l.kind]); m.castShadow = m.receiveShadow = true; this.propMeshes.set(l.id, m); this.scene.add(m); } }
     for (const [id, m] of this.propMeshes) if (!live.has(id)) { m.removeFromParent(); this.propMeshes.delete(id); }

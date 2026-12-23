@@ -30,9 +30,11 @@ export class DogView {
     const g = new THREE.BufferGeometry(); g.setIndex(geo.index); for (const [n, x] of Object.entries(geo.attributes)) if (n !== '_seg') g.setAttribute(n, x); const P = geo.getAttribute('position'), c = P.count; this.wet = new THREE.BufferAttribute(new Uint8Array(c * 4), 4, true); g.setAttribute('aGore', this.wet);
     this.muzzle = Float32Array.from({ length: c }, (_, i) => Math.max(0, 1 - Math.hypot(P.getX(i) * 1.1, P.getY(i) - 0.15, P.getZ(i) - 0.58) / 0.17) * 1.1);
     this.mesh = new THREE.SkinnedMesh(g, mat); this.mesh.bind(new THREE.Skeleton(list, inverse), new THREE.Matrix4()); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.root.add(this.mesh);
-    const ring = collar(); ring.position.set(0, 0.098, 0.322).sub(T.neck!); ring.rotation.x = 0.62; B.neck!.add(ring);
+    const ring = collar(); ring.frustumCulled = false; ring.position.set(0, 0.098, 0.322).sub(T.neck!); ring.rotation.x = 0.62; B.neck!.add(ring);
     this.legs = LEGS.map(([n]) => { const [p, r, s] = [T[`${n}0`]!, T[`${n}1`]!, T[`${n}2`]!], foot = new THREE.Vector3(0, -STAND - s.y, n[0] === 'f' ? 0.02 : -0.03); return { up: p.distanceTo(r), low: r.distanceTo(s), foot, d: [r.clone().sub(p).normalize(), s.clone().sub(r).normalize(), foot.clone().normalize()] }; });
   }
+  /** Good as new, for the next time the gate opens. */
+  wash() { (this.wet.array as Uint8Array).fill(0); this.wet.needsUpdate = true; this.wetness = -1; }
   get at() { return this.bones.torso!.position; }
   sync(d: Dog, alpha: number, dt: number) {
     const B = this.bones, T = this.bind, torso = B.torso!, head = B.head!; this.t += dt;
