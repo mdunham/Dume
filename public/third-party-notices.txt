@@ -6,7 +6,7 @@ meshoptimizer       MIT License                      Copyright Arseny Kapoulkine
 Basis Universal     Apache License 2.0               Copyright Binomial LLC            https://github.com/BinomialLLC/basis_universal
 Barlow Condensed    SIL Open Font License 1.1        Copyright The Barlow Project Authors  https://github.com/jpt/barlow
 
-Gore and dog sounds are cut from these Freesound recordings, all Creative Commons Zero 1.0 (public domain).
+Gore, dog and women's scream sounds are cut from these Freesound recordings, all Creative Commons Zero 1.0 (public domain).
 
   MrM_CeleryBreaking.wav by mrmccormack  https://freesound.org/s/116595/
   Chicken Meat Slime by qubodup  https://freesound.org/s/211605/
@@ -34,3 +34,10 @@ Fighter models, portraits, workshop art, textures, icons, all other sounds and d
   bark yelp dog small int.flac by kyles  https://freesound.org/s/452180/
   R01-63-Dog Snarling and Attacking.wav by craigsmith  https://freesound.org/s/479633/
   Whining Dog Training by qubodup  https://freesound.org/s/825629/
+  Woman scream.wav by Vidrik  https://freesound.org/s/384213/
+
+Men's screams come from Aargh! Male Screams, compiled by congusbongus. Trimmed and re-levelled for Dume. CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+  Pack  https://opengameart.org/content/aargh-male-screams
+  It adapts Helmut Scream by creativeheroes (CC BY 3.0)  https://freesound.org/s/84353/
+  Male_Thijs_loud_scream by thanvannispen (CC BY 3.0)  https://freesound.org/s/9432/
+  human male scream multi by JohnsonBrandEditing (CC0)  https://freesound.org/s/173944/

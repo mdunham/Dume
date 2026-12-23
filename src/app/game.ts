@@ -49,7 +49,7 @@ export class Game {
     const c = Math.cos(this.stage.yaw), s = Math.sin(this.stage.yaw); p.x = x * c - y * s; p.z = -x * s - y * c;
   }
   /** Out it comes. Press again to call it off. If you're driving someone, it's their dog. */
-  dog = () => { if (this.sim.dog && this.sim.dog.state !== 'leave') { this.sim.dog.callOff(); return; } const me = this.sim.piloted, t = this.picked.find((id) => id !== me?.id) ?? null; this.sim.unleash(me?.id ?? OPERATOR, t); this.paused = false; if (this.dogTip === 0) this.dogTip = 7; };
+  dog = () => { if (this.sim.dog && !this.sim.dog.off) { this.sim.dog.callOff(); return; } const me = this.sim.piloted, t = this.picked.find((id) => id !== me?.id) ?? null; this.sim.unleash(me?.id ?? OPERATOR, t); this.paused = false; if (this.dogTip === 0) this.dogTip = 7; };
   private act(f: (n: Npc) => void) { const n = this.sim.npc(this.picked[0] ?? null); if (n) f(n); }
 
   private pan(p: { x: number; y: number; z: number }) { const s = this.stage.project(p); return s ? Math.max(-1, Math.min(1, (s.x / this.stage.w) * 2 - 1)) * 0.8 : 0; }
@@ -67,12 +67,12 @@ export class Game {
     const v = n.profile.voice; this.sound.scream(n.id, v.scream, vol, pan, v.scream === 'high' ? 1 : 0.7 + v.pitch * 0.32);
   }
   /** Whoever is on the floor first, then everyone else, one file at a time so play stays smooth. */
-  private async cast() { for (const id of new Set([...this.sim.npcs.map((n) => n.profile.id), ...ROSTER.map((p) => p.id)])) await this.sound.cast(id, voiceUrl(id)); }
+  private async cast() { for (const id of new Set([...this.sim.npcs.map((n) => n.profile.id), ...ROSTER.map((p) => p.id)])) if (VOICES[id]) await this.sound.cast(id, voiceUrl(id)); }
   /** First-run hints move on when the player has done the thing. */
   private next(done: number) { if (this.hint < 0 || done < this.hint) return; this.hint = done + 1; this.hintT = 0; if (this.hint >= HINTS.length) { this.hint = -1; this.s.seenHints = true; saveSettings(this.s); } }
 
   begin() { this.running = true; this.input.enabled = true; void this.cast(); if (!this.s.seenHints) this.hint = 0; }
-  spawn = (p: FighterProfile) => { const n = this.sim.spawn(p); void this.sound.cast(p.id, voiceUrl(p.id)); if (n) this.pick(n.id); };
+  spawn = (p: FighterProfile) => { const n = this.sim.spawn(p); if (VOICES[p.id]) void this.sound.cast(p.id, voiceUrl(p.id)); if (n) this.pick(n.id); };
   /** What the big button will do right now. It always does something. */
   plan(): { label: string; sub: string; stop: boolean; run: () => void } {
     const [a0, b0] = this.picked.map((id) => this.sim.npc(id)), up = this.sim.npcs.filter((n) => n.conscious), names = (x: Npc, y: Npc) => `${x.name} v ${y.name}`;
@@ -135,7 +135,7 @@ export class Game {
     if (this.running) this.draw(dt); const f = this.perf; f.frame.push(ms); f.cpu.push(performance.now() - c0); if (f.frame.length > 4000) { f.frame.splice(0, 2000); f.cpu.splice(0, 2000); }
   }
   private draw(dt: number) {
-    const { sim, hud, dir } = this, p = this.plan(); hud.state({ tool: this.input.tool, dog: !!sim.dog && sim.dog.state !== 'leave', paused: this.paused, slow: this.slow, sound: this.s.sound, live: sim.liveCount, cap: sim.npcCap, fight: { label: p.label, sub: p.sub, stop: p.stop }, captions: this.s.captions });
+    const { sim, hud, dir } = this, p = this.plan(); hud.state({ tool: this.input.tool, dog: !!sim.dog && !sim.dog.off, paused: this.paused, slow: this.slow, sound: this.s.sound, live: sim.liveCount, cap: sim.npcCap, fight: { label: p.label, sub: p.sub, stop: p.stop }, captions: this.s.captions });
     const who = (id: string | null) => (id === OPERATOR ? 'you' : id === WORLD || !id ? '' : (sim.npc(id)?.name ?? '')), c = dir.current; hud.caption(c, c ? profileById(c.profileId).look.accent : '', c && c.targetKind !== 'self' && c.targetKind !== 'room' ? who(c.target) : '');
     const ids = new Set<string>(), put: { x: number; y: number }[] = []; for (const n of sim.npcs) { ids.add(n.id); const h = this.stage.views.get(n.id)?.partGroup('head').position; const s = h && this.stage.project({ x: h.x, y: h.y + 0.23, z: h.z }); if (s) { while (put.some((o) => Math.abs(o.x - s.x) < 50 && Math.abs(o.y - s.y) < 25)) s.y -= 5; put.push(s); } hud.tag(n.id, n.name, s ?? null, dir.peak(n.id).value, !n.conscious, this.picked.includes(n.id)); } if (sim.dog && this.stage.dog) { const d = this.stage.dog.at; ids.add('dog'); hud.tag('dog', 'Biscuit', this.stage.project({ x: d.x, y: d.y + 0.42, z: d.z }), 0, false, false); } hud.pruneTags(ids);
     const sel = sim.npc(this.picked[0] ?? null) ?? null, pk = sel ? dir.peak(sel.id) : { at: null, value: 0 }; hud.card(this.input.driving && innerWidth < 1121 ? null : sel, pk.value, who(pk.at), sel?.rival ? who(sel.rival) : '');

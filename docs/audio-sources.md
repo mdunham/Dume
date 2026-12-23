@@ -2,7 +2,7 @@
 
 Every recording is on Freesound under Creative Commons Zero 1.0 (public domain dedication), read from each sound's own page on 23 December 2026. CC0 allows commercial use and editing, and asks for no credit. Credit is given anyway in `public/third-party-notices.txt`.
 
-`scripts/build-audio.mjs` cuts 77 short takes from Freesound's high-quality MP3 previews, matches their loudness and packs them into `public/assets/audio/gore.mp3`. The originals are not in this repository. To rebuild, save each preview as `<id>.mp3` in one folder and pass that folder to the script.
+`scripts/build-audio.mjs` cuts 91 short takes from Freesound's high-quality MP3 previews, matches their loudness and packs them into `public/assets/audio/gore.mp3`. The originals are not in this repository. To rebuild, save each preview as `<id>.mp3` in one folder and pass that folder to the script.
 
 | Sound | Used for | Preview file | SHA-256 |
 |---|---|---|---|
@@ -30,3 +30,6 @@ Every recording is on Freesound under Creative Commons Zero 1.0 (public domain d
 | [bark yelp dog small int.flac by kyles](https://freesound.org/s/452180/) | yelp | https://cdn.freesound.org/previews/452/452180_612689-hq.mp3 | `83016b648e1484e5…` |
 | [R01-63-Dog Snarling and Attacking.wav by craigsmith](https://freesound.org/s/479633/) | snarl, bark | https://cdn.freesound.org/previews/479/479633_2524442-hq.mp3 | `07251892a956e910…` |
 | [Whining Dog Training by qubodup](https://freesound.org/s/825629/) | yelp | https://cdn.freesound.org/previews/825/825629_71257-hq.mp3 | `e87402fe795225bc…` |
+| [Woman scream.wav by Vidrik](https://freesound.org/s/384213/) | screamHigh | https://cdn.freesound.org/previews/384/384213_6528566-hq.mp3 | `3bed27fde0a5e40f…` |
+
+Everything above is CC0. The men's screams (`screamLow`) are not: they are the eight files of [Aargh! Male Screams](https://opengameart.org/content/aargh-male-screams), CC BY 3.0, saved as 900000.mp3 to 900007.mp3 in pack order. Their credits are in `public/third-party-notices.txt` and have to stay there.

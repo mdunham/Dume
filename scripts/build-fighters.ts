@@ -85,7 +85,7 @@ function build(p: FighterProfile, q: Quality) {
 
   // --- trunk
   const pe = (y: number) => loc('pelvis', y), ch = (y: number) => loc('chest', y);
-  const beltC = p.id === 'mara' || L.band ? shade(boots, 0.9) : accent;
+  const beltC = p.id === 'mara' || L.band || L.sleeves ? shade(boots, 0.9) : accent;
   parts.pelvis.push(loft([R(pe(waist + 0.05 * k), 0.128, 0.092), R(pe(waist - 0.01 * k), 0.14, 0.1), R(pe(waist - 0.06 * k), 0.158, 0.112), R(pe(hip), 0.17, 0.12, { z: -0.006 }), R(pe(hip - 0.07 * k), 0.15, 0.115, { z: -0.008 }), R(pe(hip - 0.12 * k), 0.07, 0.08), R(pe(hip - 0.128 * k), 0.004)], q, pants, 0.0025, 1));
   parts.pelvis.push(loft([R(pe(waist + 0.012 * k), 0.141, 0.103), R(pe(waist + 0.01 * k), 0.15, 0.11), R(pe(waist - 0.024 * k), 0.158, 0.116), R(pe(waist - 0.026 * k), 0.148, 0.108)], q, beltC));
   if (!far) parts.pelvis.push(boxy([0, pe(waist - 0.007 * k), 0.113 * b * k], [0.024, 0.017, 0.006], [0.72, 0.66, 0.5]));
@@ -210,7 +210,7 @@ function build(p: FighterProfile, q: Quality) {
     hairShell((y, z, x) => z < 0.02 && y > -0.045 && y < 0.06 && !(x > 0.06 && y < 0.018 && z > -0.03), 0.05, 3);
     const capC = col('#1a1b1f'); parts.head.push(surface(q.seg, 6 * q.ring, (u, v) => { const a = u * 2 * Math.PI, w = v < 0.08 ? 0.94 + v * 0.75 : Math.cos(((v - 0.08) / 0.92) * Math.PI / 2) ** 0.55; return [Math.cos(a) * 0.087 * w * hk, (0.047 + v * 0.092) * hk, (Math.sin(a) * 0.111 * w - 0.003) * hk]; }, (pt) => shade(capC, 0.9 + 0.3 * Math.abs(noise(pt[0] * 90, pt[1] * 90, pt[2] * 90)))));
     parts.head.push(ell([0, 0.05 * hk, 0.125 * hk], [0.066 * hk, 0.006 * hk, 0.066 * hk], q, shade(capC, 1.25), 1, 0.16)); parts.head.push(ell([0, 0.139 * hk, -0.003 * hk], [0.008 * hk, 0.005 * hk, 0.008 * hk], Q.far, shade(capC, 1.6)));
-    if (!far) { parts.head.push(boxy([0, 0.083 * hk, 0.103 * hk], [0.026 * hk, 0.015 * hk, 0.004 * hk], accent, 0, -0.3)); for (const s of [-1, 0, 1]) parts.head.push(boxy([s * 0.014 * hk, 0.083 * hk, 0.1065 * hk], [0.0035 * hk, 0.0095 * hk, 0.003 * hk], [0.86, 0.8, 0.68], 0, -0.3)); } // a leather patch with three ribs on it
+    if (!far) { parts.head.push(boxy([0, 0.083 * hk, 0.103 * hk], [0.026 * hk, 0.015 * hk, 0.004 * hk], col('#5a3a22'), 0, -0.3)); for (const s of [-1, 0, 1]) parts.head.push(boxy([s * 0.014 * hk, 0.083 * hk, 0.1065 * hk], [0.0035 * hk, 0.0095 * hk, 0.003 * hk], [0.86, 0.8, 0.68], 0, -0.3)); } // a leather patch with three ribs on it
   }
   if (L.hairStyle === 'long') {
     hairShell((y, z, x) => y > 0.05 + z * 0.1 || (z < 0.03 && y > -0.05 && !(x > 0.066 && y < 0.02 && z > -0.012)), 0.1, 4);

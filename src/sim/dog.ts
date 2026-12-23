@@ -40,18 +40,21 @@ export class Dog {
   private set(s: DogState) { this.state = s; this.stateT = 0; }
   capture() { this.prevT = { p: this.torso.translation(), q: this.torso.rotation() }; this.prevH = { p: this.head.translation(), q: this.head.rotation() }; this.vel = this.torso.linvel(); }
 
-  sic(id: ActorId) { if (this.state === 'leave' || this.state === 'sit') this.set('chase'); if (this.target !== id) { this.unlatch(); this.target = id; if (this.state === 'latch') this.set('chase'); } }
-  callOff() { this.unlatch(); this.drop(); if (this.awake) this.set('leave'); else this.by = this.target = ''; }
+  /** Called off. It remembers that through being kicked, dropped or thrown on the way out. */
+  off = false; private offT = 0;
+  back() { this.off = false; if (this.state === 'leave') this.set('chase'); }
+  sic(id: ActorId) { this.off = false; if (this.state === 'leave' || this.state === 'sit') this.set('chase'); if (this.target !== id) { this.unlatch(); this.target = id; if (this.state === 'latch') this.set('chase'); } }
+  callOff() { this.unlatch(); this.drop(); this.off = true; this.offT = 0; if (this.awake) this.set('leave'); }
   /** A good kick, or a crate. It gets up angrier, and it knows who did it. */
   hurt(by: ActorId, push: V3) {
     this.unlatch(); this.drop(); this.torso.applyImpulse(push, true); this.torso.applyTorqueImpulse({ x: push.z * 0.05, y: 0, z: -push.x * 0.05 }, true);
-    if (this.state !== 'held') { this.set('stun'); this.downT = this.sim.rng.range(1, 1.9); } if (by !== OPERATOR && this.sim.npc(by)) this.target = by;
+    if (this.state !== 'held') { this.set('stun'); this.downT = this.sim.rng.range(1, 1.9); } if (!this.off && by !== OPERATOR && this.sim.npc(by)) this.target = by;
     this.sim.fx.push({ kind: 'yelp', at: this.pos, dir: push, power: 1 });
   }
   grabbed() { this.unlatch(); this.drop(); this.set('held'); }
   released() { if (this.state === 'held') this.set('thrown'); }
   /** Thrown at someone, teeth first. */
-  touched(npc: Npc, part: PartId) { if ((this.state === 'thrown' && len(this.vel) > 2.5) || (this.state === 'leap' && npc.id === this.target)) { this.target = npc.id; if (this.state === 'thrown') this.by = OPERATOR; this.wantLatch = { npc: npc.id, part }; } }
+  touched(npc: Npc, part: PartId) { if ((this.state === 'thrown' && len(this.vel) > 2.5) || (this.state === 'leap' && npc.id === this.target)) { this.target = npc.id; if (this.state === 'thrown') this.by = OPERATOR; this.off = false; this.wantLatch = { npc: npc.id, part }; } }
   private wantLatch: { npc: ActorId; part: PartId } | null = null;
 
   unlatch() { const b = this.bite; if (!b) return; this.bite = null; if (b.joint.isValid()) this.sim.world.removeImpulseJoint(b.joint, true); }
@@ -75,7 +78,7 @@ export class Dog {
   private downAt = 0;
 
   update(dt: number) {
-    this.stateT += dt; this.barkT -= dt; const sim = this.sim, p = this.pos;
+    this.stateT += dt; this.barkT -= dt; if (this.off && (this.offT += dt) > 11 && this.state !== 'held') { this.gone = true; return; } const sim = this.sim, p = this.pos;
     const hit = sim.world.castRay(new RAPIER.Ray(p, DOWN), 6, true, undefined, RAY_GROUND, undefined, undefined, (c) => sim.owners.get(c.handle)?.kind === 'static'); this.groundY = hit ? p.y - hit.timeOfImpact : 0; const low = p.y - this.groundY < 0.75;
     if (this.wantLatch) { const n = sim.npc(this.wantLatch.npc); if (n && !this.bite) this.latch(n, n.rag.has(this.wantLatch.part) && this.wantLatch.part !== 'head' ? this.wantLatch.part : this.pickPart(n)); this.wantLatch = null; }
     let go: V3 = { x: 0, y: 0, z: 0 }, want = this.yaw, pitch = 0;
@@ -83,7 +86,7 @@ export class Dog {
     switch (this.state) {
       case 'held': return;
       case 'thrown': if (this.stateT > 0.35 && len(this.torso.linvel()) < 1.2 && low) this.set('stun'), (this.downT = 0.4); return;
-      case 'stun': if (this.stateT > this.downT && low) { if (!this.by) { this.set('leave'); break; } this.set('chase'); } return;
+      case 'stun': if (this.stateT > this.downT && low) { this.set(this.off ? 'leave' : 'chase'); } return;
       case 'chase': {
         const n = this.nextTarget(); if (!n) { this.set('sit'); break; } const to = n.rag.pos('pelvis'), d = len(flat(sub(to, p))); toward(to, 4.6); this.bark(0.9, d);
         if (d < 1.75 && Math.abs(to.y - p.y) < 1.1 && Math.abs(wrapPi(want - this.yaw)) < 0.5 && low) { this.set('leap'); const at = n.rag.pos(this.pickPart(n)), v = add(mul(norm(flat(sub(at, p))), 4.4), { x: 0, y: clamp((at.y - p.y) * 3.2 + 1.3, 1, 3), z: 0 }); this.torso.setLinvel(v, true); this.head.setLinvel(v, true); }

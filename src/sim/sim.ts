@@ -209,7 +209,7 @@ export class Sim {
   unleash(by: ActorId = OPERATOR, target?: ActorId | null): Dog {
     const to = target && this.npc(target)?.alive ? target : null;
     if (!this.dog) { this.dog = new Dog(this, by, to); this.emit('DOG_LOOSE', by, (to && this.npc(to) ? to : this.npcs.find((n) => n.conscious && n.id !== by)?.id) ?? WORLD, 'dog', {}); }
-    else { this.dog.by = by; if (to) this.dog.sic(to); }
+    else { this.dog.by = by; this.dog.back(); if (to) this.dog.sic(to); }
     return this.dog;
   }
   removeDog() { const d = this.dog; if (!d) return; if (this.grab?.dog === d) this.releaseGrab(); d.dispose(); this.dog = null; }
