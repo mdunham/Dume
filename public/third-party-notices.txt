@@ -41,3 +41,6 @@ Men's screams come from Aargh! Male Screams, compiled by congusbongus. Trimmed a
   It adapts Helmut Scream by creativeheroes (CC BY 3.0)  https://freesound.org/s/84353/
   Male_Thijs_loud_scream by thanvannispen (CC BY 3.0)  https://freesound.org/s/9432/
   human male scream multi by JohnsonBrandEditing (CC0)  https://freesound.org/s/173944/
+
+The fighters' voices were generated ahead of time with Kokoro 82M v1.0 by hexgrad, Apache License 2.0. The model itself is not included.
+  https://huggingface.co/hexgrad/Kokoro-82M

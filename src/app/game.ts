@@ -14,7 +14,7 @@ import { Hud } from '../ui/hud.ts';
 import { type Hit, Input, type Tool } from '../ui/input.ts';
 import { saveSettings, type Settings } from './settings.ts';
 
-const VOICES = voices as unknown as VoiceTable, voiceUrl = (id: string) => `${import.meta.env.BASE_URL}assets/audio/voice-${id}.mp3`;
+export const VOICES = voices as unknown as VoiceTable, voiceUrl = (id: string) => `${import.meta.env.BASE_URL}assets/audio/voice-${id}.mp3`;
 const MOVE_KEYS = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']);
 const HINTS = ['Press Fight', 'Now drag one of them away', 'Do it again. They keep count', 'Drop a crate on someone who can see it coming'];
 /** Saw travel, in screen pixels, for one stroke and for a whole joint. */

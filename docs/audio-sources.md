@@ -33,3 +33,7 @@ Every recording is on Freesound under Creative Commons Zero 1.0 (public domain d
 | [Woman scream.wav by Vidrik](https://freesound.org/s/384213/) | screamHigh | https://cdn.freesound.org/previews/384/384213_6528566-hq.mp3 | `3bed27fde0a5e40f…` |
 
 Everything above is CC0. The men's screams (`screamLow`) are not: they are the eight files of [Aargh! Male Screams](https://opengameart.org/content/aargh-male-screams), CC BY 3.0, saved as 900000.mp3 to 900007.mp3 in pack order. Their credits are in `public/third-party-notices.txt` and have to stay there.
+
+## Voices
+
+Every spoken line was generated ahead of time on the developer's own computer with [Kokoro 82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), using its stock voices: `bf_emma` for Mara, `bm_fable` for Vic, `bm_lewis` for Len, `am_fenrir` for Boone, `am_echo` for Dusty and `af_bella` for Roz. No real person's voice was copied and nothing was uploaded. The game ships only the finished recordings, never the model. Rebuild with `scripts/build-voices.ts`.

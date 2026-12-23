@@ -3,7 +3,7 @@ import '@fontsource/barlow-condensed/latin-500.css';
 import '@fontsource/barlow-condensed/latin-600.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import './ui/hud.css';
-import { Game } from './app/game.ts';
+import { Game, VOICES } from './app/game.ts';
 import { registerPwa } from './app/pwa.ts';
 import { loadSettings } from './app/settings.ts';
 import { ROSTER } from './content/profiles.ts';
@@ -34,6 +34,6 @@ async function boot() {
   addEventListener('pointerup', () => sound.unlock(), { capture: true });
   const pwa = registerPwa(game, (t) => { $('offline').textContent = t; }); go.disabled = false; go.textContent = 'Open the plant'; bar.parentElement!.style.visibility = 'hidden';
   const open = () => { sound.unlock(); $('start').hidden = true; $('hud').hidden = false; game.begin(); pwa.started(); }; go.addEventListener('click', open, { once: true });
-  if (import.meta.env.DEV || params.has('debug')) (window as unknown as Record<string, unknown>).__dume = { game, stage, ROSTER };
+  if (import.meta.env.DEV || params.has('debug')) (window as unknown as Record<string, unknown>).__dume = { game, stage, ROSTER, voices: VOICES };
 }
 boot().catch((e) => { console.error(e); go.disabled = false; go.textContent = 'Loading failed. Try again'; go.onclick = () => location.reload(); });
