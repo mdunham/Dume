@@ -19,7 +19,7 @@ export class Stage {
   private propMeshes = new Map<string, THREE.Mesh>(); private mats: ReturnType<typeof makeProps>; private bleeds: Bleed[] = [];
   private sun: THREE.DirectionalLight; private ring: THREE.Mesh; private marker: THREE.Mesh; private lamps: THREE.Object3D[]; private lines: THREE.LineSegments | null = null;
   tier: Tier = TIERS.medium; tierId = 'medium'; yaw = 0.42; pitch = 0.3; dist = 5.3; target = new THREE.Vector3(0, 0.95, 0.6); shake = 0; private t = 0;
-  selected: string | null = null; seamHint: { npc: Npc; seam: SeamId } | null = null; debug = false; w = 1; h = 1;
+  lastOrbit = -9; private close = 0; selected: string | null = null; seamHint: { npc: Npc; seam: SeamId } | null = null; debug = false; w = 1; h = 1;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: TIERS[autoTier()].antialias, powerPreference: 'high-performance', stencil: false });
@@ -77,7 +77,10 @@ export class Stage {
     if (sel) { const c = 1 - Math.min(1, Math.max(0, (this.dist - 2.2) / 2.6)); if (c > 0) v.lerp(w.copy(sel.partGroup('head').position).lerp(sel.partGroup('chest').position, Math.min(1, Math.max(0, this.dist - 1.1))), c); }
     // While something is in the operator's hand the frame holds still, so the drag plane doesn't drift.
     this.target.lerp(v, 1 - Math.exp(-dt * (sim.grab ? 0.5 : 2.6))); this.shake *= Math.exp(-dt * 9);
-    const cp = Math.cos(this.pitch), d = this.dist; this.camera.position.set(this.target.x + Math.sin(this.yaw) * cp * d, Math.max(0.25, this.target.y + Math.sin(this.pitch) * d), this.target.z + Math.cos(this.yaw) * cp * d);
+    // In a fight, push in a little and drift side-on so neither fighter hides the other. Any orbit by the player wins.
+    const f = sim.activeFights.at(-1), a = f && this.views.get(f.a), b = f && this.views.get(f.b); this.close += ((a && b ? 1 : 0) - this.close) * (1 - Math.exp(-dt * 1.6));
+    if (a && b && !sim.grab && this.t - this.lastOrbit > 5) { const p = a.partGroup('pelvis').position, q2 = b.partGroup('pelvis').position; if (p.distanceTo(q2) > 0.35) { let off = Math.atan2(q2.x - p.x, q2.z - p.z) + Math.PI / 2 - this.yaw; off -= Math.PI * Math.round(off / Math.PI); const want = Math.abs(off) > 0.45 ? off : 0; this.yaw += Math.max(-0.55, Math.min(0.55, want)) * dt; } }
+    const cp = Math.cos(this.pitch), d = this.dist > 3 ? this.dist * (1 - this.close * 0.2) : this.dist; this.camera.position.set(this.target.x + Math.sin(this.yaw) * cp * d, Math.max(0.25, this.target.y + Math.sin(this.pitch) * d), this.target.z + Math.cos(this.yaw) * cp * d);
     this.camera.position.x += Math.sin(this.t * 71) * this.shake; this.camera.position.y += Math.sin(this.t * 83 + 1) * this.shake; this.camera.lookAt(this.target); this.camera.updateMatrixWorld();
   }
 
@@ -101,6 +104,7 @@ export class Stage {
     if (!this.lines) { this.lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, depthTest: false, transparent: true })); this.lines.frustumCulled = false; this.lines.renderOrder = 10; this.scene.add(this.lines); }
     const b = sim.world.debugRender(), g = this.lines.geometry; g.dispose(); g.setAttribute('position', new THREE.BufferAttribute(b.vertices, 3)); g.setAttribute('color', new THREE.BufferAttribute(b.colors, 4)); this.lines.visible = true;
   }
+  orbited() { this.lastOrbit = this.t; }
   /** Screen position of a world point in CSS pixels; null when behind the camera. */
   project(p: { x: number; y: number; z: number }): { x: number; y: number } | null { v.set(p.x, p.y, p.z).project(this.camera); return v.z > 1 ? null : { x: (v.x * 0.5 + 0.5) * this.w, y: (-v.y * 0.5 + 0.5) * this.h }; }
   ray(x: number, y: number) { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2((x / this.w) * 2 - 1, -(y / this.h) * 2 + 1), this.camera); return r.ray; }

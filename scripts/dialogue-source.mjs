@@ -254,3 +254,56 @@ export const len = [
   ['NEUTRAL', w, 'any', 'm', 'That’ll want looking at.'],
   ['NEUTRAL', w, 'any', 'm', 'Seen worse. Not today, but I’ve seen it.'],
 ];
+
+// Mid-fight needling. `ahead` and `behind` are judged on stamina, so nobody gloats while losing by accident.
+const up = { ahead: true }, dn = { behind: true };
+mara.push(
+  ['CHATTER', r, 'any', 'm', 'Is this your full effort, or are you saving some for the exit interview?', {}, { reply: 'effort' }],
+  ['CHATTER', r, 'any', 'm', 'I’ve been hit harder by a revolving door, {{rival}}.', {}, { reply: 'door' }],
+  ['CHATTER', r, 'any', 'h', 'You fight like a group project nobody wants credit for.'],
+  ['CHATTER', r, 'any', 'h', 'Stand up straight when I’m kicking your ass. It’s in the handbook.', up],
+  ['CHATTER', r, 'any', 'm', 'I’m putting you down as a workplace hazard. A minor one.', up, { reply: 'minor' }],
+  ['CHATTER', r, 'any', 'm', 'That one hurt. I’ve marked you down as “meets expectations.”', dn],
+  ['CHATTER', r, 'irritated', 'h', 'Hit me again and I’ll have you doing inventory in hell, alphabetically.', dn],
+  ['CHATTER', r, 'any', 'm', 'Vic, the cologne is landing more than you are.', { rivalProfile: 'vic' }, { reply: 'cologne' }],
+  ['CHATTER', r, 'any', 'm', 'Len, stop pricing my boots while I’m wearing them.', { rivalProfile: 'len' }, { reply: 'boots' }],
+  ['CHATTER', r, 'any', 'm', 'You swing like someone who’s never once been invoiced for it.'],
+  ['CHATTER', r, 'angry', 'h', 'I’ve buried better employees than you. Figuratively. Mostly.'],
+  ['CHATTER', o, 'any', 'm', 'You’re just watching? I need a witness, not a fan.'],
+  ['CHATTER', o, 'irritated', 'h', 'Enjoying the show, {{operator}}? Get a goddamn chair and take minutes.'],
+  ['TAUNT_HEARD', r, 'any', 'm', 'My boots cost more than your van, Len. Price that.', { rivalProfile: 'len' }, { replyTo: 'boots2' }],
+);
+vic.push(
+  ['CHATTER', r, 'any', 'm', 'Smile, {{rival}}. The cheap seats can see your fear.', {}, { reply: 'smile' }],
+  ['CHATTER', r, 'any', 'm', 'I’ve rehearsed this beating. You keep missing your cues.', {}, { reply: 'cues' }],
+  ['CHATTER', r, 'any', 'h', 'You hit like an apology from a drunk clown.'],
+  ['CHATTER', r, 'any', 'h', 'Look at you. All that sweat and not a drop of fucking charisma.'],
+  ['CHATTER', r, 'any', 'm', 'I’m not even at the chorus yet, sweetheart.', up, { reply: 'chorus' }],
+  ['CHATTER', r, 'any', 'm', 'And the crowd goes wild! Go on. I’ll wait.', up],
+  ['CHATTER', r, 'any', 'm', 'I’m selling it! It’s called selling! You wouldn’t know!', dn, { reply: 'selling' }],
+  ['CHATTER', r, 'any', 'h', 'Not the face, you savage! The face has a contract!', dn],
+  ['CHATTER', r, 'any', 'm', 'Mara, you punch like you’re stamping a passport.', { rivalProfile: 'mara' }, { reply: 'stamp' }],
+  ['CHATTER', r, 'any', 'm', 'Trapdoor, Len. Nineteen ninety-eight. I remember everything.', { rivalProfile: 'len' }, { reply: 'trapdoor' }],
+  ['CHATTER', r, 'angry', 'h', 'I will end you in a key you can’t even sing, you tone-deaf bastard.'],
+  ['CHATTER', o, 'any', 'm', 'Are you getting my left side? My left side is the money side.'],
+  ['CHATTER', o, 'irritated', 'h', 'Some light would kill you, {{operator}}? I’m bleeding in the damn dark here.'],
+  ['TAUNT_HEARD', r, 'any', 'm', 'It’s called musk, Mara. Women have fainted.', { rivalProfile: 'mara' }, { replyTo: 'cologne' }],
+  ['TAUNT_HEARD', r, 'any', 'm', 'It wasn’t weight, Len. It was presence.', { rivalProfile: 'len' }, { replyTo: 'weight' }],
+);
+len.push(
+  ['CHATTER', r, 'any', 'm', 'You’re making a noise, {{rival}}. Belts make that noise right before they go.', {}, { reply: 'noise' }],
+  ['CHATTER', r, 'any', 'm', 'Seen better swings on a condemned playground.', {}, { reply: 'swing' }],
+  ['CHATTER', r, 'any', 'h', 'You’re all torque and no goddamn thread.'],
+  ['CHATTER', r, 'any', 'h', 'I’ve scraped better fighters off a dashboard.'],
+  ['CHATTER', r, 'any', 'm', 'Hold still. I’m trying to find the off switch.', up],
+  ['CHATTER', r, 'any', 'm', 'Somebody’s out of warranty.', up, { reply: 'warranty' }],
+  ['CHATTER', r, 'any', 'm', 'Hm. That’ll be the hip, then.', dn],
+  ['CHATTER', r, 'any', 'h', 'Fine. One of us needs a jack, and it’s fucking me.', dn],
+  ['CHATTER', r, 'any', 'm', 'Good boots, Mara. Be a shame if they outlived you.', { rivalProfile: 'mara' }, { reply: 'boots2' }],
+  ['CHATTER', r, 'any', 'm', 'Never touched your trapdoor, Vic. You were just heavy.', { rivalProfile: 'vic' }, { reply: 'weight' }],
+  ['CHATTER', r, 'angry', 'h', 'I’m going to part you out, {{rival}}, and I’m starting with the mouth.'],
+  ['CHATTER', o, 'any', 'm', 'You could pass me a wrench. No? Just staring? Right.'],
+  ['CHATTER', o, 'irritated', 'h', 'I had a quiet afternoon planned, {{operator}}. I had a goddamn sandwich.'],
+  ['TAUNT_HEARD', r, 'any', 'm', 'Forty dollars the pair. I’d go fifty with the feet out.', { rivalProfile: 'mara' }, { replyTo: 'boots' }],
+  ['TAUNT_HEARD', r, 'any', 'm', 'Floor was fine till you walked on it.', { rivalProfile: 'vic' }, { replyTo: 'trapdoor' }],
+);

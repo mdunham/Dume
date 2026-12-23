@@ -1090,5 +1090,217 @@
   },
   "text": "Seen worse. Not today, but I’ve seen it.",
   "weight": 1
+ },
+ {
+  "id": "len_chatter_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "You’re making a noise, {{rival}}. Belts make that noise right before they go.",
+  "weight": 1,
+  "replyTag": "noise"
+ },
+ {
+  "id": "len_chatter_rival_02",
+  "speakerProfileId": "len",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Seen better swings on a condemned playground.",
+  "weight": 1,
+  "replyTag": "swing"
+ },
+ {
+  "id": "len_chatter_rival_03",
+  "speakerProfileId": "len",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You’re all torque and no goddamn thread.",
+  "weight": 1
+ },
+ {
+  "id": "len_chatter_rival_04",
+  "speakerProfileId": "len",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve scraped better fighters off a dashboard.",
+  "weight": 1
+ },
+ {
+  "id": "len_chatter_rival_05",
+  "speakerProfileId": "len",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ahead": true
+  },
+  "text": "Hold still. I’m trying to find the off switch.",
+  "weight": 2
+ },
+ {
+  "id": "len_chatter_rival_06",
+  "speakerProfileId": "len",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ahead": true
+  },
+  "text": "Somebody’s out of warranty.",
+  "weight": 2,
+  "replyTag": "warranty"
+ },
+ {
+  "id": "len_chatter_rival_07",
+  "speakerProfileId": "len",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "behind": true
+  },
+  "text": "Hm. That’ll be the hip, then.",
+  "weight": 2
+ },
+ {
+  "id": "len_chatter_rival_08",
+  "speakerProfileId": "len",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "behind": true
+  },
+  "text": "Fine. One of us needs a jack, and it’s fucking me.",
+  "weight": 2
+ },
+ {
+  "id": "len_chatter_rival_09",
+  "speakerProfileId": "len",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "mara"
+  },
+  "text": "Good boots, Mara. Be a shame if they outlived you.",
+  "weight": 2,
+  "replyTag": "boots2"
+ },
+ {
+  "id": "len_chatter_rival_10",
+  "speakerProfileId": "len",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "vic"
+  },
+  "text": "Never touched your trapdoor, Vic. You were just heavy.",
+  "weight": 2,
+  "replyTag": "weight"
+ },
+ {
+  "id": "len_chatter_rival_11",
+  "speakerProfileId": "len",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "angry",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "I’m going to part you out, {{rival}}, and I’m starting with the mouth.",
+  "weight": 1
+ },
+ {
+  "id": "len_chatter_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "CHATTER",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You could pass me a wrench. No? Just staring? Right.",
+  "weight": 1
+ },
+ {
+  "id": "len_chatter_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "CHATTER",
+  "targetKind": "operator",
+  "angerBand": "irritated",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I had a quiet afternoon planned, {{operator}}. I had a goddamn sandwich.",
+  "weight": 1
+ },
+ {
+  "id": "len_taunt_heard_rival_06",
+  "speakerProfileId": "len",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "mara"
+  },
+  "text": "Forty dollars the pair. I’d go fifty with the feet out.",
+  "weight": 2,
+  "replyTo": "boots"
+ },
+ {
+  "id": "len_taunt_heard_rival_07",
+  "speakerProfileId": "len",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "vic"
+  },
+  "text": "Floor was fine till you walked on it.",
+  "weight": 2,
+  "replyTo": "trapdoor"
  }
 ]

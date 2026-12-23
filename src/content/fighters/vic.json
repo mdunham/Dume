@@ -52,8 +52,8 @@
     "stepLift": 0.12,
     "preferredRange": 1.12,
     "cadence": [
-      0.35,
-      1
+      0.7,
+      1.5
     ],
     "strafe": 0.6,
     "bob": 0.02,
@@ -64,10 +64,10 @@
     "poise": 0.8,
     "swagger": 1,
     "moves": {
-      "jab": 3,
-      "cross": 1.5,
-      "haymaker": 2.4,
-      "kick": 2.6
+      "jab": 3.4,
+      "cross": 1.4,
+      "haymaker": 2,
+      "kick": 1.9
     }
   },
   "anger": {

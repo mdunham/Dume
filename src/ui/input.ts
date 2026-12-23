@@ -52,7 +52,7 @@ export class Input {
     if (this.p.size >= 2) { const [a, b] = [...this.p.values()] as [Ptr, Ptr], d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; if (this.pinch) { this.zoom(this.pinch / Math.max(20, d)); this.orbit(m.x - this.mid.x, m.y - this.mid.y); } this.pinch = d; this.mid = m; return; }
     if (q.mode === 'pending' && q.moved) this.beginGrab(q); else if (q.mode === 'grab') this.drag(q); else if (q.mode === 'orbit' && q.moved) this.orbit(dx, dy);
   };
-  orbit(dx: number, dy: number) { const k = 5.2 / Math.max(500, this.stage.w); this.stage.yaw -= dx * k; this.stage.pitch = Math.max(-0.05, Math.min(1.35, this.stage.pitch + dy * k)); }
+  orbit(dx: number, dy: number) { this.stage.orbited(); const k = 5.2 / Math.max(500, this.stage.w); this.stage.yaw -= dx * k; this.stage.pitch = Math.max(-0.05, Math.min(1.35, this.stage.pitch + dy * k)); }
   zoom(f: number) { this.stage.dist = Math.max(0.95, Math.min(12, this.stage.dist * f)); }
   private wheel = (e: WheelEvent) => { e.preventDefault(); if (this.sim.grab) { this.depth = Math.max(-5, Math.min(5, this.depth - Math.sign(e.deltaY) * 0.25)); for (const q of this.p.values()) if (q.mode === 'grab') this.drag(q); return; } this.zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.002)); };
   private endGrab() { if (this.sim.grab) { const n = this.held; this.sim.releaseGrab(); this.held = null; this.hooks.released(n); } }

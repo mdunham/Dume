@@ -77,6 +77,8 @@ export class Hud {
     let t = this.tags.get(id); if (!t) { const el = document.createElement('div'); el.className = 'tag'; el.innerHTML = '<span><b></b><i><u></u></i></span>'; this.tagRoot.append(el); t = { el, name: el.querySelector('b')!, bar: el.querySelector('u')!, w: '' }; t.name.textContent = name; this.tags.set(id, t); }
     if (!p) { t.el.style.visibility = 'hidden'; return; } t.el.style.visibility = ''; t.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; const w = (anger / 100).toFixed(2); if (w !== t.w) { t.w = w; t.bar.style.transform = `scaleX(${w})`; } t.el.className = `tag${out ? ' out' : ''}${picked ? ' picked' : ''}`;
   }
+  /** Instance ids start over after a reset, so nothing keyed on them may survive one. */
+  reset() { this.pruneTags(new Set()); delete this.last.card; }
   pruneTags(ids: Set<string>) { for (const [id, t] of this.tags) if (!ids.has(id)) { t.el.remove(); this.tags.delete(id); } }
   debug(t: string | null) { const d = this.q('#dbg'); d.hidden = !t; if (t) d.textContent = t; }
 }

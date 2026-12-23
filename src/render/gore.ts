@@ -12,7 +12,7 @@ export class Gore {
   /** 0 off, 1 light, 2 full. The missing limb and its cap show at every level. */
   level = 2; budget = 1;
   constructor() {
-    this.drops = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: '#7a0509', roughness: 0.18 }), MAX_P);
+    this.drops = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: '#6b0408', roughness: 0.2 }), MAX_P);
     this.dust = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#8c857a', transparent: true, opacity: 0.16, depthWrite: false }), MAX_P);
     const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!; g.fillStyle = '#fff'; let k = 9; const r = () => (k = (k * 16807) % 2147483647) / 2147483647;
     g.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2, d = 27 + r() * 12 + (r() > 0.82 ? r() * 14 : 0); g.lineTo(64 + Math.cos(a) * d, 64 + Math.sin(a) * d); } g.fill();
@@ -44,7 +44,7 @@ export class Gore {
       const H = ARENA.half - 0.02; let done = o.life <= 0;
       if (blood) { const [f, sl] = this.floor(o.x, o.z); if (Math.abs(o.x) > H || Math.abs(o.z) > H) done = true; else if (o.y <= f) { if (o.y > f - 0.3) this.splat(o.x, f, o.z, o.r * (this.level === 2 ? 17 : 10), sl); done = true; } }
       if (done) o.on = false;
-      const r = done ? 0 : blood ? o.r : o.r * (2 - o.life) * 1.5; q.identity(); tmp.compose(p3.set(o.x, o.y, o.z), q, s.set(r, blood ? r * 1.5 : r, r));
+      const r = done ? 0 : blood ? o.r : o.r * (2 - o.life) * 1.5; q.identity(); tmp.compose(p3.set(o.x, o.y, o.z), q, s.set(r, blood ? r * 1.25 : r, r));
       (blood ? this.drops : this.dust).setMatrixAt(i, tmp); tmp.makeScale(0, 0, 0); (blood ? this.dust : this.drops).setMatrixAt(i, tmp);
     });
     if (any) { this.drops.instanceMatrix.needsUpdate = true; this.dust.instanceMatrix.needsUpdate = true; }

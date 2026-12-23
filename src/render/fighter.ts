@@ -24,7 +24,7 @@ export class FighterLibrary {
   private renderer: THREE.WebGLRenderer;
   constructor(renderer: THREE.WebGLRenderer) { this.renderer = renderer; this.loader.setMeshoptDecoder(MeshoptDecoder); }
   /** The KTX2 transcoder is served from our own origin and only pulled in when a roster asset declares it. */
-  private ensureKtx() { return (this.ktx ??= import('three/examples/jsm/loaders/KTX2Loader.js').then((m) => { const k: KTX2Loader = new m.KTX2Loader().setTranscoderPath(`${BASE}decoders/basis/`).detectSupport(this.renderer); this.loader.setKTX2Loader(k); })); }
+  private ensureKtx() { return (this.ktx ??= import('three/examples/jsm/loaders/KTX2Loader.js').then((m) => { const k: KTX2Loader = new m.KTX2Loader().detectSupport(this.renderer); this.loader.setKTX2Loader(k); })); }
   private async glb(path: string): Promise<THREE.Object3D> {
     const r = await fetch(BASE + path); if (!r.ok) throw new Error(`${path}: ${r.status}`); const buf = await r.arrayBuffer();
     const view = new DataView(buf); if (view.getUint32(0, true) !== 0x46546c67) throw new Error(`${path}: not a GLB`);

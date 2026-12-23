@@ -6,7 +6,7 @@ import type { Sim } from '../sim/sim.ts';
 
 export type Band = 'any' | 'irritated' | 'angry' | 'furious';
 export type TargetKind = 'operator' | 'rival' | 'self' | 'room';
-export type Trigger = EventType | 'IDLE' | 'NEUTRAL';
+export type Trigger = EventType | 'IDLE' | 'NEUTRAL' | 'CHATTER';
 export interface Line {
   id: string; speakerProfileId: string; trigger: Trigger; targetKind: TargetKind; angerBand: Band; intensity: 'medium' | 'high';
   prerequisites: Record<string, string | number | boolean>; text: string; weight: number; replyTag?: string; replyTo?: string;
@@ -18,8 +18,8 @@ interface Request { trigger: Trigger; speaker: ActorId; targetKind: TargetKind; 
 
 const BAND: Record<Band, number> = { any: 0, irritated: 20, angry: 45, furious: 70 };
 export const bandOf = (v: number): Band => (v >= 70 ? 'furious' : v >= 45 ? 'angry' : v >= 20 ? 'irritated' : 'any');
-const PRIORITY: Partial<Record<Trigger, number>> = { LIMB_LOST: 10, DEATH: 9, INJURED_RECOVERY: 8, GRAB_REPEATED: 8, KO: 8, LEDGE_FALL: 7, PROP_HIT: 7, FIGHT_WON: 7, FIGHT_INTERRUPTED: 6, TAUNT_HEARD: 6, FIGHT_ASSIGNED: 5, BODY_HIT: 4, ATTACK_WHIFF: 3, KNOCKDOWN: 3, GRABBED: 2, NEUTRAL: 1, IDLE: 0 };
-export const TUNING = { globalGap: 2, speakerGap: 5, urgentSpeakerGap: 2.5, urgentGap: 0.3, expiry: 3, urgentExpiry: 4.5, memory: 45, replyCooldown: 14, coalesce: 0.8, lineRest: 150, lineRestMin: 40 };
+const PRIORITY: Partial<Record<Trigger, number>> = { LIMB_LOST: 10, DEATH: 9, INJURED_RECOVERY: 8, GRAB_REPEATED: 8, KO: 8, LEDGE_FALL: 7, PROP_HIT: 7, FIGHT_WON: 7, FIGHT_INTERRUPTED: 6, TAUNT_HEARD: 6, FIGHT_ASSIGNED: 5, BODY_HIT: 4, ATTACK_WHIFF: 3, KNOCKDOWN: 3, GRABBED: 2, CHATTER: 2, NEUTRAL: 1, IDLE: 0 };
+export const TUNING = { globalGap: 2, speakerGap: 5, urgentSpeakerGap: 2.5, urgentGap: 0.3, expiry: 3, urgentExpiry: 4.5, memory: 45, replyCooldown: 14, coalesce: 0.8, lineRest: 150, lineRestMin: 40, chatter: 3.2 };
 
 export class Director {
   sim: Sim; banks: Record<string, Line[]>; opts: DirectorOptions;
@@ -28,7 +28,7 @@ export class Director {
   private memory = new Map<ActorId, Memory[]>();
   private queue: Request[] = []; private used = new Map<string, number>();
   private lastEnd = -9; private lastBy = new Map<ActorId, number>(); private pair = new Map<string, number>(); private recentImpact = new Map<string, number>();
-  private rng: Rng; private nextIdle = 9; private keys = 0; private nextGrudge = 0;
+  private rng: Rng; private nextIdle = 9; private keys = 0; private nextGrudge = 0; private nextChatter = 0;
   onCaption: ((c: Caption) => void) | null = null;
 
   constructor(sim: Sim, banks: Record<string, Line[]>, opts: DirectorOptions) {
@@ -36,7 +36,7 @@ export class Director {
     sim.onEvent = (e) => this.hear(e);
   }
   reset() {
-    this.anger.clear(); this.memory.clear(); this.queue = []; this.used.clear(); this.current = null; this.history = []; this.lastEnd = -9; this.lastBy.clear(); this.pair.clear(); this.recentImpact.clear(); this.nextIdle = 9; this.nextGrudge = 0;
+    this.anger.clear(); this.memory.clear(); this.queue = []; this.used.clear(); this.current = null; this.history = []; this.lastEnd = -9; this.lastBy.clear(); this.pair.clear(); this.recentImpact.clear(); this.nextIdle = 9; this.nextGrudge = 0; this.nextChatter = 0;
     this.rng = new Rng(this.sim.seed ^ 0x51ed);
   }
   angerAt(who: ActorId, at: ActorId) { return this.anger.get(who)?.get(at) ?? 0; }
@@ -77,7 +77,7 @@ export class Director {
         if (this.rng.next() < 0.45) { if (foe?.conscious && this.rng.next() < 0.7) this.ask(e.type, foe.id, v.id, e); else this.ask(e.type, v.id, this.angerAt(v.id, OPERATOR) > 45 ? OPERATOR : v.id, e); }
         return;
       }
-      case 'HIT': this.feel(v, by, e.type); { const n = this.sim.npc(by); if (n && n.rival !== v.id) this.feel(v, by, e.type, 2); } if ((e.data.strength ?? 0) > 7) this.interrupt(v.id); return;
+      case 'HIT': this.feel(v, by, e.type); { const n = this.sim.npc(by); if (n && n.rival !== v.id) this.feel(v, by, e.type, 2); } if ((e.data.strength ?? 0) > 9.5) this.interrupt(v.id); return;
       case 'FIGHT_WON': { this.feel(v, e.data.target!, e.type); this.ask(e.type, v.id, this.rng.next() < 0.25 ? OPERATOR : e.data.target!, e); return; }
       case 'KO': case 'DEATH': {
         this.silence(v.id);
@@ -112,7 +112,9 @@ export class Director {
   /** Cut a speaker off mid-sentence. */
   private interrupt(speaker: ActorId, force = false) {
     const c = this.current; if (!c || c.speaker !== speaker || c.cut) return;
-    const p = (this.sim.time - c.start) / (c.until - c.start); if (p > 0.6 && !force) return;
+    // The big lines get finished. Only something bigger, or lights out, stops them.
+    if (c.priority >= 8 && !force) return;
+    const p = (this.sim.time - c.start) / (c.until - c.start); if ((p > 0.5 || p < 0.22) && !force) return;
     const words = c.text.split(' '), keep = Math.max(1, Math.floor(words.length * Math.min(0.85, p + 0.15)));
     if (keep >= words.length) return;
     c.text = words.slice(0, keep).join(' ').replace(/[.,!?;:]+$/, '') + '—'; c.cut = true; c.until = Math.min(c.until, this.sim.time + 0.7);
@@ -124,7 +126,7 @@ export class Director {
   private facts(q: Request, n: Npc): Record<string, string | number | boolean | undefined> {
     const e = q.event, d = e?.data, about = this.sim.npc(q.trigger === 'KO' || q.trigger === 'DEATH' ? e!.victim : q.targetKind === 'rival' ? q.target : null);
     const prop = e?.type === 'PROP_HIT' ? (e.source === 'limb' ? (this.sim.loose.find((l) => l.kind === 'limb' && l.influence)?.root?.match(/Arm/) ? 'arm' : 'leg') : e.source) : undefined;
-    return { speakerAlive: n.alive, remainingArms: n.arms, remainingLegs: n.legs, lostPartKind: d?.lostPartKind, how: d?.how, ownLimb: !!d?.ownLimb, repeat: q.repeat, onFloor: !n.upright, selfStarted: e?.type === 'FIGHT_ASSIGNED' && e.instigator !== OPERATOR, byOperator: e?.instigator === OPERATOR, rivalKnown: !!about, rivalProfile: about?.profile.id, rivalAlive: about?.alive, rivalName: about?.name, sameProfile: !!about && about.profile.id === n.profile.id, prop };
+    return { speakerAlive: n.alive, remainingArms: n.arms, remainingLegs: n.legs, lostPartKind: d?.lostPartKind, how: d?.how, ownLimb: !!d?.ownLimb, ahead: !!about && n.stamina > about.stamina + 15, behind: !!about && n.stamina < about.stamina - 15, repeat: q.repeat, onFloor: !n.upright, selfStarted: e?.type === 'FIGHT_ASSIGNED' && e.instigator !== OPERATOR, byOperator: e?.instigator === OPERATOR, rivalKnown: !!about, rivalProfile: about?.profile.id, rivalAlive: about?.alive, rivalName: about?.name, sameProfile: !!about && about.profile.id === n.profile.id, prop };
   }
 
   /** Reject contradictions first, then rank what is left. */
@@ -162,6 +164,11 @@ export class Director {
     if (this.current && t >= this.current.until) { this.lastEnd = this.current.until; this.current = null; }
     if (this.opts.intensity === 'off') { this.queue = []; return; }
     if (t > this.nextIdle) { this.nextIdle = t + this.rng.range(11, 19); const c = this.sim.npcs.filter((n) => n.conscious && !n.rival); if (!this.current && !this.queue.length && c.length) { const n = this.rng.pick(c); this.ask('IDLE', n.id, this.rng.next() < 0.75 ? OPERATOR : WORLD, null); } }
+    // Nobody here fights in silence.
+    if (!this.current && !this.queue.length && t - this.lastEnd > TUNING.chatter && t > this.nextChatter) {
+      this.nextChatter = t + this.rng.range(1.2, 3); const f = this.sim.activeFights.length ? this.rng.pick(this.sim.activeFights) : null, pair = f && [this.sim.npc(f.a), this.sim.npc(f.b)].filter((n) => n?.conscious) as Npc[];
+      if (pair?.length === 2) { pair.sort((a, b) => (this.lastBy.get(a.id) ?? -99) - (this.lastBy.get(b.id) ?? -99)); const n = pair[this.rng.next() < 0.75 ? 0 : 1]!; this.ask('CHATTER', n.id, this.rng.next() < 0.14 ? OPERATOR : n.rival ?? OPERATOR, null); }
+    }
     this.queue = this.queue.filter((q) => t < q.expires && this.sim.npc(q.speaker)?.conscious);
     if (!this.queue.length) return;
     this.queue.sort((a, b) => b.priority - a.priority || a.expires - b.expires);

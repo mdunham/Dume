@@ -1093,5 +1093,201 @@
   },
   "text": "Right. Adding that to the list.",
   "weight": 1
+ },
+ {
+  "id": "mara_chatter_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Is this your full effort, or are you saving some for the exit interview?",
+  "weight": 1,
+  "replyTag": "effort"
+ },
+ {
+  "id": "mara_chatter_rival_02",
+  "speakerProfileId": "mara",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "I’ve been hit harder by a revolving door, {{rival}}.",
+  "weight": 1,
+  "replyTag": "door"
+ },
+ {
+  "id": "mara_chatter_rival_03",
+  "speakerProfileId": "mara",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You fight like a group project nobody wants credit for.",
+  "weight": 1
+ },
+ {
+  "id": "mara_chatter_rival_04",
+  "speakerProfileId": "mara",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ahead": true
+  },
+  "text": "Stand up straight when I’m kicking your ass. It’s in the handbook.",
+  "weight": 2
+ },
+ {
+  "id": "mara_chatter_rival_05",
+  "speakerProfileId": "mara",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ahead": true
+  },
+  "text": "I’m putting you down as a workplace hazard. A minor one.",
+  "weight": 2,
+  "replyTag": "minor"
+ },
+ {
+  "id": "mara_chatter_rival_06",
+  "speakerProfileId": "mara",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "behind": true
+  },
+  "text": "That one hurt. I’ve marked you down as “meets expectations.”",
+  "weight": 2
+ },
+ {
+  "id": "mara_chatter_rival_07",
+  "speakerProfileId": "mara",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "irritated",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "behind": true
+  },
+  "text": "Hit me again and I’ll have you doing inventory in hell, alphabetically.",
+  "weight": 2
+ },
+ {
+  "id": "mara_chatter_rival_08",
+  "speakerProfileId": "mara",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "vic"
+  },
+  "text": "Vic, the cologne is landing more than you are.",
+  "weight": 2,
+  "replyTag": "cologne"
+ },
+ {
+  "id": "mara_chatter_rival_09",
+  "speakerProfileId": "mara",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "len"
+  },
+  "text": "Len, stop pricing my boots while I’m wearing them.",
+  "weight": 2,
+  "replyTag": "boots"
+ },
+ {
+  "id": "mara_chatter_rival_10",
+  "speakerProfileId": "mara",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You swing like someone who’s never once been invoiced for it.",
+  "weight": 1
+ },
+ {
+  "id": "mara_chatter_rival_11",
+  "speakerProfileId": "mara",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "angry",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve buried better employees than you. Figuratively. Mostly.",
+  "weight": 1
+ },
+ {
+  "id": "mara_chatter_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "CHATTER",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You’re just watching? I need a witness, not a fan.",
+  "weight": 1
+ },
+ {
+  "id": "mara_chatter_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "CHATTER",
+  "targetKind": "operator",
+  "angerBand": "irritated",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Enjoying the show, {{operator}}? Get a goddamn chair and take minutes.",
+  "weight": 1
+ },
+ {
+  "id": "mara_taunt_heard_rival_06",
+  "speakerProfileId": "mara",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "len"
+  },
+  "text": "My boots cost more than your van, Len. Price that.",
+  "weight": 2,
+  "replyTo": "boots2"
  }
 ]

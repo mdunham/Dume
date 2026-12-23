@@ -10,7 +10,11 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "spike": "node scripts/spike.ts",
-    "content": "node scripts/build-profiles.mjs && node scripts/build-dialogue.mjs && node scripts/build-fighters.ts"
+    "content": "node scripts/build-profiles.mjs && node scripts/build-dialogue.mjs && node scripts/build-fighters.ts",
+    "audit:build": "node scripts/audit-build.mjs",
+    "test:browser": "node tests/browser/mouse.mjs && node tests/browser/touch.mjs && node tests/browser/offline.mjs && node tests/browser/lod.mjs",
+    "perf": "node tests/browser/perf.mjs",
+    "feel": "node scripts/feel.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

@@ -1,4 +1,4 @@
-// Dume offline cache. __VERSION__, __CORE__ and __EXTRA__ are filled in at build time.
+// Dume offline cache. Version and file lists are filled in at build time.
 const V = '__VERSION__', CORE = __CORE__, EXTRA = __EXTRA__, NAME = `dume-${V}`;
 self.addEventListener('install', (e) => e.waitUntil(caches.open(NAME).then((c) => c.addAll(CORE.map((u) => new Request(u, { cache: 'reload' }))))));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('dume-') && n !== NAME).map((n) => caches.delete(n)))).then(() => self.clients.claim())));

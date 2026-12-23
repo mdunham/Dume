@@ -1105,5 +1105,217 @@
   },
   "text": "And scene.",
   "weight": 1
+ },
+ {
+  "id": "vic_chatter_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Smile, {{rival}}. The cheap seats can see your fear.",
+  "weight": 1,
+  "replyTag": "smile"
+ },
+ {
+  "id": "vic_chatter_rival_02",
+  "speakerProfileId": "vic",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve rehearsed this beating. You keep missing your cues.",
+  "weight": 1,
+  "replyTag": "cues"
+ },
+ {
+  "id": "vic_chatter_rival_03",
+  "speakerProfileId": "vic",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You hit like an apology from a drunk clown.",
+  "weight": 1
+ },
+ {
+  "id": "vic_chatter_rival_04",
+  "speakerProfileId": "vic",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Look at you. All that sweat and not a drop of fucking charisma.",
+  "weight": 1
+ },
+ {
+  "id": "vic_chatter_rival_05",
+  "speakerProfileId": "vic",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ahead": true
+  },
+  "text": "I’m not even at the chorus yet, sweetheart.",
+  "weight": 2,
+  "replyTag": "chorus"
+ },
+ {
+  "id": "vic_chatter_rival_06",
+  "speakerProfileId": "vic",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ahead": true
+  },
+  "text": "And the crowd goes wild! Go on. I’ll wait.",
+  "weight": 2
+ },
+ {
+  "id": "vic_chatter_rival_07",
+  "speakerProfileId": "vic",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "behind": true
+  },
+  "text": "I’m selling it! It’s called selling! You wouldn’t know!",
+  "weight": 2,
+  "replyTag": "selling"
+ },
+ {
+  "id": "vic_chatter_rival_08",
+  "speakerProfileId": "vic",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "behind": true
+  },
+  "text": "Not the face, you savage! The face has a contract!",
+  "weight": 2
+ },
+ {
+  "id": "vic_chatter_rival_09",
+  "speakerProfileId": "vic",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "mara"
+  },
+  "text": "Mara, you punch like you’re stamping a passport.",
+  "weight": 2,
+  "replyTag": "stamp"
+ },
+ {
+  "id": "vic_chatter_rival_10",
+  "speakerProfileId": "vic",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "len"
+  },
+  "text": "Trapdoor, Len. Nineteen ninety-eight. I remember everything.",
+  "weight": 2,
+  "replyTag": "trapdoor"
+ },
+ {
+  "id": "vic_chatter_rival_11",
+  "speakerProfileId": "vic",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "angry",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I will end you in a key you can’t even sing, you tone-deaf bastard.",
+  "weight": 1
+ },
+ {
+  "id": "vic_chatter_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "CHATTER",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Are you getting my left side? My left side is the money side.",
+  "weight": 1
+ },
+ {
+  "id": "vic_chatter_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "CHATTER",
+  "targetKind": "operator",
+  "angerBand": "irritated",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Some light would kill you, {{operator}}? I’m bleeding in the damn dark here.",
+  "weight": 1
+ },
+ {
+  "id": "vic_taunt_heard_rival_06",
+  "speakerProfileId": "vic",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "mara"
+  },
+  "text": "It’s called musk, Mara. Women have fainted.",
+  "weight": 2,
+  "replyTo": "cologne"
+ },
+ {
+  "id": "vic_taunt_heard_rival_07",
+  "speakerProfileId": "vic",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "len"
+  },
+  "text": "It wasn’t weight, Len. It was presence.",
+  "weight": 2,
+  "replyTo": "weight"
  }
 ]

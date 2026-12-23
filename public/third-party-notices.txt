@@ -1,0 +1,9 @@
+Dume uses these third-party works.
+
+three.js            MIT License                      Copyright three.js authors        https://github.com/mrdoob/three.js
+Rapier              Apache License 2.0               Copyright Dimforge EURL           https://github.com/dimforge/rapier.js
+meshoptimizer       MIT License                      Copyright Arseny Kapoulkine       https://github.com/zeux/meshoptimizer
+Basis Universal     Apache License 2.0               Copyright Binomial LLC            https://github.com/BinomialLLC/basis_universal
+Barlow Condensed    SIL Open Font License 1.1        Copyright The Barlow Project Authors  https://github.com/jpt/barlow
+
+Fighter models, portraits, workshop art, textures, icons, sounds and dialogue were made for Dume.

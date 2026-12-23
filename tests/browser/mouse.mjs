@@ -1,0 +1,37 @@
+import { at, check, finish, launch, log, open } from './lib.mjs';
+const b = await launch(), ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await open(ctx); const t0 = Date.now(); await p.click('#go'); await log(p);
+const ev = (t) => p.evaluate((t) => window.ev.filter((e) => e.type === t), t), wait = (f, a, ms = 15000) => p.waitForFunction(f, a, { timeout: ms }).then(() => true, () => false);
+await p.click('#fight'); check('Fight is one click from launch', (await ev('FIGHT_ASSIGNED'))[0]?.instigator === 'operator');
+check('a landed hit', await wait(() => window.ev.some((e) => e.type === 'HIT')));
+const drag = async (i, dx, dy) => { const s = await at(p, i, 'chest'); await p.mouse.move(s.x, s.y); await p.mouse.down(); await p.mouse.move(s.x + dx / 3, s.y + dy / 3, { steps: 4 }); const held = await p.evaluate(() => window.__dume.game.sim.grab?.npc?.name ?? null); await p.mouse.move(s.x + dx, s.y + dy, { steps: 10 }); await p.waitForTimeout(250); await p.mouse.up(); return held; };
+await p.evaluate(() => window.__dume.game.reset(['mara'], 21)); await p.waitForTimeout(500); let held = []; for (let i = 0; i < 3; i++) { held.push(await drag(0, 120, -140)); await p.waitForTimeout(700); }
+const gr = (await ev('GRAB_REPEATED'))[0]; check('third grab in 12 s fires GRAB_REPEATED once, blamed on the operator', gr?.instigator === 'operator' && (await ev('GRAB_REPEATED')).length === 1, held.join());
+check('and gets a spoken callback', await wait(() => window.caps.some((c) => c.trigger === 'GRAB_REPEATED'), null, 6000), await p.evaluate(() => window.caps.find((c) => c.trigger === 'GRAB_REPEATED')?.text));
+check('first funny interaction inside 60 s', Date.now() - t0 < 60000, `${((Date.now() - t0) / 1000).toFixed(0)} s including the fight and three grabs`);
+await p.keyboard.press('Escape'); await p.evaluate(() => window.__dume.game.reset(['mara', 'vic'], 11)); await p.waitForTimeout(600); { const s = await at(p, 1); await p.mouse.click(s.x, s.y); }
+check('tap selects and names the fighter', (await p.textContent('#card h2')).startsWith('Vic')); await p.evaluate(() => { window.ev.length = 0; }); await p.click('[data-drop=crate]');
+check('dropped crate hit is blamed on the operator', await wait(() => window.ev.some((e) => e.type === 'PROP_HIT' && e.instigator === 'operator' && e.source === 'crate'), null, 5000));
+await p.click('#pause'); const t1 = await p.evaluate(() => window.__dume.game.sim.tick); await p.waitForTimeout(300); const t2 = await p.evaluate(() => window.__dume.game.sim.tick); await p.click('#step'); await p.click('#step'); const t3 = await p.evaluate(() => window.__dume.game.sim.tick); check('pause holds, step moves one tick at a time', t1 === t2 && t3 === t2 + 2); await p.click('#pause');
+await p.click('#slow'); const s1 = await p.evaluate(() => window.__dume.game.sim.time); await p.waitForTimeout(1000); const s2 = await p.evaluate(() => window.__dume.game.sim.time); check('slow motion', s2 - s1 > 0.1 && s2 - s1 < 0.35, (s2 - s1).toFixed(2)); await p.click('#slow');
+// Saw, one tap, on an arm and then a leg
+await p.evaluate(() => window.__dume.game.reset(['mara', 'len'], 12)); await p.waitForTimeout(900); await p.click('[data-tool=saw]'); { const s = await at(p, 0, 'foreArmL'); await p.mouse.move(s.x, s.y); await p.waitForTimeout(80); await p.mouse.click(s.x, s.y); }
+const ll = await ev('LIMB_LOST'); check('saw takes a limb off in one click, blamed on the operator', ll.length === 1 && ll[0].instigator === 'operator' && ll[0].data.lostPartKind === 'arm', ll[0]?.data.seam);
+await p.waitForTimeout(150); check('both seam caps show', await p.evaluate((seam) => { const { game, stage } = window.__dume, v = stage.views.get(game.sim.npcs[0].id); let n = 0; v.root.traverse((o) => { if (o.name.startsWith(`cap_${seam}`) && o.visible) n++; }); return n >= 2; }, ll[0]?.data.seam));
+await p.waitForTimeout(500); { const s = await at(p, 0, 'shinR'); await p.mouse.click(s.x, s.y); } await p.waitForTimeout(100); const lost = await ev('LIMB_LOST'); check('a leg too', lost.some((e) => e.data.lostPartKind === 'leg'), lost.map((e) => e.data.seam).join());
+await p.click('[data-tool=grab]'); check('survives both, stays conscious', await p.evaluate(() => window.__dume.game.sim.npcs[0].conscious));
+await p.click('#fight'); check('recovery line only after a recovery event', await wait(() => window.ev.some((e) => e.type === 'INJURED_RECOVERY'), null, 20000));
+check('  each detach has at most one', await p.evaluate(() => { const r = window.ev.filter((e) => e.type === 'INJURED_RECOVERY').map((e) => e.data.detachSeq); return new Set(r).size === r.length; }));
+// terminal states
+await p.evaluate(() => { const { game } = window.__dume; game.picked = [game.sim.npcs[0].id]; }); await p.waitForTimeout(100); await p.click('#kill'); const dead = await p.evaluate(() => { const n = window.__dume.game.sim.npcs[0]; window.capN = window.caps.length; return { a: n.alive, id: n.id }; }); await p.waitForTimeout(3500);
+check('kill leaves a passive corpse that never speaks again', !dead.a && await p.evaluate((id) => window.caps.slice(window.capN).every((c) => c.speaker !== id || c.cut) && window.__dume.game.sim.npcs.some((n) => n.id === id), dead.id));
+// duplicates
+await p.evaluate(() => window.__dume.game.reset(['vic', 'vic'], 14)); await p.waitForTimeout(300); check('duplicates get their own names', (await p.$$eval('.tag b', (e) => e.map((x) => x.textContent).sort().join())) === 'Vic,Vic 2');
+await p.click('#fight'); await wait(() => window.ev.some((e) => e.type === 'HIT')); check('hits between duplicates are attributed by instance', await p.evaluate(() => window.ev.filter((e) => e.type === 'HIT').every((e) => e.instigator !== e.victim)));
+// repeated reset
+const churn = () => p.evaluate(async () => { const { game } = window.__dume; for (let i = 0; i < 12; i++) { game.reset(['mara', 'vic', 'len', 'mara'], 3 + i); const n = game.sim.npcs; game.sim.startFight(n[0], n[1]); game.sim.detach(n[2], 'hipL'); game.drop('can'); for (let k = 0; k < 25; k++) await new Promise(requestAnimationFrame); } }); await churn();
+const base = await p.evaluate(() => { const { game, stage } = window.__dume; game.reset(['mara', 'vic', 'len', 'mara'], 3); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r({ c: game.sim.counts(), v: stage.views.size, dom: document.querySelectorAll('#tags>*').length, g: stage.renderer.info.memory.geometries })))); });
+await churn(); await p.evaluate(() => window.__dume.game.reset(['mara', 'vic', 'len', 'mara'], 3));
+await p.waitForTimeout(300); const aft = await p.evaluate(() => { const { game, stage } = window.__dume; return { c: game.sim.counts(), v: stage.views.size, dom: document.querySelectorAll('#tags>*').length, g: stage.renderer.info.memory.geometries }; });
+check('12 resets leak no bodies, colliders, joints, views or labels', JSON.stringify([base.c, base.v, base.dom]) === JSON.stringify([aft.c, aft.v, aft.dom]), JSON.stringify(aft)); check('GPU geometries stay bounded', aft.g <= base.g + 12, `${base.g} then ${aft.g}`);
+await p.click('#set'); check('settings open', await p.isVisible('#dlg')); await p.selectOption('[data-s=gore]', '0'); await p.fill('[data-s=nickname]', 'Your Majesty'); await p.click('#done'); check('settings saved', await p.evaluate(() => JSON.parse(localStorage.getItem('dume.settings')).nickname === 'Your Majesty'));
+check('no console errors', !p.errs.length, p.errs.slice(0, 3).join(' | ')); await finish(b);
