@@ -67,11 +67,45 @@
       "gutshot": 3.4,
       "sweep": 2.2,
       "jab": 1.6,
-      "headbutt": 1.6
-    }
+      "headbutt": 1.6,
+      "hook": 1
+    },
+    "comboChance": 0.4,
+    "knife": 0.5,
+    "combos": [
+      [
+        "Scheduled Maintenance",
+        [
+          "gutshot",
+          "gutshot",
+          "uppercut"
+        ]
+      ],
+      [
+        "Parts and Labour",
+        [
+          "jab",
+          "hook",
+          "sweep"
+        ]
+      ],
+      [
+        "The Teardown",
+        [
+          "cross",
+          "hook",
+          "headbutt"
+        ]
+      ]
+    ]
   },
   "anger": {
     "weights": {
+      "STABBED": 22,
+      "GRAPPLED": 12,
+      "DOG_BITE": 10,
+      "DOG_LOOSE": 8,
+      "COMBO": 5,
       "FIGHT_ASSIGNED": 6,
       "GRAB_REPEATED": 30,
       "GRABBED": 10,

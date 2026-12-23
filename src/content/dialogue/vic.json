@@ -1,5 +1,370 @@
 [
  {
+  "id": "vic_combo_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "That was choreography, {{rival}}! You felt the tempo change!",
+  "weight": 1
+ },
+ {
+  "id": "vic_combo_rival_02",
+  "speakerProfileId": "vic",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "And THAT is why they put my name above the buffet!",
+  "weight": 1
+ },
+ {
+  "id": "vic_combo_rival_03",
+  "speakerProfileId": "vic",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Five, six, seven, eight, fuck your face, and hold for applause!",
+  "weight": 1
+ },
+ {
+  "id": "vic_grappled_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Unhand the merchandise, {{rival}}!",
+  "weight": 1
+ },
+ {
+  "id": "vic_grappled_rival_02",
+  "speakerProfileId": "vic",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm"
+  },
+  "text": "Not the arm! That’s my jazz arm, you bastard!",
+  "weight": 2
+ },
+ {
+  "id": "vic_grappled_rival_03",
+  "speakerProfileId": "vic",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "It doesn’t twist that way! It has never twisted that way!",
+  "weight": 1
+ },
+ {
+  "id": "vic_stabbed_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "A real knife?! Props gave you a REAL knife?!",
+  "weight": 1
+ },
+ {
+  "id": "vic_stabbed_rival_02",
+  "speakerProfileId": "vic",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Stabbed! In the costume! Do you know what this shirt cost, you prick?!",
+  "weight": 1
+ },
+ {
+  "id": "vic_stabbed_rival_03",
+  "speakerProfileId": "vic",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Et tu, {{rival}}? And your aim’s dreadful!",
+  "weight": 1
+ },
+ {
+  "id": "vic_stabbed_rival_04",
+  "speakerProfileId": "vic",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Again?! Stab a new spot, you uncreative shit!",
+  "weight": 2
+ },
+ {
+  "id": "vic_stabbed_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "STABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m the headliner, {{operator}}! The knife-thrower’s assistant is EXTRA!",
+  "weight": 1
+ },
+ {
+  "id": "vic_stabbed_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "STABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I have a hole in me! I’m a flute!",
+  "weight": 1
+ },
+ {
+  "id": "vic_knife_pulled_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "And for my next trick, {{rival}}, I’ll need a volunteer.",
+  "weight": 1
+ },
+ {
+  "id": "vic_knife_pulled_rival_02",
+  "speakerProfileId": "vic",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Prop change, bitch!",
+  "weight": 1
+ },
+ {
+  "id": "vic_knife_pulled_self_01",
+  "speakerProfileId": "vic",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Ta-da. Ow. Ta-da.",
+  "weight": 1
+ },
+ {
+  "id": "vic_dog_loose_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Never work with animals, {{operator}}! It’s the FIRST thing they tell you!",
+  "weight": 1
+ },
+ {
+  "id": "vic_dog_loose_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Whose dog is that? Why is it looking at my balls?",
+  "weight": 1
+ },
+ {
+  "id": "vic_dog_loose_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "You brought an animal act, {{rival}}? How desperate is your billing?",
+  "weight": 1
+ },
+ {
+  "id": "vic_dog_bite_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "It’s got me! It’s got the good trousers! Oh God, it’s through the trousers!",
+  "weight": 1
+ },
+ {
+  "id": "vic_dog_bite_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m being upstaged, {{operator}}! And eaten!",
+  "weight": 1
+ },
+ {
+  "id": "vic_dog_bite_operator_03",
+  "speakerProfileId": "vic",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Tell it I’m gristle! I’m mostly gristle and hairspray!",
+  "weight": 1
+ },
+ {
+  "id": "vic_dog_bite_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "DOG_BITE",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Heel your co-star, {{rival}}! It’s going off script!",
+  "weight": 1
+ },
+ {
+  "id": "vic_limb_lost_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "rip"
+  },
+  "text": "You tore it off! Who does that?! Who has the grip strength?!",
+  "weight": 2
+ },
+ {
+  "id": "vic_limb_lost_rival_02",
+  "speakerProfileId": "vic",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true,
+   "source": "rip"
+  },
+  "text": "That’s my {{limb}}! You can’t just HAVE people’s shit, {{rival}}!",
+  "weight": 2
+ },
+ {
+  "id": "vic_limb_lost_rival_03",
+  "speakerProfileId": "vic",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "rip"
+  },
+  "text": "I’ve been disassembled! By an amateur!",
+  "weight": 2
+ },
+ {
+  "id": "vic_limb_lost_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "dog"
+  },
+  "text": "It’s taking a lap with my {{limb}}! That’s MY lap!",
+  "weight": 2
+ },
+ {
+  "id": "vic_limb_lost_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "dog"
+  },
+  "text": "Drop it! Drop the {{limb}}! Oh, you furry little fuck!",
+  "weight": 2
+ },
+ {
   "id": "vic_fight_assigned_operator_01",
   "speakerProfileId": "vic",
   "trigger": "FIGHT_ASSIGNED",
@@ -586,7 +951,7 @@
   "replyTo": "discontinued"
  },
  {
-  "id": "vic_limb_lost_operator_01",
+  "id": "vic_limb_lost_operator_03",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -600,7 +965,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_operator_02",
+  "id": "vic_limb_lost_operator_04",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -614,7 +979,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_operator_03",
+  "id": "vic_limb_lost_operator_05",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -629,7 +994,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_operator_04",
+  "id": "vic_limb_lost_operator_06",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -644,7 +1009,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_operator_05",
+  "id": "vic_limb_lost_operator_07",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -658,7 +1023,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_operator_06",
+  "id": "vic_limb_lost_operator_08",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -672,7 +1037,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_operator_07",
+  "id": "vic_limb_lost_operator_09",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -687,7 +1052,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_rival_01",
+  "id": "vic_limb_lost_rival_04",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",

@@ -67,11 +67,45 @@
       "check": 4,
       "gutshot": 2.5,
       "cross": 1.5,
-      "headbutt": 1
-    }
+      "headbutt": 1,
+      "knee": 1
+    },
+    "comboChance": 0.4,
+    "knife": 0.25,
+    "combos": [
+      [
+        "The Write-Up",
+        [
+          "jab",
+          "cross",
+          "gutshot"
+        ]
+      ],
+      [
+        "Final Warning",
+        [
+          "cross",
+          "hook",
+          "check"
+        ]
+      ],
+      [
+        "The Audit",
+        [
+          "gutshot",
+          "hook",
+          "uppercut"
+        ]
+      ]
+    ]
   },
   "anger": {
     "weights": {
+      "STABBED": 26,
+      "GRAPPLED": 12,
+      "DOG_BITE": 14,
+      "DOG_LOOSE": 14,
+      "COMBO": 6,
       "FIGHT_ASSIGNED": 8,
       "GRAB_REPEATED": 34,
       "GRABBED": 9,

@@ -4,13 +4,17 @@ import type { FighterProfile } from '../content/schema.ts';
 import type { ActorId, Influence, Source } from './events.ts';
 import { OPERATOR, WORLD } from './events.ts';
 import { add, clamp, dist, flat, len, lerp, mul, norm, qFromTo, qinv, qmirror, qmul, qx, qy, qz, Q_ID, type Q4, rot, smooth, sub, type V3, wrapPi } from './math.ts';
-import { type Move, MOVES } from './moves.ts';
+import { ARMED, type Move, MOVES, PUNCHES } from './moves.ts';
 import { motor, Ragdoll, RAY_GROUND } from './ragdoll.ts';
-import { buildRig, isArmSeam, type JointId, type PartId, type SeamId, type Side } from './rig.ts';
+import { buildRig, isArmSeam, type JointId, type PartId, SEAM_CHILD, type SeamId, type Side } from './rig.ts';
 import type { Loose, Sim } from './sim.ts';
 
-export type NpcState = 'idle' | 'approach' | 'windup' | 'strike' | 'recover' | 'stagger' | 'down' | 'getup' | 'crawl' | 'held' | 'ko' | 'dead' | 'celebrate' | 'fetch' | 'throwing';
-const UPRIGHT = new Set<NpcState>(['idle', 'approach', 'windup', 'strike', 'recover', 'stagger', 'celebrate', 'fetch', 'throwing']);
+export type NpcState = 'idle' | 'approach' | 'windup' | 'strike' | 'recover' | 'stagger' | 'down' | 'getup' | 'crawl' | 'held' | 'ko' | 'dead' | 'celebrate' | 'fetch' | 'throwing' | 'grapple' | 'flee';
+const UPRIGHT = new Set<NpcState>(['idle', 'approach', 'windup', 'strike', 'recover', 'stagger', 'celebrate', 'fetch', 'throwing', 'grapple', 'flee']);
+export type Press = 'punch' | 'heavy' | 'kick' | 'grab';
+/** A player at the controls: where to go, in world directions, and the last buttons pressed. */
+export interface Pilot { x: number; z: number; queue: { press: Press; t: number }[]; chain: number }
+interface Hold { joint: import('@dimforge/rapier3d-compat').ImpulseJoint; foe: ActorId; part: PartId; seam: SeamId; twist: number; need: number }
 const DOWN_AXIS: V3 = { x: 0, y: -1, z: 0 };
 const SIDES: Side[] = ['L', 'R'];
 const G = 9.81;
@@ -33,6 +37,12 @@ export class Npc {
   /** Anger toward the current rival, 0..1, written by the director so mood changes how they fight. */
   fury = 0;
   speaking = false; armsUp = 0;
+  pilot: Pilot | null = null; focus: ActorId | null = null;
+  /** Moves still to come in the current string, its name, and how many have landed in a row. */
+  queue: Move[] = []; comboName = ''; chain = 0; chainT = -9; private quick = false; private retried = false;
+  hold: Hold | null = null; grippedBy: ActorId | null = null; swings = 0;
+  /** Open stab wounds. They cost stamina until they close. */
+  bleedUntil = 0; bleedBy: ActorId = WORLD; private pullAt = 0; private brave = false; private hunted = false;
   /** Set on limb loss and cleared by the first successful injured recovery. */
   pendingInjury: { seq: number; by: ActorId; t: number; kind: 'arm' | 'leg'; from: V3 | null } | null = null;
   private feet: Record<Side, Foot>;
@@ -74,9 +84,10 @@ export class Npc {
     const head = part === 'head' ? 1.35 : 1;
     if (this.state === 'ko') { this.vitality -= damage * 0.8 * head; if (this.vitality <= 0) this.sim.kill(this, by, source); return; }
     this.stamina -= damage * head;
-    this.vitality = Math.max(1, this.vitality - damage * 0.25);
+    this.vitality = Math.max(1, this.vitality - damage * (source === 'knife' ? 1.1 : 0.25));
     this.balance -= balance / this.style.poise;
-    if (this.stamina <= 0) { this.sim.knockOut(this, by, source); return; }
+    if (balance > 0.2) this.letGo();
+    if (this.stamina <= 0) { if (source === 'knife' && this.vitality < 45) this.sim.kill(this, by, source); else this.sim.knockOut(this, by, source); return; }
     if (!this.upright) return;
     if (this.balance <= 0) this.fall(by, source);
     else if (balance > 0.22 && this.state !== 'stagger') { this.dropGrip(); this.set('stagger'); }
@@ -84,7 +95,7 @@ export class Npc {
 
   fall(by?: ActorId, source: Source = 'none') {
     if (!this.conscious || this.state === 'down') return;
-    this.dropGrip(); this.move = null;
+    this.dropGrip(); this.letGo(); this.move = null; this.queue = [];
     const wasUp = this.upright;
     this.set('down');
     this.downTime = this.sim.rng.range(0.7, 1.3) * this.style.getup;
@@ -98,23 +109,24 @@ export class Npc {
     return this.conscious ? this.id : WORLD;
   }
 
-  limbLost(seam: SeamId, by: ActorId, seq: number) {
+  limbLost(seam: SeamId, by: ActorId, seq: number, source: Source = 'saw') {
     const kind = isArmSeam(seam) ? 'arm' : 'leg';
     if (this.grip && !this.armOk(this.grip.side)) this.dropGrip();
     // Whatever was being thrown is over, and a hit from before the cut must not count as recovering from it.
-    this.moveHit = false;
+    this.moveHit = false; this.queue = []; this.letGo(); this.cooldown = Math.max(this.cooldown, 0.7);
     if (this.move) { this.move = null; if (this.state === 'windup' || this.state === 'strike') this.set('recover'); }
     if (!this.conscious) return;
     this.hitT = 0; this.stamina = Math.max(12, this.stamina - 18);
-    this.influence = { by, source: 'saw', t: this.sim.time };
+    this.influence = { by, source, t: this.sim.time };
     this.pendingInjury = { seq, by, t: this.sim.time, kind, from: null };
-    if (kind === 'leg') { if (this.upright) this.fall(by, 'saw'); }
+    if (kind === 'leg') { if (this.upright) this.fall(by, source); }
     else if (this.upright) { this.balance = Math.min(this.balance, 0.45); this.set('stagger'); }
   }
 
   /** Forget the current opponent and anything being done to them. */
   standDown() {
-    this.rival = null; this.dropGrip(); this.move = null; this.moveHit = false; this.feinting = false;
+    this.rival = null; if (this.pilot) return;
+    this.queue = []; this.letGo(); if (this.grip?.item.kind !== 'knife') this.dropGrip(); this.move = null; this.moveHit = false; this.feinting = false;
     if (this.upright && this.state !== 'stagger' && this.state !== 'celebrate') this.set('idle');
   }
 
@@ -126,16 +138,56 @@ export class Npc {
     if (this.grip.joint.isValid()) this.sim.world.removeImpulseJoint(this.grip.joint, true);
     this.grip.item.heldBy = null; this.grip = null;
   }
-  private takeGrip(item: Loose, side: Side) {
+  takeGrip(item: Loose, side: Side) {
+    this.dropGrip(); this.sim.unstick(item);
     const hand = this.handLocal();
     const body = this.rag.parts[`foreArm${side}`].body;
     const world = this.rag.point(`foreArm${side}`, hand);
+    // A knife sits firm in the fist, point outwards. Everything else hangs from the hand.
+    const blade = item.kind === 'knife', tilt = qx(Math.PI - 0.35);
+    if (blade) { const q = qmul(body.rotation(), tilt); item.body.setRotation(q, true); item.body.setTranslation(sub(world, rot(q, { x: 0, y: -0.09, z: 0 })), true); item.body.setLinvel(body.linvel(), true); }
     const at = item.body.translation(), away = norm(sub(world, at));
-    const local = rot(qinv(item.body.rotation()), mul(away, item.radius * 0.8));
-    const joint = this.sim.world.createImpulseJoint(RAPIER.JointData.spherical(hand, local), body, item.body, true);
+    const local = rot(qinv(item.body.rotation()), item.kind === 'knife' ? { x: 0, y: -0.09, z: 0 } : mul(away, item.radius * 0.8));
+    const joint = this.sim.world.createImpulseJoint(blade ? RAPIER.JointData.fixed(hand, tilt, local, { x: 0, y: 0, z: 0, w: 1 }) : RAPIER.JointData.spherical(hand, local), body, item.body, true);
     joint.setContactsEnabled(false);
     this.grip = { joint, side, item }; item.heldBy = this.id;
     item.influence = { by: this.id, source: item.kind, t: this.sim.time };
+  }
+  /** Take hold of an opponent's arm or leg and start working it loose. */
+  startGrapple(foe: Npc): boolean {
+    if (this.arms === 0 || !this.upright || foe.grippedBy || this.hold) return false;
+    const side: Side = this.armOk('R') ? 'R' : 'L', hand = this.rag.point(`foreArm${side}`, this.handLocal());
+    let part: PartId | null = null, near = 1.15;
+    for (const id of ['foreArmL', 'foreArmR', ...(foe.upright ? [] : ['shinL', 'shinR'])] as PartId[]) { if (!foe.rag.has(id)) continue; const e = dist(foe.rag.pos(id), hand); if (e < near) { near = e; part = id; } }
+    if (!part) return false;
+    const s = part.slice(-1) as Side, arm = part.startsWith('fore'), big = this.sim.rng.next() < 0.35;
+    const seam: SeamId = arm ? (big ? `shoulder${s}` : `elbow${s}`) : big ? `hip${s}` : `knee${s}`;
+    this.dropGrip(); this.moveSide = side; this.move = null; this.queue = [];
+    // A capped spring, not a hard joint: it can start at arm's length without yanking anyone across the room.
+    const joint = this.sim.spring(this.rag.parts[`foreArm${side}`].body, this.handLocal(), foe.rag.parts[part].body, { x: 0, y: -0.1, z: 0 }, 2600, 160, 520);
+    this.hold = { joint, foe: foe.id, part, seam, twist: 0, need: this.sim.rng.range(1.3, 2) }; foe.grippedBy = this.id;
+    this.set('grapple'); foe.influence = { by: this.id, source: 'rip', t: this.sim.time };
+    this.sim.emit('GRAPPLED', this.id, foe.id, 'rip', { lostPartKind: arm ? 'arm' : 'leg' });
+    return true;
+  }
+  letGo() {
+    const h = this.hold; if (!h) return; this.hold = null;
+    if (h.joint.isValid()) this.sim.world.removeImpulseJoint(h.joint, true);
+    const f = this.sim.npc(h.foe); if (f?.grippedBy === this.id) f.grippedBy = null;
+    if (this.state === 'grapple') { this.cooldown = 0.6; this.set('approach'); }
+  }
+  private grapple(dt: number, foe: Npc | undefined) {
+    const h = this.hold; if (!h || !foe || !foe.rag.has(h.part) || dist(foe.rag.pos(h.part), this.rag.pos('chest')) > 1.7) { this.letGo(); if (this.state === 'grapple') this.set('approach'); return; }
+    // The player works it with the button. Everyone else just leans on it.
+    h.twist += dt * (this.pilot ? 0.45 : 1);
+    if (this.stateT > 0.35 && Math.floor(this.stateT * 4) !== Math.floor((this.stateT - dt) * 4)) { const at = foe.rag.point(h.part, { x: 0, y: 0.1, z: 0 }); this.sim.fx.push({ kind: 'blood', at, dir: { x: 0, y: 0.5, z: 0 }, power: 0.35 + 0.5 * h.twist / h.need, npc: foe.id, part: h.part }); }
+    const away = norm(flat(sub(this.rag.pos('pelvis'), foe.rag.pos('pelvis')))); this.wantVel = mul(away, this.stateT > 0.4 ? 0.9 + 0.7 * Math.sin(this.stateT * 9) : 0);
+    // Wriggling out. The tired and the floored don't manage it often.
+    if (foe.conscious && this.sim.rng.next() < dt * 0.4 * (foe.stamina / 100) * foe.style.poise * (foe.upright ? 1 : 0.5) * (foe.pilot ? 2 : 1)) { this.letGo(); this.balance -= 0.35; foe.cooldown = 0.1; return; }
+    if (h.twist < h.need) return;
+    const { seam, part } = h, root = SEAM_CHILD[seam]; this.letGo(); this.sim.detach(foe, seam, this.id, 'rip');
+    const item = this.sim.loose.find((l) => l.owner === foe.id && l.root === root); void part;
+    if (item && this.armOk(this.moveSide) && this.conscious) { this.takeGrip(item, this.moveSide); this.swings = 1 + Math.floor(this.sim.rng.next() * 3); this.cooldown = 0.35; if (!foe.conscious && !this.pilot) this.set('celebrate'); }
   }
   handLocal(): V3 { return { x: 0, y: -0.2 * this.rag.rig.scale, z: 0 }; }
 
@@ -151,6 +203,11 @@ export class Npc {
     this.cooldown -= dt;
     this.wantVel = { x: 0, y: 0, z: 0 };
     if (this.rival) { const r = this.sim.npc(this.rival); if (!r || !r.alive) this.rival = null; }
+    if (this.pilot) this.focus = this.sim.focusFor(this);
+    if (this.sim.time < this.bleedUntil && this.state !== 'ko') { this.stamina -= dt * 1.5; this.vitality = Math.max(1, this.vitality - dt * 1.2); if (this.stamina <= 0) { this.sim.knockOut(this, this.bleedBy, 'knife'); return; } }
+    if (this.grippedBy && !this.sim.npc(this.grippedBy)?.hold) this.grippedBy = null;
+    if (this.hold && this.state !== 'grapple') this.letGo();
+    if (this.grippedBy) this.balance = Math.min(this.balance, 0.55);
 
     switch (this.state) {
       case 'ko': this.relax(0); if (this.stateT > 9) { this.stamina = 42; this.set('down'); this.downTime = 0.2; } return;
@@ -206,9 +263,12 @@ export class Npc {
   /** The limb this move is already using is still on. */
   moveLive(m: Move) { return m.use === 'arm' ? this.armOk(this.moveSide) : m.use === 'leg' ? this.legs === 2 : true; }
 
+  /** Who this fighter is facing: the assigned opponent, or whoever the player has lined up. */
+  foe(): Npc | undefined { const id = this.pilot ? this.focus : this.rival; return id ? this.sim.npc(id) : undefined; }
+
   private think(dt: number) {
     const rng = this.sim.rng, st = this.style;
-    const rival = this.rival ? this.sim.npc(this.rival) : undefined;
+    const rival = this.foe();
     const me = this.rag.pos('pelvis');
     if (this.state === 'stagger') {
       // Run with the shove until the feet catch up.
@@ -217,9 +277,18 @@ export class Npc {
       if (this.stateT > 0.45 && len(v) < 0.7 && this.balance > 0.25) this.set(rival ? 'approach' : 'idle');
       return;
     }
-    if (this.state === 'celebrate') { if (this.stateT > 2.6) this.set('idle'); return; }
-    if (!rival) {
-      if (this.state !== 'idle') { this.move = null; this.dropGrip(); this.set('idle'); }
+    if (this.state === 'celebrate') { if (this.stateT > 2.6 || (this.pilot && (this.pilot.queue.length || Math.hypot(this.pilot.x, this.pilot.z) > 0.2))) this.set('idle'); else return; }
+    if (this.state === 'grapple') { if (this.pilot) this.drive(dt, this.hold ? this.sim.npc(this.hold.foe) : undefined); const f = this.hold ? this.sim.npc(this.hold.foe) : undefined; if (f) this.face(f.rag.pos('pelvis')); this.grapple(dt, f); return; }
+    if (this.pilot) { this.drive(dt, rival); if (this.state === 'idle' || this.state === 'approach') return; }
+    else {
+      if (this.runFromDog(dt)) return;
+      // Somebody left a knife in here. Waste not, want not.
+      const stuck = this.sim.loose.find((l) => l.stuck?.npc === this.id);
+      if (!stuck) this.pullAt = 0; else if (!this.pullAt) this.pullAt = this.sim.time + rng.range(1.4, 3.2);
+      else if (this.sim.time > this.pullAt && this.arms > 0 && !this.grip && (this.state === 'idle' || this.state === 'approach')) { this.pullAt = 0; this.pullKnife(stuck); }
+    }
+    if (!rival && !this.pilot) {
+      if (this.state !== 'idle') { this.move = null; this.queue = []; if (this.grip?.item.kind !== 'knife') this.dropGrip(); this.set('idle'); }
       const look = this.sim.lookTarget(this);
       if (look) this.face(look);
       // Hold a spot. Without this the lean of the idle pose walks them slowly backwards.
@@ -227,34 +296,45 @@ export class Npc {
       const back = flat(sub(this.home, me)); this.wantVel = mul(back, Math.min(2.5, 0.5 / Math.max(len(back), 0.01)));
       return;
     }
-    const to = flat(sub(rival.rag.pos('pelvis'), me)), d = len(to), dir = norm(to);
-    this.wantYaw = Math.atan2(dir.x, dir.z);
+    const ahead = rot(qy(this.yaw), { x: 0, y: 0, z: 1 }), to = rival ? flat(sub(rival.rag.pos('pelvis'), me)) : mul(ahead, 1.2), d = len(to), dir = norm(to);
+    if (!this.pilot || (rival && d < 1.9)) this.wantYaw = Math.atan2(dir.x, dir.z);
     switch (this.state) {
       case 'idle': this.set('approach'); break;
       case 'approach': {
+        if (!rival) break;
         const down = !rival.upright;
         const range = down ? Math.max(1.25, st.preferredRange) : st.preferredRange;
         const gap = d - range;
-        const speed = st.speed * (1 + this.fury * 0.35);
+        const speed = st.speed * (1 + this.fury * 0.35) * (this.arms === 0 ? 1.2 : 1);
         let v = mul(dir, clamp(gap * 2.2, -0.8, 1) * speed);
         if (Math.abs(gap) < 0.6) {
           if (rng.next() < dt * 0.6) this.strafeDir *= -1;
           v = add(v, mul({ x: dir.z, y: 0, z: -dir.x }, st.strafe * this.strafeDir * speed));
         }
         this.wantVel = v;
-        if (this.cooldown > 0 || !rival.conscious) break;
+        if (this.cooldown > 0 || !rival.conscious || this.grippedBy) break;
         if (down && rng.next() > 0.35 + this.fury * 0.5) { this.cooldown = 0.5; break; }
-        if (d > 1.6 && this.arms > 0 && rng.next() < st.throwChance) {
+        if (this.grip?.item.kind === 'limb') { // Beat them with it for a bit, then give it back.
+          if (this.swings > 0 && d < 1.5) { this.swings--; this.beginMove(MOVES.club!); } else if (this.swings <= 0 || d > 2.4) this.set('throwing');
+          break;
+        }
+        if (d < 1.3 && !this.grip && this.arms > 0 && (down || rival.stamina < 62) && this.sim.time > this.sim.nextRip && rng.next() < 0.5) { this.sim.nextRip = this.sim.time + rng.range(13, 25); if (this.startGrapple(rival)) break; }
+        if (!this.grip && this.arms > 0 && d > 1.1 && rng.next() < st.knife) { const k = this.sim.nearestKnife(me, this); if (k) { this.fetching = k; this.set('fetch'); break; } }
+        if (this.grip?.item.kind === 'knife' && d > 2.6 && rng.next() < 0.25) { this.set('throwing'); break; }
+        if (d > 1.6 && this.arms > 0 && !this.grip && rng.next() < st.throwChance) {
           const item = this.sim.nearestThrowable(me, 2.6, this);
           if (item) { this.fetching = item; this.set('fetch'); break; }
           this.cooldown = 0.6;
         }
-        if (d < 1.55) this.beginMove(this.chooseMove(d, down));
+        if (d < 1.55) {
+          if (!down && !this.grip && this.arms > 0 && rng.next() < st.comboChance) { const [name, list] = rng.pick(st.combos); this.comboName = name; this.queue = list.slice(1).map((x) => MOVES[x]!); if (this.moveAvailable(MOVES[list[0]!]!)) { this.beginMove(MOVES[list[0]!]!); break; } this.queue = []; }
+          this.beginMove(this.chooseMove(d, down));
+        }
         break;
       }
       case 'windup':
         this.wantVel = mul(dir, d > (this.move?.range ?? 1) * 0.95 ? st.speed * 0.6 : 0);
-        if (this.stateT > this.move!.windup * (1 - this.fury * 0.25)) {
+        if (this.stateT > this.move!.windup * (1 - this.fury * 0.25) * (this.quick ? 0.55 : 1) * (this.pilot ? 0.7 : 1)) {
           if (this.feinting) { this.feinting = false; this.cooldown = 0.12; this.set('approach'); } else { this.moveHit = false; this.set('strike'); }
         }
         break;
@@ -263,14 +343,24 @@ export class Npc {
         this.wantVel = mul(dir, d > 0.55 ? m.lunge : 0.2);
         if (!this.moveHit) this.sim.resolveStrike(this, m);
         if (this.stateT > m.active) {
-          if (!this.moveHit) { this.sim.emit('ATTACK_WHIFF', this.id, this.id, this.strikeSource(m), { target: rival.id }); if (m.damage > 10) this.balance -= 0.45 / st.poise; }
+          if (!this.moveHit) {
+            this.chain = 0; this.sim.emit('ATTACK_WHIFF', this.id, this.id, this.strikeSource(m), rival ? { target: rival.id } : {});
+            if (m.damage > 10) this.balance -= (this.pilot ? 0.2 : 0.45) / st.poise;
+            // Missing big while furious calls for a second, worse one.
+            if (m.id === 'haymaker' && !this.pilot && !this.retried && this.fury > 0.5 && rng.next() < 0.55) { this.retried = true; this.queue = [m]; this.balance -= 0.2; } else { this.retried = false; if (this.queue.length && rng.next() > 0.4) this.queue = []; }
+          } else this.retried = false;
           this.set('recover');
         }
         break;
       }
       case 'recover':
-        this.wantVel = mul(dir, -st.speed * 0.25);
-        if (this.stateT > (this.move?.recover ?? 0.3)) { this.move = null; this.cooldown = rng.range(st.cadence[0], st.cadence[1]) * (1 - this.fury * 0.5); this.set('approach'); if (this.balance < 0) this.fall(this.id); }
+        if (this.queue.length && (rival?.conscious || this.pilot) && this.stateT > (this.move?.recover ?? 0.3) * 0.28) {
+          const next = this.queue.shift()!;
+          if ((this.pilot || (rival!.upright && d < next.range + 0.75)) && this.moveAvailable(next)) { this.beginMove(next, true); break; }
+          this.queue = [];
+        }
+        this.wantVel = mul(dir, this.queue.length ? st.speed * 0.4 : this.pilot ? 0 : -st.speed * 0.25);
+        if (this.stateT > (this.move?.recover ?? 0.3) * (this.pilot ? 0.6 : 1)) { this.move = null; this.queue = []; this.cooldown = rng.range(st.cadence[0], st.cadence[1]) * (1 - this.fury * 0.5); this.set('approach'); if (this.balance < 0) this.fall(this.id); }
         break;
       case 'fetch': {
         const item = this.fetching;
@@ -278,47 +368,94 @@ export class Npc {
         const gap = flat(sub(item.body.translation(), me));
         this.wantYaw = Math.atan2(gap.x, gap.z);
         this.wantVel = mul(norm(gap), len(gap) > 0.45 ? st.speed : 0);
-        if (len(gap) < 0.62) { this.fetching = null; this.takeGrip(item, this.armOk('R') ? 'R' : 'L'); this.set('throwing'); }
+        if (len(gap) < 0.62) { this.fetching = null; this.takeGrip(item, this.armOk('R') ? 'R' : 'L'); if (item.kind === 'knife') { this.cooldown = 0.2; this.set('approach'); } else if (item.kind === 'limb' && this.sim.rng.next() < 0.5) { this.swings = 2; this.cooldown = 0.2; this.set('approach'); } else this.set('throwing'); }
         break;
       }
       case 'throwing':
         if (!this.grip) { this.set('approach'); break; }
-        if (this.stateT > 0.95) { const item = this.grip.item; this.dropGrip(); this.sim.launch(item, rival, this.id); this.cooldown = 0.9; this.set('recover'); }
+        if (this.stateT > 0.95) { const item = this.grip.item; this.dropGrip(); if (rival && d < 7) this.sim.launch(item, rival, this.id); else this.sim.toss(item, dir, this.id); this.cooldown = 0.9; this.set('recover'); }
         break;
       default: break;
     }
   }
 
+  /** The player's hands on the wheel. Movement, facing and turning presses into moves; the rest of the body is the same as ever. */
+  private drive(dt: number, foe: Npc | undefined) {
+    const p = this.pilot!, push = Math.min(1, Math.hypot(p.x, p.z)), me = this.rag.pos('pelvis'), T = this.sim.time; p.queue = p.queue.filter((q) => T - q.t < 0.55);
+    const free = this.state === 'idle' || this.state === 'approach', d = foe ? len(flat(sub(foe.rag.pos('pelvis'), me))) : 9;
+    if (this.state === 'grapple') { while (p.queue.length) { const q = p.queue.shift()!; if (q.press === 'grab' && this.hold) this.hold.twist += 0.3; else { this.letGo(); break; } } return; }
+    if (free) {
+      if (push > 0.12) { this.home = null; this.wantVel = mul({ x: p.x, y: 0, z: p.z }, this.style.speed * 1.35); if (!foe || d > 1.9) this.wantYaw = Math.atan2(p.x, p.z); }
+      else { if (!this.home || dist(flat(this.home), flat(me)) > 0.45) this.home = { ...me }; const back = flat(sub(this.home, me)); this.wantVel = mul(back, Math.min(2.5, 0.5 / Math.max(len(back), 0.01))); }
+      if (foe && d < 1.9) this.face(foe.rag.pos('pelvis'));
+      const want: NpcState = foe && d < 3 ? 'approach' : 'idle'; if (this.state !== want) this.set(want);
+    }
+    const q = p.queue[0]; if (!q || this.queue.length || this.state === 'windup' || this.state === 'strike' || this.state === 'throwing' || this.state === 'fetch') return;
+    if (q.press === 'grab') { if (!free) return; p.queue.shift(); this.grabPress(foe, d); return; }
+    if (free && T - this.chainT > 1.1) p.chain = 0; p.queue.shift();
+    const held = this.grip?.item.kind, m = q.press === 'kick' ? (d < 0.75 ? MOVES.knee! : p.chain % 3 === 2 ? MOVES.sweep! : MOVES.kick!) : held === 'knife' ? MOVES.stab! : held === 'limb' ? MOVES.club! : q.press === 'heavy' ? (p.chain >= 2 ? MOVES.uppercut! : this.style.moves.check ? MOVES.check! : MOVES.haymaker!) : MOVES[PUNCHES[p.chain % 4]!]!;
+    const use = this.moveAvailable(m) ? m : this.legs === 2 && q.press === 'kick' ? MOVES.kick! : MOVES.headbutt!; p.chain++;
+    if (free) this.beginMove(use, p.chain > 1); else this.queue = [use];
+  }
+  private grabPress(foe: Npc | undefined, d: number) {
+    if (this.grip) { this.set('throwing'); return; }
+    const me = this.rag.pos('pelvis'), item = this.arms ? (this.sim.nearestKnife(me, this, 1.3) ?? this.sim.nearestThrowable(me, 1.3, this)) : null, stuck = this.sim.loose.find((l) => l.stuck?.npc === this.id);
+    if (stuck && this.arms) this.pullKnife(stuck); else if (foe && d < 1.35 && !(item && d > 1) && this.startGrapple(foe)) return; else if (item) { this.takeGrip(item, this.armOk('R') ? 'R' : 'L'); this.swings = 99; }
+  }
+  private pullKnife(k: Loose) {
+    const part = k.stuck!.part; this.takeGrip(k, this.armOk('R') ? 'R' : 'L'); this.hitT = 0; this.stamina = Math.max(6, this.stamina - 5);
+    this.sim.fx.push({ kind: 'blood', at: this.rag.pos(part), dir: rot(qy(this.yaw), { x: 0, y: 0.4, z: 1 }), power: 1.3, npc: this.id, part });
+    this.sim.emit('KNIFE_PULLED', this.id, this.id, 'knife', this.rival ? { target: this.rival } : {});
+  }
+  /** Being picked out by the dog. Most people run. A few put a boot up. */
+  private runFromDog(dt: number): boolean {
+    const dog = this.sim.dog, on = !!dog?.hunting(this.id);
+    if (!on || !dog) { this.hunted = false; if (this.state === 'flee') this.set('idle'); return false; }
+    if (!this.hunted) { this.hunted = true; this.brave = this.sim.rng.next() < 0.3 * this.style.poise; }
+    if (this.state === 'windup' || this.state === 'strike' || this.state === 'recover' || this.state === 'throwing') return false;
+    const me = this.rag.pos('pelvis'), gap = flat(sub(me, dog.pos)), d = len(gap);
+    if (this.brave && this.legs === 2 && d < 1.5 && this.cooldown <= 0 && !dog.latched) { this.wantYaw = Math.atan2(-gap.x, -gap.z); this.move = MOVES.kick!; this.moveHit = false; this.moveSide = this.moveSide === 'L' ? 'R' : 'L'; this.feinting = false; this.set('windup'); return false; }
+    if (d > 6 && this.state !== 'flee') return false;
+    if (this.state !== 'flee') { this.dropGrip(); this.move = null; this.queue = []; this.set('flee'); }
+    // Away from the teeth, sliding round the room instead of into a corner.
+    const out = norm(gap), mid = mul(flat(me), -1), edge = smooth((len(flat(me)) - 2.5) / 3), round = { x: out.z, y: 0, z: -out.x }, s = round.x * mid.x + round.z * mid.z > 0 ? 1 : -1;
+    const v = this.brave ? mul(out, d < 1.2 ? 0.4 : 0) : norm(add(add(mul(out, 1 - edge * 0.5), mul(round, s * edge)), mul(norm(mid), edge * 0.6)));
+    this.wantVel = mul(v, this.style.speed * 1.5); this.wantYaw = this.brave ? Math.atan2(-gap.x, -gap.z) : Math.atan2(v.x, v.z); void dt; return true;
+  }
+
   chooseMove(d: number, targetDown: boolean): Move {
+    if (this.grip?.item.kind === 'knife' && this.sim.rng.next() < 0.8) return MOVES.stab!;
     const pool: [Move, number][] = [];
     for (const [id, w] of Object.entries(this.style.moves)) {
       const m = MOVES[id]!;
-      if (!this.moveAvailable(m)) continue;
+      if (!this.moveAvailable(m) || ARMED.has(id)) continue;
       let k = w * (d < m.range + 0.35 ? 1 : 0.25) * (m.damage > 9 ? 1 + this.fury : 1);
       if (targetDown) k *= m.use === 'leg' ? 2.5 : 0.15;
       pool.push([m, k]);
     }
-    if (this.arms === 0) pool.push([MOVES.headbutt!, 1.5]);
+    if (this.arms === 0) pool.push([MOVES.headbutt!, 9], [MOVES.check!, 3]);
     const total = pool.reduce((a, [, w]) => a + w, 0);
     let r = this.sim.rng.next() * total;
     for (const [m, w] of pool) if ((r -= w) <= 0) return m;
     return MOVES.headbutt!;
   }
-  beginMove(m: Move) {
-    this.move = m; this.moveHit = false;
+  beginMove(m: Move, quick = false) {
+    this.move = m; this.moveHit = false; this.quick = quick;
     const other: Side = this.moveSide === 'L' ? 'R' : 'L';
     this.moveSide = m.use === 'arm' ? (this.armOk(other) ? other : this.moveSide) : other;
     if (m.use === 'arm' && !this.armOk(this.moveSide)) this.moveSide = this.armOk('L') ? 'L' : 'R';
-    this.feinting = m.use === 'arm' && this.sim.rng.next() < this.style.feint;
+    if (this.grip && m.use === 'arm' && this.armOk(this.grip.side)) this.moveSide = this.grip.side;
+    this.feinting = !quick && !this.pilot && !this.queue.length && !ARMED.has(m.id) && m.use === 'arm' && this.sim.rng.next() < this.style.feint;
     this.set('windup');
   }
-  strikeSource(m: Move): Source { return m.use === 'arm' ? 'fist' : m.use === 'leg' ? 'foot' : m.use === 'head' ? 'head' : 'body'; }
+  strikeSource(m: Move): Source { return m.id === 'stab' ? 'knife' : m.id === 'club' ? 'limb' : m.use === 'arm' ? 'fist' : m.use === 'leg' ? 'foot' : m.use === 'head' ? 'head' : 'body'; }
   /** The business end of the current strike. */
   strikeTip(m: Move): { at: V3; v: V3; reach: number } {
     const id: PartId = m.use === 'arm' ? `foreArm${this.moveSide}` : m.use === 'leg' ? `shin${this.moveSide}` : m.use === 'head' ? 'head' : 'chest';
     const k = this.rag.rig.scale;
-    const local: V3 = m.use === 'arm' ? this.handLocal() : m.use === 'leg' ? { x: 0, y: -0.2 * k, z: 0.06 } : m.use === 'head' ? { x: 0, y: 0.03, z: 0.1 } : { x: 0, y: 0.1, z: 0.12 };
-    return { at: this.rag.point(id, local), v: this.rag.parts[id].vel, reach: m.use === 'body' ? 0.16 : m.use === 'leg' ? 0.12 : 0.1 };
+    if (ARMED.has(m.id) && this.grip) { const b = this.grip.item.body; return { at: m.id === 'club' ? b.translation() : add(b.translation(), rot(b.rotation(), { x: 0, y: 0.1, z: 0 })), v: this.rag.parts[id].vel, reach: m.id === 'club' ? 0.24 : 0.12 }; }
+    const local: V3 = m.use === 'arm' ? this.handLocal() : m.id === 'knee' ? { x: 0, y: 0.17 * k, z: 0.07 } : m.use === 'leg' ? { x: 0, y: -0.2 * k, z: 0.06 } : m.use === 'head' ? { x: 0, y: 0.03, z: 0.1 } : { x: 0, y: 0.1, z: 0.12 };
+    return { at: this.rag.point(id, local), v: this.rag.parts[id].vel, reach: m.use === 'body' ? 0.16 : m.id === 'knee' ? 0.2 : m.use === 'leg' ? 0.12 : 0.1 };
   }
   private face(at: V3) { const d = flat(sub(at, this.rag.pos('pelvis'))); if (len(d) > 0.3) this.wantYaw = Math.atan2(d.x, d.z); }
 
@@ -398,7 +535,7 @@ export class Npc {
     const rate = this.state === 'strike' ? 3 : 6;
     this.yaw = this.yaw + clamp(wrapPi(this.wantYaw - this.yaw), -rate * dt, rate * dt);
     this.bob = Math.sin(T * st.stepRate * 2.2 + this.rag.slot) * st.bob;
-    const fight = this.rival && this.state !== 'idle';
+    const fight = (this.rival || this.pilot) && this.state !== 'idle' && this.state !== 'flee';
     let crouch = st.crouch * (fight ? 1 : 0.4) + this.bob, lean = st.lean * (fight ? 1 : 0.3), twist = 0, roll = 0;
     // Guard, adjusted when an arm is gone: the remaining arm covers the middle.
     const armsN = this.arms;
@@ -411,18 +548,28 @@ export class Npc {
     }
     this.set_('waist', Q_ID, 1); this.set_('neck', Q_ID, 1);
     let kick: { at: V3 } | null = null;
-    const rival = this.rival ? this.sim.npc(this.rival) : undefined;
-    if (m && rival && (this.state === 'windup' || this.state === 'strike' || this.state === 'recover')) {
-      const aim = rival.rag.pos(m.aim === 'head' ? 'head' : m.aim === 'chest' ? 'chest' : rival.rag.has('shinL') ? 'shinL' : 'pelvis');
+    const rival = this.foe();
+    if (m && (this.state === 'windup' || this.state === 'strike' || this.state === 'recover')) {
+      const front = add(this.rag.pos('pelvis'), rot(qy(this.yaw), { x: 0, y: m.aim === 'head' ? 0.65 : m.aim === 'chest' ? 0.3 : -0.7, z: 0.9 })), dogged = !this.pilot && this.sim.dog?.hunting(this.id);
+      const aim = dogged ? this.sim.dog!.pos : rival && dist(rival.rag.pos('pelvis'), this.rag.pos('pelvis')) < 2 ? rival.rag.pos(m.aim === 'head' ? 'head' : m.aim === 'chest' ? 'chest' : rival.rag.has('shinL') ? 'shinL' : 'pelvis') : front;
       const s = this.moveSide, sg = s === 'L' ? 1 : -1;
-      const wind = this.state === 'windup' ? smooth(this.stateT / m.windup) : 0;
+      const wind = this.state === 'windup' ? smooth(this.stateT / (m.windup * (this.quick ? 0.55 : 1))) : 0, go = Math.min(1, this.stateT / (m.active * 0.55));
       if (this.state !== 'recover') {
         if (m.use === 'arm') {
-          if (wind) { twist = 0.55 * sg * wind * (m.id === 'haymaker' ? 1.4 : 1); this.arm(s, qmul(qz(m.id === 'haymaker' ? 1.2 : 0.35), qx(0.55)), 2.1, 1.4); }
+          const lat = rot(qy(this.yaw), { x: sg, y: 0, z: 0 });
+          if (wind) {
+            twist = 0.55 * sg * wind * (m.id === 'haymaker' || m.id === 'backfist' ? 1.4 : 1);
+            if (m.id === 'uppercut') { crouch += 0.1 * wind; this.arm(s, qmul(qz(0.2), qx(0.5)), 1.5, 1.5); } else if (m.id === 'hook') this.arm(s, qmul(qz(1.35), qx(0.2)), 1.7, 1.5); else if (m.id === 'club' || m.id === 'stab') this.arm(s, m.id === 'club' ? qmul(qz(0.5), qx(-2.6)) : qmul(qz(0.4), qx(0.7)), 1.5, 1.5); else this.arm(s, qmul(qz(m.id === 'haymaker' ? 1.2 : 0.35), qx(0.55)), 2.1, 1.4);
+          }
+          // Each punch comes in on its own line: hooks from the side, uppercuts from below, the backfist from across the body.
+          else if (m.id === 'hook') { twist = -0.8 * sg * go; lean += 0.1; this.reach(s, add(aim, mul(lat, 0.45 * (1 - go))), 0.7, m.gain); }
+          else if (m.id === 'uppercut') { twist = -0.4 * sg; crouch -= 0.03 * go; lean += 0.02; this.reach(s, add(aim, { x: 0, y: -0.55 * (1 - go), z: 0 }), 0.75, m.gain); }
+          else if (m.id === 'backfist') { twist = 0.7 * sg * (1 - 2 * go); lean += 0.1; this.reach(s, add(aim, mul(lat, -0.5 * (1 - go))), 0.15, m.gain); }
+          else if (m.id === 'club') { twist = -0.4 * sg; lean += 0.3; this.reach(s, add(aim, { x: 0, y: 0.35 * (1 - go), z: 0 }), 0.2, m.gain); }
           else { twist = -0.55 * sg; lean += 0.14; this.reach(s, aim, 0.12, m.gain); }
         } else if (m.use === 'body') { lean += wind ? -0.12 * wind : 0.42; twist = 0.6 * sg; crouch += 0.07; for (const a of SIDES) this.arm(a, qmul(qy(-0.5), qx(-0.7)), 1.9, 1.3); }
         else if (m.use === 'head') lean += wind ? -0.35 * wind : 0.55;
-        else { lean -= 0.18; kick = { at: wind ? add(this.rag.pos('pelvis'), rot(qy(this.yaw), { x: 0.1 * sg, y: -0.35, z: 0.32 })) : m.id === 'sweep' ? { ...aim, y: this.groundY + 0.25 } : aim }; }
+        else { lean -= 0.18; kick = { at: wind ? add(this.rag.pos('pelvis'), rot(qy(this.yaw), { x: 0.1 * sg, y: -0.35, z: 0.32 })) : m.id === 'sweep' ? { ...aim, y: this.groundY + 0.25 } : m.id === 'knee' ? add(this.rag.pos('pelvis'), rot(qy(this.yaw), { x: 0.05 * sg, y: -0.18, z: 0.3 })) : aim }; }
       }
     }
     if (this.state === 'stagger') { // windmill
@@ -435,16 +582,24 @@ export class Npc {
       this.arm(this.grip.side, wind ? qmul(qz(0.5), qx(-2.5)) : qx(-1.5), wind ? 1.5 : 0.1, wind ? 1.3 : 2.4); lean += wind ? -0.15 : 0.25;
     }
     if (this.state === 'fetch') { crouch += 0.18; lean += 0.45; }
+    if (this.state === 'grapple' && this.hold) {
+      const f = this.sim.npc(this.hold.foe), at = f?.rag.pos(this.hold.part), w = Math.sin(this.stateT * 9);
+      if (at) for (const s of SIDES) this.reach(s, at, s === this.moveSide ? 0.5 + 0.3 * w : 0.7, 1.7); lean += at && at.y < this.groundY + 0.6 ? 0.55 : -0.12 + 0.12 * w; crouch += at && at.y < this.groundY + 0.6 ? 0.2 : 0.08; twist = 0.4 * w;
+    }
+    if (this.state === 'flee' && !this.brave) { lean += 0.16; for (const s of SIDES) { const w = Math.sin(this.stateT * 13 + (s === 'L' ? 0 : 1.6)); this.arm(s, qmul(qz(0.6 + 0.3 * w), qx(-2.4 + 0.35 * w)), 0.4, 1.2); } }
     if (this.state === 'celebrate') {
       const w = Math.sin(this.stateT * 9) * 0.25;
-      if (st.swagger > 0.6) for (const s of SIDES) this.arm(s, qmul(qz(2.1 + w), qx(-0.2)), 0.5, 1.2);
+      // Two good arms wave. A stump sprays, and it knows it.
+      const stump = SIDES.find((s) => !this.armOk(s) && this.stumpOk(s));
+      if (stump) { this.arm(stump, qmul(qz(1.7 + Math.sin(this.stateT * 7) * 0.7), qx(-0.3)), 0, 1.6); twist = Math.sin(this.stateT * 7) * 0.3; }
+      else if (st.swagger > 0.6) for (const s of SIDES) this.arm(s, qmul(qz(2.1 + w), qx(-0.2)), 0.5, 1.2);
       else if (st.swagger > 0.25) for (const s of SIDES) this.arm(s, qmul(qy(-0.3), qx(-0.5)), 1.9, 1);
       else this.arm(this.armOk('R') ? 'R' : 'L', qx(-1.5 + w), 0.4, 1.2);
     }
     if (this.speaking && !fight && this.state === 'idle') this.arm(this.armOk('R') ? 'R' : 'L', qmul(qz(0.25), qx(-0.9 + Math.sin(T * 7) * 0.25)), 1.2 + Math.sin(T * 5) * 0.3, 1.1);
 
     // Head tracks whoever matters.
-    const look = rival ? rival.rag.pos('head') : this.sim.lookTarget(this);
+    const look = rival && (!this.pilot || dist(rival.rag.pos('pelvis'), this.rag.pos('pelvis')) < 3) ? rival.rag.pos('head') : this.sim.lookTarget(this);
     if (look) {
       const d = norm(rot(qinv(this.rag.quat('chest')), sub(look, this.rag.pos('head'))));
       this.set_('neck', qmul(qy(clamp(Math.atan2(d.x, d.z), -0.8, 0.8)), qx(clamp(-Math.asin(clamp(d.y, -1, 1)), -0.45, 0.45))), 1);
@@ -513,10 +668,10 @@ export class Npc {
 
   private crawl(dt: number) {
     if (this.support === 0) { this.relax(0.2); if (this.airT > 0.3) { this.set('down'); this.downTime = 0.5; } return; }
-    const rival = this.rival ? this.sim.npc(this.rival) : undefined;
+    const rival = this.foe(), P = this.pilot, steer = P && Math.hypot(P.x, P.z) > 0.15 ? P : null;
     const me = this.rag.pos('pelvis');
-    const goal = rival && rival.alive ? rival.rag.pos('pelvis') : null;
-    const gap = goal ? len(flat(sub(goal, me))) : 9;
+    const goal = steer ? add(me, { x: steer.x * 2, y: 0, z: steer.z * 2 }) : P ? null : rival && rival.alive ? rival.rag.pos('pelvis') : null;
+    const gap = steer || P ? (rival ? len(flat(sub(rival.rag.pos('pelvis'), me))) : 9) : goal ? len(flat(sub(goal, me))) : 9;
     if (goal) this.face(goal);
     this.yaw += clamp(wrapPi(this.wantYaw - this.yaw), -1.3 * dt, 1.3 * dt);
     // Count what is really bearing on the floor; the pull is only as strong as those contacts.
@@ -531,10 +686,10 @@ export class Npc {
       if (kn) { kn.hinge = 0.7 - 0.5 * ph; kn.gain = 1; }
     }
     this.set_('waist', qx(-0.25)); this.set_('neck', qx(-0.5));
-    const wants = goal ? gap > 0.75 : this.stateT < 2.2;
+    const wants = steer ? true : P ? false : goal ? gap > 0.75 : this.stateT < 2.2;
     const f = rot(qy(this.yaw), { x: 0, y: 0, z: 1 });
     this.wantVel = mul(f, wants ? (this.arms > 0 ? 0.55 : 0.2) * (0.6 + 0.4 * Math.sin(this.crawlPhase * 2)) : 0);
-    if (rival && rival.conscious && gap < 1.15 && this.arms > 0 && this.cooldown <= 0 && !this.move) { this.move = MOVES.crawlSwipe!; this.moveSide = this.armOk('R') ? 'R' : 'L'; this.moveHit = false; this.stateT = 0; }
+    if (rival && rival.conscious && gap < 1.15 && this.arms > 0 && this.cooldown <= 0 && !this.move && (!P || P.queue.length)) { if (P) P.queue = []; this.move = MOVES.crawlSwipe!; this.moveSide = this.armOk('R') ? 'R' : 'L'; this.moveHit = false; this.stateT = 0; }
     if (this.move && rival) {
       const swipe = this.stateT < this.move.windup + this.move.active;
       if (this.stateT > this.move.windup && swipe) { this.reach(this.moveSide, rival.rag.pos(rival.rag.has('shinL') ? 'shinL' : 'pelvis'), 0.1, 2.4); if (!this.moveHit) this.sim.resolveStrike(this, this.move); }
@@ -563,7 +718,7 @@ export class Npc {
   }
 
   /** Influence is physical, so it is recorded for bodies too. Only the conscious react. */
-  grabbed() { this.dropGrip(); this.move = null; this.influence = { by: OPERATOR, source: 'hand', t: this.sim.time }; if (this.conscious) this.set('held'); }
+  grabbed() { this.dropGrip(); this.letGo(); this.queue = []; this.move = null; this.influence = { by: OPERATOR, source: 'hand', t: this.sim.time }; if (this.conscious) this.set('held'); }
   released() { this.influence = { by: OPERATOR, source: 'hand', t: this.sim.time }; if (this.state === 'held') { this.set('down'); this.downTime = this.sim.rng.range(0.5, 0.9); } }
-  dispose() { this.dropGrip(); this.rag.dispose(); }
+  dispose() { this.dropGrip(); this.letGo(); this.rag.dispose(); }
 }

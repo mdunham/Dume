@@ -3,12 +3,13 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import type { Collider, ImpulseJoint, RigidBody, World } from '@dimforge/rapier3d-compat';
 import type { FighterProfile } from '../content/schema.ts';
 import { ARENA, BOXES, RAMP_TILT, SPAWNS } from './arena.ts';
+import { Dog } from './dog.ts';
 import { type ActorId, type EventType, type Influence, OPERATOR, type SimEvent, type Source, WORLD } from './events.ts';
-import { add, clamp, dist, flat, len, mul, norm, qinv, qy, qz, type Q4, Rng, rot, sub, type V3 } from './math.ts';
+import { add, clamp, dist, flat, len, mul, norm, qFromTo, qinv, qmul, qy, qz, type Q4, Rng, rot, sub, type V3 } from './math.ts';
 import type { Move } from './moves.ts';
-import { Npc } from './npc.ts';
+import { Npc, type Press } from './npc.ts';
 import { MAX_SLOTS, motor, PROP_GROUPS, STATIC_GROUPS } from './ragdoll.ts';
-import { isArmSeam, PART_IDS, type PartId, SEAM_IDS, type SeamId } from './rig.ts';
+import { isArmSeam, PART_IDS, type PartId, SEAM_IDS, type SeamId, type Side } from './rig.ts';
 
 export const DT = 1 / 60;
 /** Chosen from scripts/spike.ts: see docs/physics-spike.md. */
@@ -18,18 +19,21 @@ export const DEFAULT_NPC_CAP = 4;
 export const MAX_PROPS = 10;
 export const MAX_DETACHED = 12;
 
-export type LooseKind = 'crate' | 'can' | 'limb';
+export type LooseKind = 'crate' | 'can' | 'limb' | 'knife';
+export type PropKind = Exclude<LooseKind, 'limb'>;
 export interface Loose {
   id: string; kind: LooseKind; body: RigidBody; colliders: Collider[]; radius: number; mass: number;
   influence: Influence | null; heldBy: ActorId | null;
   vel: V3; prev: { p: V3; q: Q4 };
   /** For limbs: whose it was, and which piece. */
-  owner?: ActorId; root?: PartId; parts?: PartId[];
+  owner?: ActorId; root?: PartId; parts?: PartId[]; /** When it came off. */ cut?: number;
+  /** For knives: who it is stuck in, and where. */
+  stuck?: { npc: ActorId; part: PartId; joint: ImpulseJoint } | null;
 }
-export type Owner = { kind: 'static'; id: string } | { kind: 'npc'; npc: Npc; part: PartId } | { kind: 'loose'; item: Loose; body?: { vel: V3 }; part?: PartId };
+export type Owner = { kind: 'static'; id: string } | { kind: 'npc'; npc: Npc; part: PartId } | { kind: 'loose'; item: Loose; body?: { vel: V3 }; part?: PartId } | { kind: 'dog'; dog: Dog };
 export interface Fight { id: number; a: ActorId; b: ActorId; by: ActorId; over: boolean }
-export interface Fx { kind: 'blood' | 'spark' | 'dust' | 'spurt'; at: V3; dir: V3; power: number; npc?: ActorId; part?: PartId }
-interface Grab { anchor: RigidBody; body: RigidBody; joint: ImpulseJoint; target: V3; local: V3; npc: Npc | null; item: Loose | null; part: PartId | null }
+export interface Fx { kind: 'blood' | 'spark' | 'dust' | 'spurt' | 'stab' | 'bark' | 'chew' | 'yelp'; at: V3; dir: V3; power: number; npc?: ActorId; part?: PartId }
+interface Grab { anchor: RigidBody; body: RigidBody; joint: ImpulseJoint; target: V3; local: V3; npc: Npc | null; item: Loose | null; part: PartId | null; dog?: Dog | null }
 
 const PART_RADIUS: Partial<Record<PartId, number>> = { head: 0.17, chest: 0.27, pelvis: 0.22 };
 
@@ -43,6 +47,11 @@ export class Sim {
   npcCap = DEFAULT_NPC_CAP;
   operatorAt: V3 = { x: 0, y: 2, z: 8 };
   grab: Grab | null = null;
+  dog: Dog | null = null;
+  /** Nobody goes for another arm before this. Keeps it a treat. */
+  nextRip = 0;
+  /** Changes to the world that contacts asked for, done once the contact list has been read. */
+  private later: (() => void)[] = [];
   recoveredFromEscape = 0;
   private seq = 0; private ids = 0; private grabs = new Map<ActorId, { times: number[]; locked: boolean }>();
   private recentHits = new Map<string, number>(); private suffix = new Map<string, number>(); private resting = new Map<string, V3>();
@@ -73,7 +82,7 @@ export class Sim {
     this.seed = seed;
     this.world.free(); this.events.free();
     this.npcs = []; this.loose = []; this.fights = []; this.owners.clear(); this.outbox = []; this.fx = [];
-    this.grab = null; this.grabs.clear(); this.recentHits.clear(); this.suffix.clear(); this.resting.clear();
+    this.dog = null; this.nextRip = 0; this.later = []; this.grab = null; this.grabs.clear(); this.recentHits.clear(); this.suffix.clear(); this.resting.clear();
     this.time = 0; this.tick = 0; this.seq = 0; this.ids = 0; this.recoveredFromEscape = 0;
     this.build();
   }
@@ -108,6 +117,9 @@ export class Sim {
   }
   remove(npc: Npc) {
     if (this.grab?.npc === npc || (this.grab?.item?.owner === npc.id)) this.releaseGrab();
+    if (this.dog) { if (this.dog.latchedTo === npc.id) this.dog.unlatch(); if (this.dog.carrying?.owner === npc.id) this.dog.drop(); }
+    for (const l of this.loose) if (l.stuck?.npc === npc.id) this.unstick(l);
+    npc.letGo(); for (const o of this.npcs) if (o.hold?.foe === npc.id) o.letGo();
     for (const l of this.loose.filter((x) => x.owner === npc.id)) this.dropLoose(l, false);
     for (const id of PART_IDS) for (const c of npc.rag.parts[id].colliders) this.owners.delete(c.handle);
     npc.dispose();
@@ -119,25 +131,27 @@ export class Sim {
 
   // ---- props ----------------------------------------------------------------------------------------------------------
 
-  addProp(kind: 'crate' | 'can', at: V3, by: ActorId = WORLD, vel?: V3): Loose {
+  addProp(kind: PropKind, at: V3, by: ActorId = WORLD, vel?: V3): Loose {
     const props = this.loose.filter((l) => l.kind !== 'limb');
-    if (props.length >= MAX_PROPS) { const old = props.find((p) => !p.heldBy && this.grab?.item !== p); if (old) this.dropLoose(old); }
-    const crate = kind === 'crate', mass = crate ? 14 : 4;
+    if (props.length >= MAX_PROPS) { const old = props.find((p) => !p.heldBy && !p.stuck && this.grab?.item !== p); if (old) this.dropLoose(old); }
+    const crate = kind === 'crate', knife = kind === 'knife', mass = crate ? 14 : knife ? 0.5 : 4;
     const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(at.x, at.y, at.z).setRotation(qy(this.rng.range(0, 6))).setCcdEnabled(true).setAngularDamping(0.3));
-    const col = this.world.createCollider((crate ? RAPIER.ColliderDesc.cuboid(0.27, 0.27, 0.27) : RAPIER.ColliderDesc.cylinder(0.14, 0.12)).setMass(mass).setFriction(0.7).setRestitution(crate ? 0.1 : 0.25)
-      .setCollisionGroups(PROP_GROUPS).setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(80), body);
+    const col = this.world.createCollider((crate ? RAPIER.ColliderDesc.cuboid(0.27, 0.27, 0.27) : knife ? RAPIER.ColliderDesc.cuboid(0.02, 0.16, 0.012) : RAPIER.ColliderDesc.cylinder(0.14, 0.12)).setMass(mass).setFriction(0.7).setRestitution(crate ? 0.1 : 0.25)
+      .setCollisionGroups(PROP_GROUPS).setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(knife ? 8 : 80), body);
     if (vel) body.setLinvel(vel, true);
-    const item: Loose = { id: `prop-${++this.ids}`, kind, body, colliders: [col], radius: crate ? 0.27 : 0.14, mass, influence: by === WORLD ? null : { by, source: kind, t: this.time }, heldBy: null, vel: { x: 0, y: 0, z: 0 }, prev: { p: at, q: body.rotation() } };
+    const item: Loose = { id: `prop-${++this.ids}`, kind, body, colliders: [col], radius: crate ? 0.27 : knife ? 0.1 : 0.14, mass, influence: by === WORLD ? null : { by, source: kind, t: this.time }, heldBy: null, vel: { x: 0, y: 0, z: 0 }, prev: { p: at, q: body.rotation() } };
     this.loose.push(item); this.owners.set(col.handle, { kind: 'loose', item });
     return item;
   }
   /** Operator drop: spins in from above the chosen spot. */
-  dropProp(kind: 'crate' | 'can', over: V3) {
+  dropProp(kind: PropKind, over: V3) {
     const H = ARENA.half - 0.5;
+    if (kind === 'knife') { const k = this.addProp(kind, { x: clamp(over.x, -H, H), y: Math.max(over.y + 1.6, 3), z: clamp(over.z, -H, H) }, OPERATOR, { x: 0, y: -5, z: 0 }); k.body.setRotation({ x: 1, y: 0, z: 0, w: 0 }, true); return k; }
     return this.addProp(kind, { x: clamp(over.x, -H, H), y: Math.max(over.y + 2.2, 3.4), z: clamp(over.z, -H, H) }, OPERATOR, { x: 0, y: -2.5, z: 0 });
   }
   private dropLoose(item: Loose, removeBodies = true) {
     if (this.grab?.item === item) this.releaseGrab();
+    if (this.dog?.carrying === item) this.dog.drop(); this.unstick(item);
     const holder = item.heldBy ? this.npc(item.heldBy) : undefined; holder?.dropGrip();
     this.loose = this.loose.filter((x) => x !== item);
     if (item.kind !== 'limb') { for (const c of item.colliders) this.owners.delete(c.handle); this.world.removeRigidBody(item.body); }
@@ -148,18 +162,78 @@ export class Sim {
   }
   nearestThrowable(at: V3, max: number, who: Npc): Loose | null {
     let best: Loose | null = null, d = max;
+    // Their own arm is always the better thing to hit them with.
+    if (this.rng.next() < 0.75) { const f = who.foe(), l = f && this.loose.find((x) => x.kind === 'limb' && x.owner === f.id && !x.heldBy && this.grab?.item !== x && x.body.isEnabled() && dist(flat(x.body.translation()), flat(at)) < max + 1 && Math.abs(x.body.translation().y - who.groundY) < 0.5); if (l) return l; }
     for (const l of this.loose) {
-      if (l.kind === 'crate' || l.heldBy || this.grab?.item === l || !l.body.isEnabled()) continue;
+      if (l.kind === 'crate' || l.kind === 'knife' || l.heldBy || this.grab?.item === l || !l.body.isEnabled()) continue;
       const p = l.body.translation(), e = dist(flat(p), flat(at));
       if (Math.abs(p.y - who.groundY) < 0.5 && e < d) { d = e; best = l; }
     }
     return best;
   }
+  nearestKnife(at: V3, who: Npc, max = 4.5): Loose | null {
+    let best: Loose | null = null, d = max;
+    for (const l of this.loose) if (l.kind === 'knife' && !l.heldBy && !l.stuck && this.grab?.item !== l) { const p = l.body.translation(), e = dist(flat(p), flat(at)); if (Math.abs(p.y - who.groundY) < 0.6 && e < d) { d = e; best = l; } }
+    return best;
+  }
+  /** A capped spring between two bodies. Strong enough to drag with, soft enough to start from arm's length. */
+  spring(a: RigidBody, la: V3, b: RigidBody, lb: V3, k: number, c: number, max: number): ImpulseJoint {
+    const j = this.world.createImpulseJoint(RAPIER.JointData.generic(la, lb, { x: 1, y: 0, z: 0 }, 0 as never), a, b, true); j.setContactsEnabled(false);
+    for (let i = 0; i < 3; i++) { RAPIER.SphericalImpulseJoint.prototype.configureMotorModel.call(j as never, i, RAPIER.MotorModel.ForceBased); motor(j, i, 0, 0, k, c, max); }
+    return j;
+  }
+  /** Where to head next to get somewhere. The floor is open, so for now that's straight there. */
+  way(_from: V3, to: V3): V3 { return to; }
+
+  // ---- knives ---------------------------------------------------------------------------------------------------------
+
+  unstick(item: Loose) { const s = item.stuck; if (!s) return; item.stuck = null; if (s.joint.isValid()) this.world.removeImpulseJoint(s.joint, true); }
+  /** Leave the knife in them. It rides along with that part until somebody wants it back. */
+  stick(item: Loose, n: Npc, part: PartId, dir: V3) {
+    if (item.stuck || !n.rag.has(part)) return; const holder = item.heldBy ? this.npc(item.heldBy) : undefined; holder?.dropGrip();
+    const b = n.rag.parts[part].body, inv = qinv(b.rotation()), into = rot(inv, norm(dir)), r = (PART_RADIUS[part] ?? 0.1) * 0.55, at = mul(into, -r), q = qFromTo({ x: 0, y: 1, z: 0 }, into);
+    // Blade along +Y, buried two thirds deep, handle out the way it came.
+    const w = add(b.translation(), rot(b.rotation(), at)); item.body.setTranslation(w, true); item.body.setRotation(qmul(b.rotation(), q), true); item.body.setLinvel(b.linvel(), true); item.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    const joint = this.world.createImpulseJoint(RAPIER.JointData.fixed(at, q, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0, w: 1 }), b, item.body, true); joint.setContactsEnabled(false); item.stuck = { npc: n.id, part, joint };
+  }
+  private stabbed(n: Npc, part: PartId, by: ActorId, at: V3, dir: V3, damage: number) {
+    this.fx.push({ kind: 'stab', at, dir, power: 1.3, npc: n.id, part }); n.bleedUntil = this.time + 7; n.bleedBy = by;
+    this.emit('STABBED', by, n.id, 'knife', { strength: damage, part, pos: at }); n.impact(part, mul(dir, 30), damage, 0.24, by, 'knife');
+  }
+
+  // ---- dog ------------------------------------------------------------------------------------------------------------
+
+  /** Let it out, or point it at someone else if it's already loose. */
+  unleash(by: ActorId = OPERATOR, target?: ActorId | null): Dog {
+    const to = target && this.npc(target)?.alive ? target : null;
+    if (!this.dog) { this.dog = new Dog(this, by, to); this.emit('DOG_LOOSE', by, (to && this.npc(to) ? to : this.npcs.find((n) => n.conscious && n.id !== by)?.id) ?? WORLD, 'dog', {}); }
+    else { this.dog.by = by; if (to) this.dog.sic(to); }
+    return this.dog;
+  }
+  removeDog() { const d = this.dog; if (!d) return; if (this.grab?.dog === d) this.releaseGrab(); d.dispose(); this.dog = null; }
+
+  // ---- a player at the controls ---------------------------------------------------------------------------------------
+
+  takeOver(id: ActorId | null): Npc | null {
+    for (const n of this.npcs) if (n.pilot && n.id !== id) { n.pilot = null; n.focus = null; n.queue = []; }
+    const n = this.npc(id); if (!n?.alive) return null; n.pilot ??= { x: 0, z: 0, queue: [], chain: 0 }; return n;
+  }
+  get piloted() { return this.npcs.find((n) => n.pilot) ?? null; }
+  press(p: Press) { const n = this.piloted; if (n?.conscious) { n.pilot!.queue.push({ press: p, t: this.time }); if (n.pilot!.queue.length > 2) n.pilot!.queue.shift(); } }
+  /** Who the player most likely means: near, in front, awake first. Sticks with the last one unless someone is clearly better. */
+  focusFor(n: Npc): ActorId | null {
+    const me = n.rag.pos('pelvis'), f = rot(qy(n.yaw), { x: 0, y: 0, z: 1 }); let best: ActorId | null = null, s = 4.5;
+    for (const o of this.npcs) { if (o === n || !o.alive) continue; const v = flat(sub(o.rag.pos('pelvis'), me)), d = len(v); const k = d + (1 - (v.x * f.x + v.z * f.z) / Math.max(d, 0.01)) * 0.6 + (o.conscious ? 0 : 1.5) - (o.id === n.focus ? 0.5 : 0) + Math.abs(o.rag.pos('pelvis').y - me.y); if (k < s) { s = k; best = o.id; } }
+    return best;
+  }
+  /** Thrown at nobody in particular. */
+  toss(item: Loose, dir: V3, by: ActorId) { const cur = item.body.linvel(), v = add(mul(dir, 8), { x: 0, y: 2.6, z: 0 }); item.body.applyImpulse(mul(sub(v, cur), item.mass), true); item.influence = { by, source: item.kind, t: this.time }; }
   launch(item: Loose, at: Npc, by: ActorId) {
-    const from = item.body.translation(), to = at.rag.pos('chest'), d = sub(to, from), T = clamp(len(flat(d)) / 8.5, 0.18, 0.7);
+    const from = item.body.translation(), to = at.rag.pos(item.kind === 'limb' ? 'head' : 'chest'), d = sub(to, from), T = clamp(len(flat(d)) / (item.kind === 'knife' ? 12 : 8.5), 0.14, 0.7);
     const v = { x: d.x / T, y: d.y / T + 0.5 * 9.81 * T, z: d.z / T }, cur = item.body.linvel();
     item.body.applyImpulse(mul(sub(v, cur), item.mass), true);
-    item.body.applyTorqueImpulse({ x: this.rng.range(-0.1, 0.1), y: 0, z: this.rng.range(-0.1, 0.1) }, true);
+    if (item.kind === 'knife') { item.body.setRotation(qFromTo({ x: 0, y: 1, z: 0 }, norm(d)), true); item.body.setAngvel({ x: 0, y: 0, z: 0 }, true); }
+    else item.body.applyTorqueImpulse({ x: this.rng.range(-0.1, 0.1), y: 0, z: this.rng.range(-0.1, 0.1) }, true);
     item.influence = { by, source: item.kind, t: this.time };
   }
 
@@ -203,7 +277,7 @@ export class Sim {
       const win = this.npc(f.a === loser.id ? f.b : f.a);
       if (win) win.rival = null;
       loser.rival = null;
-      if (win?.conscious) { if (win.upright) win.set('celebrate'); this.emit('FIGHT_WON', win.id, win.id, 'none', { target: loser.id }); }
+      if (win?.conscious) { if (win.upright) { win.letGo(); win.queue = []; win.set('celebrate'); } this.emit('FIGHT_WON', win.id, win.id, 'none', { target: loser.id }); }
     }
     for (const n of this.npcs) if (n.rival === loser.id) n.rival = null;
   }
@@ -212,6 +286,7 @@ export class Sim {
     if (!who.moveLive(m)) return;
     const tip = who.strikeTip(m);
     let hit: { npc: Npc; part: PartId; k: number } | null = null;
+    if (this.dog && this.dog.state !== 'stun' && Math.min(dist(tip.at, this.dog.pos), dist(tip.at, this.dog.head.translation())) < 0.32 + tip.reach) { who.moveHit = true; const v = norm(sub(this.dog.pos, who.rag.pos('pelvis'))); this.dog.hurt(who.id, { x: v.x * 95, y: 55, z: v.z * 95 }); return; }
     for (const o of this.npcs) {
       if (o === who) continue;
       for (const id of PART_IDS) {
@@ -221,14 +296,31 @@ export class Sim {
       }
     }
     if (!hit) return;
-    who.moveHit = true;
-    const dir = norm(flat(sub(hit.npc.rag.pos('pelvis'), who.rag.pos('pelvis'))));
-    const power = clamp(0.7 + len(tip.v) * 0.07, 0.7, 1.25) * (1 + who.fury * 0.3) * this.rng.range(0.88, 1.12);
+    who.moveHit = true; who.chain = this.time - who.chainT < 1.5 ? who.chain + 1 : 1; who.chainT = this.time;
+    const foe = hit.npc, dir = norm(flat(sub(hit.npc.rag.pos('pelvis'), who.rag.pos('pelvis'))));
+    let power = clamp(0.7 + len(tip.v) * 0.07, 0.7, 1.25) * (1 + who.fury * 0.3) * this.rng.range(0.88, 1.12);
+    // Punches inside a string are quick and light. The last one is what it was all for.
+    const strung = who.comboName !== '' && !who.pilot; if (who.queue.length) power *= 0.62; else if (who.chain >= 3) power *= 1.3;
     const j = { x: dir.x * m.impulse * power, y: m.lift * m.impulse * power, z: dir.z * m.impulse * power };
-    this.emit('HIT', who.id, hit.npc.id, who.strikeSource(m), { strength: m.damage * power, part: hit.part, pos: tip.at });
+    if (m.id === 'stab' && who.grip) {
+      const knife = who.grip.item; this.stabbed(foe, hit.part, who.id, tip.at, dir, m.damage * power);
+      // Sometimes it stays in. Then it's theirs.
+      if (this.rng.next() < 0.22) { who.dropGrip(); this.stick(knife, foe, hit.part, dir); }
+      this.provoke(foe, who); return;
+    }
+    if (m.id === 'club' && who.grip) { const i = who.grip.item; this.emit('PROP_HIT', who.id, foe.id, i.kind, { strength: m.damage * power, part: hit.part, item: i.id, limb: i.root?.includes('Arm') ? 'arm' : 'leg', ownLimb: i.owner === foe.id, pos: tip.at }); }
+    else this.emit('HIT', who.id, hit.npc.id, who.strikeSource(m), { strength: m.damage * power, part: hit.part, pos: tip.at });
+    if (who.chain >= 3 && (strung ? !who.queue.length : who.pilot)) this.emit('COMBO', who.id, foe.id, who.strikeSource(m), { count: who.chain, name: strung ? who.comboName : '' });
+    if (!who.queue.length) who.comboName = '';
+    // A really good low kick takes the shin with it.
+    const shin = hit.part.startsWith('shin') && m.use === 'leg' && m.damage * power > 6.5 && this.rng.next() < 0.14 ? (`knee${hit.part.slice(-1) as Side}` as SeamId) : null;
     if (m.damage * power > 6) this.fx.push({ kind: 'blood', at: tip.at, dir, power: m.damage * power / 12, npc: hit.npc.id, part: hit.part });
     hit.npc.impact(hit.part, j, m.damage * power, m.balance * power, who.id, who.strikeSource(m));
+    if (shin && this.detach(foe, shin, who.id, 'foot')) foe.rag.parts[hit.part].body.applyImpulse({ x: dir.x * 22, y: 14, z: dir.z * 22 }, true);
+    this.provoke(foe, who);
   }
+  /** Hit by someone the player is driving: that's a fight, and it's that fighter's fault. */
+  private provoke(n: Npc, by: Npc) { if (by.pilot && n.conscious && !n.pilot && n.rival !== by.id) this.startFight(by, n, by.id); }
 
   // ---- terminal states and the saw ------------------------------------------------------------------------------------
 
@@ -246,13 +338,13 @@ export class Sim {
     this.settle(n); n.rival = null;
     return true;
   }
-  detach(n: Npc, seam: SeamId, by: ActorId = OPERATOR): boolean {
+  detach(n: Npc, seam: SeamId, by: ActorId = OPERATOR, source: Source = by === OPERATOR ? 'saw' : 'fist'): boolean {
     const grabbedPart = this.grab?.npc === n ? this.grab.part : null, grip = this.grab?.local;
     const r = n.rag.detach(seam);
     if (!r) return false;
     if (n.grip && r.parts.includes(`foreArm${n.grip.side}`)) n.dropGrip();
     const root = n.rag.parts[r.root];
-    const item: Loose = { id: `limb-${++this.ids}`, kind: 'limb', body: root.body, colliders: r.parts.flatMap((p) => n.rag.parts[p].colliders), radius: 0.12, mass: r.parts.reduce((a, p) => a + n.rag.parts[p].mass, 0), influence: { by, source: 'saw', t: this.time }, heldBy: null, vel: root.body.linvel(), prev: root.prev, owner: n.id, root: r.root, parts: r.parts };
+    const item: Loose = { id: `limb-${++this.ids}`, kind: 'limb', body: root.body, colliders: r.parts.flatMap((p) => n.rag.parts[p].colliders), radius: 0.12, mass: r.parts.reduce((a, p) => a + n.rag.parts[p].mass, 0), influence: { by, source, t: this.time }, cut: this.time, heldBy: null, vel: root.body.linvel(), prev: root.prev, owner: n.id, root: r.root, parts: r.parts };
     // A forearm cut from an already detached arm can't happen: detach() rejects seams on loose pieces.
     this.loose.push(item);
     for (const id of r.parts) for (const c of n.rag.parts[id].colliders) this.owners.set(c.handle, { kind: 'loose', item, body: n.rag.parts[id], part: id });
@@ -263,8 +355,9 @@ export class Sim {
     const dir = norm(sub(root.body.translation(), r.anchor));
     this.fx.push({ kind: 'spurt', at: r.anchor, dir, power: 1.4, npc: n.id, part: r.root });
     const kind = isArmSeam(seam) ? 'arm' : 'leg';
-    const e = this.emit('LIMB_LOST', by, n.id, by === OPERATOR ? 'saw' : 'fist', { seam, lostPartKind: kind, whole: r.parts.length > 1, pos: r.anchor });
-    n.limbLost(seam, by, e.seq);
+    const e = this.emit('LIMB_LOST', by, n.id, source, { seam, lostPartKind: kind, whole: r.parts.length > 1, pos: r.anchor });
+    n.limbLost(seam, by, e.seq, source);
+    for (const o of this.npcs) if (o.hold?.foe === n.id && !n.rag.has(o.hold.part)) o.letGo();
     return true;
   }
   /** Nearest live seam to a clicked part, for the one-tap saw. */
@@ -280,21 +373,23 @@ export class Sim {
 
   // ---- operator hand ----------------------------------------------------------------------------------------------------
 
-  startGrab(target: { npc?: Npc; part?: PartId; item?: Loose }, at: V3): boolean {
+  startGrab(target: { npc?: Npc; part?: PartId; item?: Loose; dog?: Dog }, at: V3): boolean {
     this.releaseGrab();
     // A loose arm is two bodies: take hold of the segment that was touched.
     const from = target.item ? (target.part ? this.npc(target.item.owner ?? null) : undefined) : target.npc;
-    const body = from ? from.rag.parts[target.part!].body : target.item?.body;
+    const body = from ? from.rag.parts[target.part!].body : target.dog ? target.dog.torso : target.item?.body;
     if (!body || !body.isEnabled()) return false;
+    if (target.item) { this.unstick(target.item); if (this.dog?.carrying === target.item) this.dog.drop(); }
     if (target.item?.heldBy) this.npc(target.item.heldBy)?.dropGrip();
     const local = rot(qinv(body.rotation()), sub(at, body.translation()));
     const anchor = this.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(at.x, at.y, at.z));
     const joint = this.world.createImpulseJoint(RAPIER.JointData.generic({ x: 0, y: 0, z: 0 }, local, { x: 1, y: 0, z: 0 }, 0 as never), anchor, body, true);
-    const M = target.npc ? target.npc.rag.mass : target.item!.mass;
+    const M = target.npc ? target.npc.rag.mass : target.dog ? 38 : target.item!.mass;
     // Damped and force-capped: strong enough to swing a fighter, never a hard teleport.
     const k = M * 110, c = 2 * Math.sqrt(k * M) * 0.75;
     for (let a = 0; a < 3; a++) { RAPIER.SphericalImpulseJoint.prototype.configureMotorModel.call(joint as never, a, RAPIER.MotorModel.ForceBased); motor(joint, a, 0, 0, k, c, M * 9.81 * 3); }
-    this.grab = { anchor, body, joint, target: { ...at }, local, npc: target.npc ?? null, item: target.item ?? null, part: target.part ?? null };
+    this.grab = { anchor, body, joint, target: { ...at }, local, npc: target.npc ?? null, item: target.item ?? null, part: target.part ?? null, dog: target.dog ?? null };
+    target.dog?.grabbed();
     if (target.npc) { const n = target.npc; n.grabbed(); if (n.conscious) this.noteGrab(n); }
     if (target.item) target.item.influence = { by: OPERATOR, source: target.item.kind, t: this.time };
     return true;
@@ -315,7 +410,7 @@ export class Sim {
     if (g.joint.isValid()) this.world.removeImpulseJoint(g.joint, true);
     this.world.removeRigidBody(g.anchor);
     if (g.item) g.item.influence = { by: OPERATOR, source: g.item.kind, t: this.time };
-    g.npc?.released();
+    g.npc?.released(); g.dog?.released();
   }
 
   // ---- step -------------------------------------------------------------------------------------------------------------
@@ -346,12 +441,14 @@ export class Sim {
       const at = add(held.translation(), rot(held.rotation(), this.grab.local)), pull = sub(next, at), P = len(pull);
       handTo = P > 0.6 ? add(at, mul(pull, 0.6 / P)) : next; handFrom = p;
     }
+    this.dog?.capture(); this.dog?.update(DT); if (this.dog?.gone) this.removeDog();
     for (const n of [...this.npcs]) n.update(DT);
     for (let i = 1; i <= SOLVER.substeps; i++) {
       if (this.grab && handFrom && handTo) this.grab.anchor.setNextKinematicTranslation(add(handFrom, mul(sub(handTo, handFrom), i / SOLVER.substeps)));
       this.world.step(this.events);
     }
     this.contacts();
+    for (const f of this.later.splice(0)) f();
     this.guard();
   }
 
@@ -363,11 +460,12 @@ export class Sim {
       if (a && b) hits.push([a, b, e.totalForceMagnitude()]);
     });
     for (const [a, b, f] of hits) {
-      const n = a.kind === 'npc' ? a : b.kind === 'npc' ? b : null; if (!n) { this.propVsProp(a, b); continue; }
+      const n = a.kind === 'npc' ? a : b.kind === 'npc' ? b : null; if (!n) { const d = a.kind === 'dog' ? a : b.kind === 'dog' ? b : null, l = a.kind === 'loose' ? a.item : b.kind === 'loose' ? b.item : null; if (d && l) { if (!l.heldBy && l.influence && len(l.vel) * l.mass > 14 && this.once('dog:hit', 1)) d.dog.hurt(l.influence.by, mul(l.vel, Math.min(l.mass, 14) * 0.8)); } else this.propVsProp(a, b); continue; }
       const o = n === a ? b : a;
+      if (o.kind === 'dog') { o.dog.touched(n.npc, n.part); continue; }
       if (o.kind === 'loose') this.looseHit(n, o.item, o.body?.vel ?? o.item.vel);
       else if (o.kind === 'npc') { if (o.npc !== n.npc) this.bodyHit(n, o); }
-      else this.surfaceHit(n, f);
+      else if (o.kind === 'static') this.surfaceHit(n, f);
     }
   }
   private once(key: string, gap: number) { const t = this.recentHits.get(key); if (t !== undefined && this.time - t < gap) return false; this.recentHits.set(key, this.time); if (this.recentHits.size > 200) for (const [k, v] of this.recentHits) if (this.time - v > 2) this.recentHits.delete(k); return true; }
@@ -382,21 +480,24 @@ export class Sim {
   }
   private looseHit(n: Extract<Owner, { kind: 'npc' }>, item: Loose, itemVel: V3) {
     const npc = n.npc, pv = npc.rag.parts[n.part].vel, rel = sub(itemVel, pv), speed = len(rel), itemSpeed = len(itemVel);
-    if (item.heldBy === npc.id) return;
+    if (item.heldBy || item.stuck) return;
     // Kicking or shoving a resting prop passes the fighter's own influence on to it.
     const inHand = this.grab?.item === item;
     if (!inHand && len(pv) > itemSpeed + 0.4) { if (npc.alive && len(pv) > 1 && !(item.influence && this.time - item.influence.t < 1)) item.influence = { by: npc.blame(2), source: item.kind, t: this.time }; }
     if (speed < 2.4) return;
-    if (item.kind === 'limb' && item.owner === npc.id && item.influence?.source === 'saw' && this.time - item.influence.t < 1.2) return;
+    if (item.kind === 'limb' && item.owner === npc.id && this.time - (item.cut ?? -9) < 1.2 && this.time - (item.influence?.t ?? 0) >= this.time - (item.cut ?? -9) - 0.01) return;
     if (!this.once(`${npc.id}:${item.id}`, 0.6)) return;
     let by: ActorId = WORLD;
     if (inHand) by = OPERATOR;
     else if (item.influence && this.time - item.influence.t < 6) by = item.influence.by;
     else if (len(pv) > itemSpeed) by = npc.blame();
+    if (item.kind === 'knife' && itemSpeed > 4.5) { const dir = norm(rel), at = item.body.translation(); this.later.push(() => { if (item.stuck || item.heldBy || !this.loose.includes(item) || !npc.rag.has(n.part)) return; this.stick(item, npc, n.part, dir); this.stabbed(npc, n.part, by, at, dir, 13); }); return; }
     const energy = Math.min(item.mass, 14) * speed, damage = clamp(energy * 0.32, 2, 34), bal = clamp(energy * 0.013, 0.1, 1.2);
     this.fx.push({ kind: 'dust', at: item.body.translation(), dir: norm(rel), power: clamp(energy / 60, 0.2, 1.5) });
     this.emit('PROP_HIT', by, npc.id, item.kind, { strength: damage, part: n.part, item: item.id, limb: item.root ? (item.root.includes('Arm') ? 'arm' : 'leg') : undefined, ownLimb: item.owner === npc.id });
     npc.impact(n.part, mul(norm(rel), Math.min(energy * 0.35, 70)), damage, bal, by, item.kind);
+    // A crate at full tilt goes straight through a forearm.
+    if (item.kind === 'crate' && energy > 95 && n.part.startsWith('foreArm') && this.rng.next() < 0.4) { const seam = `elbow${n.part.slice(-1) as Side}` as SeamId; this.later.push(() => { if (this.npcs.includes(npc)) this.detach(npc, seam, by, 'crate'); }); }
   }
   private bodyHit(a: Extract<Owner, { kind: 'npc' }>, b: Extract<Owner, { kind: 'npc' }>) {
     const va = len(a.npc.rag.parts[a.part].vel), vb = len(b.npc.rag.parts[b.part].vel);
@@ -405,7 +506,9 @@ export class Sim {
     const speed = Math.max(va, vb); if (speed < 3.6 || fast.npc.upright || !this.once(`${fast.npc.id}>${slow.npc.id}`, 1)) return;
     const by = fast.npc.blame(5), dir = norm(sub(fast.npc.rag.parts[fast.part].vel, slow.npc.rag.parts[slow.part].vel));
     this.emit('BODY_HIT', by, slow.npc.id, 'body', { strength: speed * 2, target: fast.npc.id });
-    slow.npc.impact(slow.part, mul(dir, speed * 12), speed * 1.4, speed * 0.14, by, 'body');
+    // Landing on somebody from a height flattens the somebody.
+    const drop = fast.npc.rag.parts[fast.part].vel.y < -4.5 && ['chest', 'pelvis', 'head'].includes(slow.part); if (drop) this.fx.push({ kind: 'blood', at: slow.npc.rag.pos(slow.part), dir: { x: 0, y: 1, z: 0 }, power: 1.4, npc: slow.npc.id, part: slow.part });
+    slow.npc.impact(slow.part, mul(dir, speed * 12), speed * 1.4 + (drop ? 12 : 0), speed * 0.14 + (drop ? 0.65 : 0), by, 'body');
   }
   private surfaceHit(n: Extract<Owner, { kind: 'npc' }>, force: number) {
     if (n.part !== 'head' && n.part !== 'chest' && n.part !== 'pelvis') return;
@@ -426,6 +529,7 @@ export class Sim {
       const p = b.translation();
       return Number.isFinite(p.x + p.y + p.z) && p.y > -1 && Math.abs(p.x) < H && Math.abs(p.z) < H && p.y < ARENA.wallHeight + 0.5;
     };
+    if (this.dog && ![this.dog.torso, this.dog.head].map(check).every(Boolean)) { const { by, target } = this.dog; this.recoveredFromEscape++; this.removeDog(); this.dog = new Dog(this, by, target); }
     for (const n of [...this.npcs]) {
       let ok = true; for (const id of PART_IDS) if (n.rag.has(id) && !check(n.rag.parts[id].body)) ok = false;
       if (!ok) this.rescue(n);

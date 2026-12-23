@@ -4,15 +4,16 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import type { Director } from '../dialogue/director.ts';
 import { AdaptiveScale, autoTier, type QualityId, type Tier, TIERS } from '../app/quality.ts';
 import type { Npc } from '../sim/npc.ts';
-import { type PartId, SEAM_CHILD, SEAM_PARENT, type SeamId } from '../sim/rig.ts';
+import { isArmSeam, type PartId, SEAM_CHILD, SEAM_PARENT, type SeamId } from '../sim/rig.ts';
 import type { Loose, Sim } from '../sim/sim.ts';
 import { buildArena, makeProps, propGeometry } from './arena.ts';
+import { DogView } from './dog.ts';
 import { FighterLibrary, FighterView } from './fighter.ts';
 import { Gore } from './gore.ts';
 
 const v = new THREE.Vector3(), w = new THREE.Vector3(), q = new THREE.Quaternion();
 interface Bleed { npc: string; seam: SeamId; t: number; next: number; beat: number; trail: Partial<Record<'body' | 'limb', THREE.Vector3>> }
-export type Wet = 'drop' | 'pulse' | 'splat' | 'smear';
+export type Wet = 'drop' | 'pulse' | 'splat' | 'smear' | 'stab' | 'bark' | 'chew' | 'yelp';
 
 export class Stage {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(40, 1, 0.08, 60);
@@ -22,6 +23,7 @@ export class Stage {
   tier: Tier = TIERS.medium; tierId = 'medium'; yaw = 0.42; pitch = 0.3; dist = 5.3; target = new THREE.Vector3(0, 0.95, 0.6); shake = 0; private t = 0;
   /** Wet things the player should hear: what, where, how hard. */
   onWet: (kind: Wet, at: { x: number; y: number; z: number }, power: number) => void = () => {}; private falls = new Map<string, number>(); private ndc = new THREE.Vector3();
+  dog: DogView | null = null; private drip = 0; private follow = 0;
   lastOrbit = -9; private close = 0; selected: string | null = null; seamHint: { npc: Npc; seam: SeamId } | null = null; debug = false; w = 1; h = 1;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -50,13 +52,17 @@ export class Stage {
 
   private px = (at: THREE.Vector3, metres: number) => { const d = Math.max(0.1, at.distanceTo(this.camera.position)); return (metres * this.h * this.renderer.getPixelRatio()) / (2 * d * Math.tan((this.camera.fov * Math.PI) / 360)); };
 
-  clear() { for (const x of this.views.values()) x.dispose(); this.views.clear(); for (const m of this.propMeshes.values()) m.removeFromParent(); this.propMeshes.clear(); this.gore.clear(); this.bleeds = []; this.falls.clear(); this.seamHint = null; }
+  clear() { for (const x of this.views.values()) x.dispose(); this.views.clear(); for (const m of this.propMeshes.values()) m.removeFromParent(); this.propMeshes.clear(); this.gore.clear(); this.bleeds = []; this.falls.clear(); this.seamHint = null; this.dog?.root.removeFromParent(); this.dog = null; }
 
   /** Drain visual events produced by the steps that just ran. */
   effects(sim: Sim) {
     for (const f of sim.fx.splice(0)) {
       const view = f.npc ? this.views.get(f.npc) : undefined;
       if (f.kind === 'dust') { this.gore.puff(f.at, f.power); this.shake = Math.min(0.05, this.shake + f.power * 0.012); }
+      if (f.kind === 'bark' || f.kind === 'chew' || f.kind === 'yelp') this.onWet(f.kind, f.at, f.power);
+      if (f.kind === 'stab') { const back = { x: -f.dir.x, y: 0.5, z: -f.dir.z }; for (let i = 0; i < 2; i++) this.gore.spray(f.at, back, f.power); this.gore.spray(f.at, f.dir, 0.6); if (this.gore.level && f.part) view?.stain(f.part, f.at, 0.1); if (this.gore.level === 3) this.splash(f.at, f.npc); this.shake = 0.03; this.onWet('stab', f.at, f.power); }
+      // Hit someone hard enough in the face and you end up wearing it.
+      if (f.kind === 'blood' && f.part === 'head' && f.power > 1.15 && this.gore.level > 1) { this.gore.spray(f.at, { x: -f.dir.x, y: 0.35, z: -f.dir.z }, 0.7); this.splash(f.at, f.npc); }
       if (f.kind === 'blood') { this.gore.spray(f.at, f.dir, f.power); if (f.power > 1.05) this.gore.chunks(f.at, f.dir, 2); if (this.gore.level && f.part) view?.stain(f.part, f.at, 0.045 + f.power * 0.03); this.shake = Math.min(0.05, this.shake + f.power * 0.014); }
       if (f.kind === 'spurt') {
         this.gore.spray(f.at, f.dir, f.power); this.gore.spray(f.at, { x: -f.dir.x, y: 0.4, z: -f.dir.z }, f.power * 0.7); this.shake = 0.05; if (this.gore.level === 3) this.splash(f.at, f.npc); this.gore.chunks(f.at, f.dir, 9);
@@ -78,6 +84,9 @@ export class Stage {
   /** Stumps pump, then dribble. On the floor they pool, and dragged they leave a trail. */
   private bleed(sim: Sim, simDt: number) {
     if (!(simDt > 0)) return; const full = this.gore.level === 3, dur = full ? 24 : 9;
+    // Open stab wounds dribble, and a stump raised in victory is a sprinkler.
+    this.drip -= simDt; if (this.drip <= 0) { this.drip = 0.3; for (const n of sim.npcs) if (sim.time < n.bleedUntil && this.gore.level) { const k = sim.loose.find((l) => l.stuck?.npc === n.id), p = k ? k.body.translation() : n.rag.pos('chest'); this.gore.spray(p, { x: Math.random() - 0.5, y: 0.2, z: Math.random() - 0.5 }, 0.3); }
+      for (const b of this.bleeds) { const x = this.views.get(b.npc); if (x?.npc.state === 'celebrate' && isArmSeam(b.seam) && x.stump(b.seam, 'body', v, w)) { this.gore.spray(v, w, 1.1); this.onWet('pulse', v, 0.9); } } }
     for (const b of this.bleeds) {
       b.t += simDt; b.next -= simDt; b.beat -= simDt; const x = this.views.get(b.npc); if (!x) continue; const spray = b.t < dur && b.next <= 0, beat = full && b.t < 9 && b.beat <= 0;
       if (spray) b.next = 0.09 + Math.min(0.55, b.t * 0.06); if (beat) b.beat = 0.55 + b.t * 0.05;
@@ -96,6 +105,7 @@ export class Stage {
   private syncViews(sim: Sim) {
     for (const n of sim.npcs) if (!this.views.has(n.id)) { const x = new FighterView(n, this.lib); this.views.set(n.id, x); this.scene.add(x.root); }
     for (const [id, x] of this.views) if (!sim.npcs.includes(x.npc)) { x.dispose(); this.views.delete(id); this.bleeds = this.bleeds.filter((b) => b.npc !== id); }
+    if (sim.dog && !this.dog) { this.dog = new DogView(); this.scene.add(this.dog.root); } else if (!sim.dog && this.dog) { this.dog.root.removeFromParent(); this.dog = null; }
     const live = new Set<string>();
     for (const l of sim.loose) if (l.kind !== 'limb') { live.add(l.id); if (!this.propMeshes.has(l.id)) { const m = new THREE.Mesh(propGeometry[l.kind]!, this.mats[l.kind]); m.castShadow = m.receiveShadow = true; this.propMeshes.set(l.id, m); this.scene.add(m); } }
     for (const [id, m] of this.propMeshes) if (!live.has(id)) { m.removeFromParent(); this.propMeshes.delete(id); }
@@ -106,10 +116,17 @@ export class Stage {
   private contact(sim: Sim) {
     let i = 0; const m = new THREE.Matrix4(), put = (p: THREE.Vector3, ground: number, r: number, reach: number) => { const h = p.y - ground, k = Math.max(0, 1 - h / reach); if (k <= 0 || h < -0.1 || i >= 48) return; const s = r * (0.55 + 0.45 * k); m.makeScale(s, 1, s); m.setPosition(p.x, ground + 0.003, p.z); this.blobs.setMatrixAt(i++, m); };
     for (const x of this.views.values()) { const n = x.npc; for (const id of ['shinL', 'shinR'] as const) { const g = x.partGroup(id); put(v.set(0, -0.28 * n.rag.rig.scale, 0.03).applyQuaternion(g.quaternion).add(g.position), n.groundY, 0.42, 0.3); } put(x.partGroup('pelvis').position, n.groundY, 0.75, 0.45); put(x.partGroup('chest').position, n.groundY, 0.75, 0.45); }
-    for (const l of sim.loose) { const o = this.propMeshes.get(l.id); if (o) put(v.copy(o.position).setY(o.position.y - l.radius * 0.9), o.position.y < 1.2 ? 0 : 1.35, l.kind === 'crate' ? 0.9 : 0.44, 0.5); }
+    for (const l of sim.loose) { const o = this.propMeshes.get(l.id); if (o) put(v.copy(o.position).setY(o.position.y - l.radius * 0.9), o.position.y < 1.2 ? 0 : 1.35, l.kind === 'crate' ? 0.9 : l.kind === 'knife' ? 0.2 : 0.44, 0.5); }
+    if (this.dog && sim.dog) put(v.copy(this.dog.at).setY(this.dog.at.y - 0.3), sim.dog.groundY, 0.95, 0.6);
     this.blobs.count = i; this.blobs.instanceMatrix.needsUpdate = true;
   }
   private frameCamera(sim: Sim, dt: number) {
+    const me = sim.piloted, mine = me && this.views.get(me.id);
+    if (me && mine) { // Over the shoulder of whoever the player is driving, leaning toward the one they're facing.
+      const f = me.focus ? this.views.get(me.focus) : undefined; v.copy(mine.partGroup('pelvis').position); if (f) v.lerp(f.partGroup('pelvis').position, 0.3); v.y = me.groundY + 0.95; this.follow = Math.min(1, this.follow + dt * 1.5); this.target.lerp(v, 1 - Math.exp(-dt * (3 + 5 * this.follow))); this.shake *= Math.exp(-dt * 9);
+      const want = Math.max(2.4, Math.min(6.5, this.dist * 0.8)) * (this.camera.aspect < 0.8 ? 1.15 : 1); this.fit += (0 - this.fit) * (1 - Math.exp(-dt * 3)); this.place3(want + this.fit); return;
+    }
+    this.follow = 0;
     const sel = this.selected ? this.views.get(this.selected) : undefined; v.set(0, 0, 0); let k = 0;
     for (const x of this.views.values()) if (x.npc.conscious || this.views.size < 3) { const g = x.partGroup('pelvis').position, wt = x.npc.rival || x === sel ? 2.4 : 1; v.addScaledVector(g, wt); k += wt; }
     if (k) v.multiplyScalar(1 / k); else v.set(0, 0.9, 0.6); v.y = 0.5 + v.y * 0.45; v.x = Math.max(-4.5, Math.min(4.5, v.x)); v.z = Math.max(-4.5, Math.min(4.5, v.z));
@@ -121,8 +138,11 @@ export class Stage {
     if (a && b && !sim.grab && this.t - this.lastOrbit > 5) { const p = a.partGroup('pelvis').position, q2 = b.partGroup('pelvis').position; if (p.distanceTo(q2) > 0.35) { let off = Math.atan2(q2.x - p.x, q2.z - p.z) + Math.PI / 2 - this.yaw; off -= Math.PI * Math.round(off / Math.PI); const want = Math.abs(off) > 0.45 ? off : 0; this.yaw += Math.max(-0.55, Math.min(0.55, want)) * dt; } }
     const cp = Math.cos(this.pitch), base = this.dist > 3 ? this.dist * (1 - this.close * 0.2) : this.dist;
     // Back off far enough to keep everyone who is awake in frame. Zooming in past 3 m turns this off.
-    let need = 0; if (this.dist > 3) { const th = Math.tan((this.camera.fov * Math.PI) / 360) * Math.min(1.5, this.camera.aspect) * 0.8, sx = Math.cos(this.yaw), sz = -Math.sin(this.yaw), fx = Math.sin(this.yaw), fz = Math.cos(this.yaw); for (const x of this.views.values()) if (x.npc.conscious) { const g = x.partGroup('chest').position, dx = g.x - this.target.x, dz = g.z - this.target.z; need = Math.max(need, (Math.abs(dx * sx + dz * sz) + 0.35) / th + (dx * fx + dz * fz) * cp); } need = Math.min(need, 9.5); }
-    this.fit += (Math.max(0, need - base) - this.fit) * (1 - Math.exp(-dt * (sim.grab ? 0.6 : 2))); const d = base + this.fit; this.camera.position.set(this.target.x + Math.sin(this.yaw) * cp * d, Math.max(0.25, this.target.y + Math.sin(this.pitch) * d), this.target.z + Math.cos(this.yaw) * cp * d);
+    let need = 0; if (this.dist > 3) { const th = Math.tan((this.camera.fov * Math.PI) / 360) * Math.min(1.5, this.camera.aspect) * 0.8, sx = Math.cos(this.yaw), sz = -Math.sin(this.yaw), fx = Math.sin(this.yaw), fz = Math.cos(this.yaw); for (const x of this.views.values()) if (x.npc.conscious) { const g = x.partGroup('chest').position, dx = g.x - this.target.x, dz = g.z - this.target.z; need = Math.max(need, (Math.abs(dx * sx + dz * sz) + 0.35) / th + (dx * fx + dz * fz) * cp); } if (this.dog && sim.dog && sim.dog.state !== 'leave') { const g = this.dog.at, dx = g.x - this.target.x, dz = g.z - this.target.z; need = Math.max(need, (Math.abs(dx * sx + dz * sz) + 0.3) / th + (dx * fx + dz * fz) * cp); } need = Math.min(need, 9.5); }
+    this.fit += (Math.max(0, need - base) - this.fit) * (1 - Math.exp(-dt * (sim.grab ? 0.6 : 2))); this.place3(base + this.fit);
+  }
+  private place3(d: number) {
+    const cp = Math.cos(this.pitch); this.camera.position.set(this.target.x + Math.sin(this.yaw) * cp * d, Math.max(0.25, this.target.y + Math.sin(this.pitch) * d), this.target.z + Math.cos(this.yaw) * cp * d);
     this.camera.position.x += Math.sin(this.t * 71) * this.shake; this.camera.position.y += Math.sin(this.t * 83 + 1) * this.shake; this.camera.lookAt(this.target); this.camera.updateMatrixWorld();
   }
 
@@ -134,10 +154,11 @@ export class Stage {
     if (this.tier.closeup) { for (const x of this.views.values()) bid(x.npc.id, this.px(x.partGroup('chest').position, 1.8), x, 'body'); for (const l of sim.loose) { const x = l.owner && l.body.isEnabled() ? this.views.get(l.owner) : undefined; if (x) bid(l.id, Math.max(...l.parts!.map((p) => this.px(x.partGroup(p).position, 1.8))) * 0.9, x, l.parts!); } }
     this.closeKey = best;
     for (const x of this.views.values()) {
-      const n = x.npc, r = n.rival ? this.views.get(n.rival) : undefined, lk = sim.lookTarget(n), look = r ? r.partGroup('head').position : lk ? w.set(lk.x, lk.y, lk.z) : null;
+      const n = x.npc, foe = n.pilot ? n.focus : n.rival, r = foe ? this.views.get(foe) : undefined, lk = sim.lookTarget(n), look = r ? r.partGroup('head').position : lk ? w.set(lk.x, lk.y, lk.z) : null;
       x.sync(alpha, simDt, { anger: dir.peak(n.id).value / 100, talking: n.speaking, look, selected: this.selected === n.id }); x.updateLod(this.px, x === closest ? closeParts : null, this.tier.lodBias);
     }
     for (const l of sim.loose) { const m = this.propMeshes.get(l.id); if (m) this.place(m, l, alpha); }
+    if (this.dog && sim.dog) this.dog.sync(sim.dog, alpha, simDt);
     this.bleed(sim, simDt); this.gore.update(simDt);
     const s = this.selected ? this.views.get(this.selected) : undefined; this.ring.visible = !!s; if (s) { const p = s.partGroup('pelvis').position; this.ring.position.set(p.x, s.npc.groundY + 0.012, p.z); this.ring.scale.setScalar(1 + Math.sin(this.t * 4) * 0.03); }
     // Furniture against a wall steps aside with that wall when the camera is behind it.

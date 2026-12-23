@@ -1,8 +1,8 @@
-# Where the gore sounds come from
+# Where the gore and dog sounds come from
 
 Every recording is on Freesound under Creative Commons Zero 1.0 (public domain dedication), read from each sound's own page on 23 December 2026. CC0 allows commercial use and editing, and asks for no credit. Credit is given anyway in `public/third-party-notices.txt`.
 
-`scripts/build-audio.mjs` cuts 58 short takes from Freesound's high-quality MP3 previews, matches their loudness and packs them into `public/assets/audio/gore.mp3`. The originals are not in this repository. To rebuild, save each preview as `<id>.mp3` in one folder and pass that folder to the script.
+`scripts/build-audio.mjs` cuts 77 short takes from Freesound's high-quality MP3 previews, matches their loudness and packs them into `public/assets/audio/gore.mp3`. The originals are not in this repository. To rebuild, save each preview as `<id>.mp3` in one folder and pass that folder to the script.
 
 | Sound | Used for | Preview file | SHA-256 |
 |---|---|---|---|
@@ -25,3 +25,8 @@ Every recording is on Freesound under Creative Commons Zero 1.0 (public domain d
 | [squelch under boot watermelon by MaddieCooper](https://freesound.org/s/739191/) | thud | https://cdn.freesound.org/previews/739/739191_15793736-hq.mp3 | `02c89aac38039b42…` |
 | [Gore Tear 1 by MalikArsYasakani](https://freesound.org/s/814734/) | tear | https://cdn.freesound.org/previews/814/814734_16860678-hq.mp3 | `88d68e1767b7dd28…` |
 | [Gushy Impacts (Blood) by TILE_SFX](https://freesound.org/s/866651/) | squelch | https://cdn.freesound.org/previews/866/866651_18644058-hq.mp3 | `907360d36371b920…` |
+| [Dog snarl.mp3 by strongbot](https://freesound.org/s/341090/) | growl | https://cdn.freesound.org/previews/341/341090_313970-hq.mp3 | `ca260aca11c6fdd5…` |
+| [the dog growls, barking.wav by blukotek](https://freesound.org/s/424947/) | bark, growl | https://cdn.freesound.org/previews/424/424947_4451798-hq.mp3 | `635d6c5991f98c7e…` |
+| [bark yelp dog small int.flac by kyles](https://freesound.org/s/452180/) | yelp | https://cdn.freesound.org/previews/452/452180_612689-hq.mp3 | `83016b648e1484e5…` |
+| [R01-63-Dog Snarling and Attacking.wav by craigsmith](https://freesound.org/s/479633/) | snarl, bark | https://cdn.freesound.org/previews/479/479633_2524442-hq.mp3 | `07251892a956e910…` |
+| [Whining Dog Training by qubodup](https://freesound.org/s/825629/) | yelp | https://cdn.freesound.org/previews/825/825629_71257-hq.mp3 | `e87402fe795225bc…` |

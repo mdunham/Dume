@@ -18,7 +18,7 @@ interface Request { trigger: Trigger; speaker: ActorId; targetKind: TargetKind; 
 
 const BAND: Record<Band, number> = { any: 0, irritated: 20, angry: 45, furious: 70 };
 export const bandOf = (v: number): Band => (v >= 70 ? 'furious' : v >= 45 ? 'angry' : v >= 20 ? 'irritated' : 'any');
-const PRIORITY: Partial<Record<Trigger, number>> = { LIMB_LOST: 10, DEATH: 9, INJURED_RECOVERY: 8, GRAB_REPEATED: 8, KO: 8, LEDGE_FALL: 7, PROP_HIT: 7, FIGHT_WON: 7, FIGHT_INTERRUPTED: 6, TAUNT_HEARD: 6, FIGHT_ASSIGNED: 5, BODY_HIT: 4, ATTACK_WHIFF: 3, KNOCKDOWN: 3, GRABBED: 2, CHATTER: 2, NEUTRAL: 1, IDLE: 0 };
+const PRIORITY: Partial<Record<Trigger, number>> = { LIMB_LOST: 10, DEATH: 9, INJURED_RECOVERY: 8, GRAB_REPEATED: 8, KO: 8, LEDGE_FALL: 7, PROP_HIT: 7, FIGHT_WON: 7, FIGHT_INTERRUPTED: 6, TAUNT_HEARD: 6, STABBED: 7, DOG_LOOSE: 7, DOG_BITE: 6, GRAPPLED: 6, KNIFE_PULLED: 6, COMBO: 5, FIGHT_ASSIGNED: 5, BODY_HIT: 4, ATTACK_WHIFF: 3, KNOCKDOWN: 3, GRABBED: 2, CHATTER: 2, NEUTRAL: 1, IDLE: 0 };
 export const TUNING = { globalGap: 2, speakerGap: 5, urgentSpeakerGap: 2.5, urgentGap: 0.3, expiry: 3, urgentExpiry: 4.5, memory: 45, replyCooldown: 14, coalesce: 0.8, lineRest: 150, lineRestMin: 40, chatter: 3.2 };
 
 export class Director {
@@ -100,6 +100,12 @@ export class Director {
         this.feel(v, by, e.type); const m = this.anger.get(v.id); if (m && by !== WORLD && by !== v.id) m.set(by, Math.max(m.get(by) ?? 0, 72));
         this.ask(e.type, v.id, by, e, this.remember(v, e.type, by)); return;
       }
+      case 'COMBO': this.feel(v, by, e.type); if (this.sim.npc(by)?.conscious && this.rng.next() < 0.6) this.ask(e.type, by, v.id, e); return;
+      case 'GRAPPLED': this.feel(v, by, e.type); if (this.rng.next() < 0.8) this.ask(e.type, v.id, by, e); return;
+      case 'STABBED': this.interrupt(v.id); this.feel(v, by, e.type); this.ask(e.type, v.id, by, e, this.remember(v, e.type, by)); return;
+      case 'KNIFE_PULLED': this.ask(e.type, v.id, e.data.target ?? v.id, e); return;
+      case 'DOG_LOOSE': { const all = this.sim.npcs.filter((n) => n.conscious && n.id !== by); for (const n of all) this.feel(n, by, e.type); if (all.length) this.ask(e.type, this.rng.pick(all).id, by, e); return; }
+      case 'DOG_BITE': { const rep = this.remember(v, e.type, by); this.feel(v, by, e.type); this.interrupt(v.id); if (!rep || this.rng.next() < 0.5) this.ask(e.type, v.id, by, e, rep); return; }
       case 'GRABBED': this.feel(v, by, e.type); this.interrupt(v.id); if (this.rng.next() < 0.55) this.ask(e.type, v.id, by, e); return;
       case 'GRAB_REPEATED': this.feel(v, by, e.type); this.interrupt(v.id); this.ask(e.type, v.id, by, e, this.remember(v, e.type, by)); return;
       case 'KNOCKDOWN': this.feel(v, by, e.type); if (this.rng.next() < 0.3) this.ask(e.type, v.id, this.rng.next() < 0.5 || by === OPERATOR ? v.id : by, e); return;
@@ -126,7 +132,7 @@ export class Director {
   private facts(q: Request, n: Npc): Record<string, string | number | boolean | undefined> {
     const e = q.event, d = e?.data, about = this.sim.npc(q.trigger === 'KO' || q.trigger === 'DEATH' ? e!.victim : q.targetKind === 'rival' ? q.target : null);
     const prop = e?.type === 'PROP_HIT' ? (e.source === 'limb' ? d?.limb : e.source) : undefined;
-    return { speakerAlive: n.alive, remainingArms: n.arms, remainingLegs: n.legs, lostPartKind: d?.lostPartKind, how: d?.how, ownLimb: !!d?.ownLimb, ahead: !!about && n.stamina > about.stamina + 15, behind: !!about && n.stamina < about.stamina - 15, repeat: q.repeat, onFloor: !n.upright, selfStarted: e?.type === 'FIGHT_ASSIGNED' && e.instigator !== OPERATOR, byOperator: e?.instigator === OPERATOR, rivalKnown: !!about, rivalProfile: about?.profile.id, rivalAlive: about?.alive, rivalName: about?.name, sameProfile: !!about && about.profile.id === n.profile.id, prop };
+    return { speakerAlive: n.alive, remainingArms: n.arms, remainingLegs: n.legs, lostPartKind: d?.lostPartKind, how: d?.how, ownLimb: !!d?.ownLimb, ahead: !!about && n.stamina > about.stamina + 15, behind: !!about && n.stamina < about.stamina - 15, repeat: q.repeat, onFloor: !n.upright, selfStarted: e?.type === 'FIGHT_ASSIGNED' && e.instigator !== OPERATOR, byOperator: e?.instigator === OPERATOR, rivalKnown: !!about, rivalProfile: about?.profile.id, rivalAlive: about?.alive, source: e?.source, rivalName: about?.name, sameProfile: !!about && about.profile.id === n.profile.id, prop };
   }
 
   /** Reject contradictions first, then rank what is left. */
@@ -142,6 +148,8 @@ export class Director {
     // Self-started fights and severed-limb hits must use lines that admit it.
     if (facts.selfStarted) pool = pool.filter((l) => l.prerequisites.selfStarted);
     if (facts.ownLimb && pool.some((l) => l.prerequisites.ownLimb)) pool = pool.filter((l) => l.prerequisites.ownLimb);
+    // How it came off matters. Being pulled apart by hand, or by a dog, gets its own complaint.
+    if (q.trigger === 'LIMB_LOST' && pool.some((l) => l.prerequisites.source)) pool = pool.filter((l) => l.prerequisites.source);
     if (q.replyTo && pool.some((l) => l.replyTo === q.replyTo)) pool = pool.filter((l) => l.replyTo === q.replyTo); else pool = pool.filter((l) => !l.replyTo);
     if (!pool.length && (PRIORITY[q.trigger] ?? 0) >= 4 && q.trigger !== 'TAUNT_HEARD') pool = bank.filter((l) => l.trigger === 'NEUTRAL' && ok(l));
     if (!pool.length) return null;

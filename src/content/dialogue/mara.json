@@ -1,5 +1,371 @@
 [
  {
+  "id": "mara_combo_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "That’s called a process, {{rival}}. It has steps.",
+  "weight": 1
+ },
+ {
+  "id": "mara_combo_rival_02",
+  "speakerProfileId": "mara",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "One, two, three. I do like a checklist.",
+  "weight": 1
+ },
+ {
+  "id": "mara_combo_rival_03",
+  "speakerProfileId": "mara",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Bullet points, {{rival}}. Every damn one of them was your face.",
+  "weight": 1
+ },
+ {
+  "id": "mara_grappled_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true,
+   "lostPartKind": "arm"
+  },
+  "text": "That arm is company property, {{rival}}. So is the shoulder.",
+  "weight": 2
+ },
+ {
+  "id": "mara_grappled_rival_02",
+  "speakerProfileId": "mara",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Let go of that, you grabby little shit.",
+  "weight": 1
+ },
+ {
+  "id": "mara_grappled_rival_03",
+  "speakerProfileId": "mara",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Stop twisting. It’s not a pickle jar.",
+  "weight": 1
+ },
+ {
+  "id": "mara_stabbed_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Is that a knife? In a hard-hat area?",
+  "weight": 1
+ },
+ {
+  "id": "mara_stabbed_rival_02",
+  "speakerProfileId": "mara",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You stabbed me. During core hours. You absolute shit.",
+  "weight": 1
+ },
+ {
+  "id": "mara_stabbed_rival_03",
+  "speakerProfileId": "mara",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "I’m leaking, {{rival}}. That’s a slip hazard.",
+  "weight": 1
+ },
+ {
+  "id": "mara_stabbed_rival_04",
+  "speakerProfileId": "mara",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Stabbed again. That’s a pattern, and I have a goddamn form for patterns.",
+  "weight": 2
+ },
+ {
+  "id": "mara_stabbed_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "STABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You threw a knife at a person, {{operator}}. There’s a whole poster about that.",
+  "weight": 1
+ },
+ {
+  "id": "mara_stabbed_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "STABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Blades go in the drawer. I am not the drawer.",
+  "weight": 1
+ },
+ {
+  "id": "mara_knife_pulled_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Thanks for the knife, {{rival}}. I’ll see it gets back to you.",
+  "weight": 1
+ },
+ {
+  "id": "mara_knife_pulled_rival_02",
+  "speakerProfileId": "mara",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Finders keepers, asshole.",
+  "weight": 1
+ },
+ {
+  "id": "mara_knife_pulled_self_01",
+  "speakerProfileId": "mara",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "So that’s where the cutlery went.",
+  "weight": 1
+ },
+ {
+  "id": "mara_dog_loose_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Is that dog on the insurance, {{operator}}? Are any of us?",
+  "weight": 1
+ },
+ {
+  "id": "mara_dog_loose_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "We have an asbestos sign and you let in a goddamn dog.",
+  "weight": 1
+ },
+ {
+  "id": "mara_dog_loose_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Call it off, {{rival}}, or I’m writing up the both of you.",
+  "weight": 1
+ },
+ {
+  "id": "mara_dog_bite_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Get this hairy bastard off me!",
+  "weight": 1
+ },
+ {
+  "id": "mara_dog_bite_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "It’s eating me, {{operator}}. I’m not even on break.",
+  "weight": 1
+ },
+ {
+  "id": "mara_dog_bite_operator_03",
+  "speakerProfileId": "mara",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That dog has better attendance than you and worse manners.",
+  "weight": 1
+ },
+ {
+  "id": "mara_dog_bite_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "DOG_BITE",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Your dog’s eating me, {{rival}}. I’ll invoice by the pound.",
+  "weight": 1
+ },
+ {
+  "id": "mara_limb_lost_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true,
+   "source": "rip"
+  },
+  "text": "You pulled it off? By hand? We have tools for that, {{rival}}.",
+  "weight": 2
+ },
+ {
+  "id": "mara_limb_lost_rival_02",
+  "speakerProfileId": "mara",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "rip"
+  },
+  "text": "That was attached, you goddamn animal!",
+  "weight": 2
+ },
+ {
+  "id": "mara_limb_lost_rival_03",
+  "speakerProfileId": "mara",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "rip"
+  },
+  "text": "Give me my {{limb}} back so I can shove it up your ass.",
+  "weight": 2
+ },
+ {
+  "id": "mara_limb_lost_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "dog"
+  },
+  "text": "It’s running off with my {{limb}}. Go and get it, {{operator}}.",
+  "weight": 2
+ },
+ {
+  "id": "mara_limb_lost_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "dog"
+  },
+  "text": "Your dog has my {{limb}}. Your dog has my entire fucking {{limb}}.",
+  "weight": 2
+ },
+ {
   "id": "mara_fight_assigned_operator_01",
   "speakerProfileId": "mara",
   "trigger": "FIGHT_ASSIGNED",
@@ -574,7 +940,7 @@
   "replyTo": "clipboard"
  },
  {
-  "id": "mara_limb_lost_operator_01",
+  "id": "mara_limb_lost_operator_03",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -588,7 +954,7 @@
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_operator_02",
+  "id": "mara_limb_lost_operator_04",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -597,13 +963,14 @@
   "prerequisites": {
    "speakerAlive": true,
    "lostPartKind": "arm",
-   "remainingArms": 1
+   "remainingArms": 1,
+   "source": "saw"
   },
   "text": "You cut off my signing hand. Now who the hell’s approving your bullshit?",
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_operator_03",
+  "id": "mara_limb_lost_operator_05",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -617,7 +984,7 @@
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_operator_04",
+  "id": "mara_limb_lost_operator_06",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -632,7 +999,7 @@
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_operator_05",
+  "id": "mara_limb_lost_operator_07",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -640,13 +1007,14 @@
   "intensity": "medium",
   "prerequisites": {
    "speakerAlive": true,
-   "lostPartKind": "leg"
+   "lostPartKind": "leg",
+   "source": "saw"
   },
   "text": "I said cut overhead. I did not say cut leg.",
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_operator_06",
+  "id": "mara_limb_lost_operator_08",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -660,7 +1028,7 @@
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_operator_07",
+  "id": "mara_limb_lost_operator_09",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -675,7 +1043,7 @@
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_rival_01",
+  "id": "mara_limb_lost_rival_04",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",

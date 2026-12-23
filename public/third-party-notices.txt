@@ -6,7 +6,7 @@ meshoptimizer       MIT License                      Copyright Arseny Kapoulkine
 Basis Universal     Apache License 2.0               Copyright Binomial LLC            https://github.com/BinomialLLC/basis_universal
 Barlow Condensed    SIL Open Font License 1.1        Copyright The Barlow Project Authors  https://github.com/jpt/barlow
 
-Gore sounds are cut from these Freesound recordings, all Creative Commons Zero 1.0 (public domain).
+Gore and dog sounds are cut from these Freesound recordings, all Creative Commons Zero 1.0 (public domain).
 
   MrM_CeleryBreaking.wav by mrmccormack  https://freesound.org/s/116595/
   Chicken Meat Slime by qubodup  https://freesound.org/s/211605/
@@ -29,3 +29,8 @@ Gore sounds are cut from these Freesound recordings, all Creative Commons Zero 1
   Gushy Impacts (Blood) by TILE_SFX  https://freesound.org/s/866651/
 
 Fighter models, portraits, workshop art, textures, icons, all other sounds and dialogue were made for Dume.
+  Dog snarl.mp3 by strongbot  https://freesound.org/s/341090/
+  the dog growls, barking.wav by blukotek  https://freesound.org/s/424947/
+  bark yelp dog small int.flac by kyles  https://freesound.org/s/452180/
+  R01-63-Dog Snarling and Attacking.wav by craigsmith  https://freesound.org/s/479633/
+  Whining Dog Training by qubodup  https://freesound.org/s/825629/

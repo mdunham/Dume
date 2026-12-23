@@ -45,12 +45,14 @@ const box = (hx: number, hy: number, hz: number, x: number, y: number, z: number
 const tint = (g: THREE.BufferGeometry, hex: string) => { const c = new THREE.Color(hex), n = g.attributes.position!.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); if (!g.index) { g.setIndex([...Array(n).keys()]); } return g; };
 const cyl = (r: number, h: number, x: number, y: number, z: number, seg = 14, r2 = r) => { const g = new THREE.CylinderGeometry(r2, r, h, seg); g.translate(x, y, z); return g; };
 
-export const propGeometry = { crate: null as THREE.BufferGeometry | null, can: null as THREE.BufferGeometry | null };
+export const propGeometry = { crate: null as THREE.BufferGeometry | null, can: null as THREE.BufferGeometry | null, knife: null as THREE.BufferGeometry | null };
 export function makeProps() {
   const wood = woodTex(), crate = new THREE.MeshStandardMaterial({ map: wood, roughness: 0.85 }), can = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.45 });
   propGeometry.crate = mergeGeometries([box(0.262, 0.262, 0.262, 0, 0, 0)])!;
   const cg = [tint(cyl(0.12, 0.26, 0, 0, 0, 20), '#b9bfc2'), tint(cyl(0.1215, 0.15, 0, -0.01, 0, 20), '#c4441c'), tint(cyl(0.125, 0.018, 0, 0.132, 0, 20), '#8d9396'), tint(cyl(0.125, 0.018, 0, -0.132, 0, 20), '#8d9396'), tint(cyl(0.122, 0.035, 0, 0.0, 0, 20), '#efe6d0')];
-  propGeometry.can = mergeGeometries(cg)!; return { crate, can };
+  propGeometry.can = mergeGeometries(cg)!;
+  const blade = new THREE.CylinderGeometry(0.002, 0.026, 0.2, 4, 1).scale(1, 1, 0.16).translate(0.004, 0.07, 0); propGeometry.knife = mergeGeometries([tint(blade, '#dfe6ea'), tint(box(0.03, 0.007, 0.012, 0, -0.035, 0), '#8d9396'), tint(box(0.013, 0.058, 0.011, 0, -0.098, 0), '#a3221a')])!;
+  const knife = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.2, metalness: 0.6 }); return { crate, can, knife };
 }
 
 export function buildArena(): { group: THREE.Group; lamps: THREE.Object3D[]; east: THREE.Object3D; north: THREE.Object3D } {

@@ -8,6 +8,8 @@ export interface FightStyle {
   speed: number; stepRate: number; stepLift: number; preferredRange: number; cadence: [number, number]; strafe: number; bob: number;
   feint: number; throwChance: number; omega: number; getup: number; poise: number; swagger: number;
   moves: Record<string, number>;
+  /** Named strings of moves, how often one gets thrown, and how tempting a knife is, 0..1. */
+  combos: [string, string[]][]; comboChance: number; knife: number;
 }
 export interface FighterProfile {
   schemaVersion: number; id: string; displayName: string; alias: string; ageBand: '25-34' | '35-44' | '45-54' | '55-64';

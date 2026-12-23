@@ -5,33 +5,49 @@ import type { FighterProfile } from '../content/schema.ts';
 import { Director } from '../dialogue/director.ts';
 import type { Stage } from '../render/stage.ts';
 import { OPERATOR, type SimEvent, WORLD } from '../sim/events.ts';
-import type { Npc } from '../sim/npc.ts';
+import type { Npc, Press } from '../sim/npc.ts';
 import type { SeamId } from '../sim/rig.ts';
-import { DT, Sim } from '../sim/sim.ts';
+import { DT, type PropKind, Sim } from '../sim/sim.ts';
 import type { Sound } from '../ui/audio.ts';
 import { Hud } from '../ui/hud.ts';
 import { type Hit, Input, type Tool } from '../ui/input.ts';
 import { saveSettings, type Settings } from './settings.ts';
 
+const MOVE_KEYS = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']);
 const HINTS = ['Press Fight', 'Now drag one of them away', 'Do it again. They keep count', 'Drop a crate on someone who can see it coming'];
 /** Saw travel, in screen pixels, for one stroke and for a whole joint. */
 const SAW_STROKE = 85, SAW_CUT = 520;
 export class Game {
   sim: Sim; dir: Director; input: Input; hud: Hud; stage: Stage; sound: Sound; s: Settings;
   paused = false; slow = false; running = false; picked: string[] = []; private acc = 0; private hint = -1; private hintT = 0; private cam = 0; private sawTip = 0; onReset: (() => void) | null = null;
+  /** Movement keys held right now, and where the thumb stick is. */
+  private held = new Set<string>(); private stick = { x: 0, y: 0 }; private dogTip = 0; private driveTip = 0;
   perf = { step: [] as number[], frame: [] as number[], cpu: [] as number[], ticks: 0, dropped: 0 };
 
   constructor(canvas: HTMLElement, hudEl: HTMLElement, tags: HTMLElement, stage: Stage, sound: Sound, s: Settings) {
     this.stage = stage; this.sound = sound; this.s = s; this.sim = new Sim(this.seed()); this.dir = new Director(this.sim, BANKS, { nickname: s.nickname, intensity: s.roast });
     const hear = this.sim.onEvent!; this.sim.onEvent = (e) => { hear(e); this.heard(e); };
     this.dir.onCaption = (c) => { const v = profileById(c.profileId).voice; this.sound.speak(c, v.pitch, v.rate); };
-    this.input = new Input(canvas, stage, this.sim, { tap: this.tap, grabbed: (n) => { if (n) { this.pick(n.id); this.next(1); } }, released: () => {}, sawed: this.sawed });
-    stage.onWet = (k, at, power) => { const pan = this.pan(at), v = Math.min(1, power); if (k === 'drop') sound.play('drip', { vol: 0.2 + v * 0.35, pan, gap: 0.075, rate: 0.72 + Math.random() * 0.3 }); else if (k === 'pulse') sound.play('gush', { vol: 0.18 + v * 0.4, pan, gap: 0.12 }); else if (k === 'splat') sound.play('squelch', { vol: 0.25 + v * 0.65, pan, gap: 0.05 }); else sound.play('squeeze', { vol: 0.25 + v * 0.5, pan, gap: 0.17, wide: v > 0.7 }); };
-    this.hud = new Hud(hudEl, tags, { spawn: this.spawn, fight: this.fight, drop: this.drop, tool: this.setTool, pause: this.togglePause, slow: this.toggleSlow, step: this.stepOnce, reset: () => this.reset(), sound: this.toggleSound, fullscreen: this.fullscreen, ko: () => this.act((n) => this.sim.knockOut(n)), kill: () => this.act((n) => this.sim.kill(n)), remove: () => this.act((n) => { this.input.cancelAll(); this.sim.remove(n); this.picked = this.picked.filter((x) => x !== n.id); }), setting: this.setting, any: () => { this.sound.unlock(); this.sound.click(); } }, s);
+    this.input = new Input(canvas, stage, this.sim, { punch: (b) => this.press(b === 2 ? 'heavy' : 'punch'), tap: this.tap, grabbed: (n) => { if (n) { this.pick(n.id); this.next(1); } }, released: () => {}, sawed: this.sawed });
+    stage.onWet = (k, at, power) => { const pan = this.pan(at), v = Math.min(1, power); if (k === 'drop') sound.play('drip', { vol: 0.2 + v * 0.35, pan, gap: 0.075, rate: 0.72 + Math.random() * 0.3 }); else if (k === 'pulse') sound.play('gush', { vol: 0.18 + v * 0.4, pan, gap: 0.12 }); else if (k === 'splat') sound.play('squelch', { vol: 0.25 + v * 0.65, pan, gap: 0.05 }); else if (k === 'bark') sound.dog(Math.random() < 0.35 ? 'snarl' : Math.random() < 0.25 ? 'growl' : 'bark', v, pan); else if (k === 'yelp') sound.dog('yelp', v, pan); else if (k === 'chew') { sound.dog('snarl', 0.9, pan); sound.play('squeeze', { vol: 0.7, pan, gap: 0.1 }); sound.play('tear', { vol: 0.45, pan, gap: 0.5, delay: 0.08 }); } else if (k === 'stab') { sound.play('squelch', { vol: 1, pan, rate: 1.25 }); sound.play('tear', { vol: 0.5, pan, rate: 1.3 }); sound.play('gush', { vol: 0.7, pan, delay: 0.16 }); } else sound.play('squeeze', { vol: 0.25 + v * 0.5, pan, gap: 0.17, wide: v > 0.7 }); };
+    this.hud = new Hud(hudEl, tags, { spawn: this.spawn, fight: this.fight, drop: this.drop, dog: this.dog, drive: () => this.drive(), next: this.nextFighter, release: () => this.drive(null), press: this.press, stick: (x, y) => { this.stick.x = x; this.stick.y = y; }, tool: this.setTool, pause: this.togglePause, slow: this.toggleSlow, step: this.stepOnce, reset: () => this.reset(), sound: this.toggleSound, fullscreen: this.fullscreen, ko: () => this.act((n) => this.sim.knockOut(n)), kill: () => this.act((n) => this.sim.kill(n)), remove: () => this.act((n) => { this.input.cancelAll(); this.sim.remove(n); this.picked = this.picked.filter((x) => x !== n.id); }), setting: this.setting, any: () => { this.sound.unlock(); this.sound.click(); } }, s);
     stage.gore.level = sound.gore = s.gore; stage.debug = s.debug; this.lineup(['mara', 'vic']); this.keys();
   }
   private seed() { return 1 + Math.floor(Math.random() * 1e6); }
   private lineup(ids: string[]) { ids.forEach((id) => this.sim.spawn(profileById(id))); this.sim.addProp('crate', { x: 0.1, y: 0.28, z: -1.3 }); this.sim.addProp('can', { x: 2.4, y: 0.15, z: 1.6 }); }
+  /** Take the controls of the picked fighter, or let go with null. */
+  drive = (id: string | null = this.picked[0] ?? null) => {
+    const n = this.sim.takeOver(id); this.input.cancelAll(); this.input.driving = !!n; this.stick.x = this.stick.y = 0; this.held.clear(); this.hud.driving(n ? n.name : null); if (n) { this.picked = [n.id]; this.paused = false; this.driveTip = this.driveTip < 0 ? this.driveTip : 9; this.stage.pitch = Math.min(this.stage.pitch, 0.42); this.next(HINTS.length - 1); }
+  };
+  nextFighter = () => { const up = this.sim.npcs.filter((n) => n.conscious), i = up.findIndex((n) => n.pilot); if (up.length) this.drive(up[(i + 1) % up.length]!.id); };
+  press = (p: Press) => { this.sound.unlock(); this.sim.press(p); };
+  /** Screen directions to floor directions, by where the camera is. */
+  private steer() {
+    const p = this.sim.piloted?.pilot; if (!p) { if (this.input.driving) this.drive(null); return; } const h = (a: string, b: string) => (this.held.has(a) || this.held.has(b) ? 1 : 0); let x = this.stick.x + h('d', 'arrowright') - h('a', 'arrowleft'), y = this.stick.y + h('w', 'arrowup') - h('s', 'arrowdown'); const L = Math.hypot(x, y); if (L > 1) { x /= L; y /= L; }
+    const c = Math.cos(this.stage.yaw), s = Math.sin(this.stage.yaw); p.x = x * c - y * s; p.z = -x * s - y * c;
+  }
+  /** Out it comes. Press again to call it off. If you're driving someone, it's their dog. */
+  dog = () => { if (this.sim.dog && this.sim.dog.state !== 'leave') { this.sim.dog.callOff(); return; } const me = this.sim.piloted, t = this.picked.find((id) => id !== me?.id) ?? null; this.sim.unleash(me?.id ?? OPERATOR, t); this.paused = false; if (this.dogTip === 0) this.dogTip = 7; };
   private act(f: (n: Npc) => void) { const n = this.sim.npc(this.picked[0] ?? null); if (n) f(n); }
 
   private pan(p: { x: number; y: number; z: number }) { const s = this.stage.project(p); return s ? Math.max(-1, Math.min(1, (s.x / this.stage.w) * 2 - 1)) * 0.8 : 0; }
@@ -42,7 +58,7 @@ export class Game {
     if (c.px >= c.strokes * SAW_STROKE) { c.strokes++; const at = n.rag.point(j.spec.parent, j.a1), pan = this.pan(at), deep = c.px / SAW_CUT; this.stage.sawStroke(n, seam, at, deep); this.sound.play('saw', { vol: 0.75, pan, rate: 1.25 - deep * 0.3 }); this.sound.play(c.strokes % 2 ? 'squelch' : 'squeeze', { vol: 0.35 + deep * 0.4, pan: -pan * 0.5, delay: 0.05 }); if (deep > 0.35) this.sound.play('crunch', { vol: 0.25 + deep * 0.4, pan, delay: 0.1, rate: 0.8 }); }
     if (c.px < SAW_CUT) return false; this.cuts.delete(k); this.sim.detach(n, seam); return true;
   };
-  private heard(e: SimEvent) { const at = e.data.pos ?? this.sim.npc(e.victim)?.rag.pos('chest'); this.sound.event(e, at ? this.pan(at) : 0); if (e.type === 'KO' || e.type === 'DEATH') { if (this.dir.current === null) this.sound.hush(); } if (e.type === 'PROP_HIT' && e.instigator === OPERATOR) this.next(3); if (e.type === 'GRAB_REPEATED') this.next(2); }
+  private heard(e: SimEvent) { if (e.type === 'COMBO') this.hud.combo(e.data.name || 'Combo', e.data.count ?? 3); const at = e.data.pos ?? this.sim.npc(e.victim)?.rag.pos('chest'); this.sound.event(e, at ? this.pan(at) : 0); if (e.type === 'KO' || e.type === 'DEATH') { if (this.dir.current === null) this.sound.hush(); } if (e.type === 'PROP_HIT' && e.instigator === OPERATOR) this.next(3); if (e.type === 'GRAB_REPEATED') this.next(2); }
   /** First-run hints move on when the player has done the thing. */
   private next(done: number) { if (this.hint < 0 || done < this.hint) return; this.hint = done + 1; this.hintT = 0; if (this.hint >= HINTS.length) { this.hint = -1; this.s.seenHints = true; saveSettings(this.s); } }
 
@@ -61,14 +77,14 @@ export class Game {
     } };
   }
   fight = () => { this.plan().run(); this.paused = false; this.next(0); };
-  drop = (k: 'crate' | 'can') => { const n = this.sim.npc(this.picked[0] ?? null) ?? this.sim.npcs.filter((x) => x.conscious).at(-1), o = n ? n.rag.pos('chest') : { x: 0, y: 1, z: 0.6 }; const j = () => (Math.random() - 0.5) * 0.24; this.sim.dropProp(k, { x: o.x + j(), y: o.y, z: o.z + j() }); };
+  drop = (k: PropKind) => { const n = this.sim.npc(this.picked[0] ?? null) ?? this.sim.npcs.filter((x) => x.conscious).at(-1), o = n ? n.rag.pos('chest') : { x: 0, y: 1, z: 0.6 }; const j = () => (Math.random() - 0.5) * 0.24; this.sim.dropProp(k, { x: o.x + j(), y: o.y, z: o.z + j() }); };
   setTool = (t: Tool) => { if (t === 'saw' && this.input.tool !== 'saw') this.sawTip = 6; this.input.tool = t; this.input.cancelAll(); };
   togglePause = () => { this.paused = !this.paused; if (this.paused) this.sound.hush(); };
   toggleSlow = () => { this.slow = !this.slow; this.sound.rate = this.slow ? 0.6 : 1; };
   stepOnce = () => { this.paused = true; this.tick(); };
   toggleSound = () => { this.s.sound = !this.s.sound; this.sound.set(this.s.sound); if (!this.s.sound) this.sound.hush(); saveSettings(this.s); };
   reset(ids = this.sim.npcs.slice(-4).map((n) => n.profile.id), seed = this.seed()) {
-    this.input.cancelAll(); this.sound.hush(); this.stage.clear(); this.hud.reset(); this.sim.reset(seed); this.dir.reset(); this.picked = []; this.cuts.clear(); this.acc = 0; this.paused = false; this.lineup(ids.length ? ids : ['mara', 'vic']); this.onReset?.();
+    const drove = this.sim.piloted?.profile.id; this.drive(null); this.input.cancelAll(); this.sound.hush(); this.stage.clear(); this.hud.reset(); this.sim.reset(seed); this.dir.reset(); this.picked = []; this.cuts.clear(); this.acc = 0; this.paused = false; this.lineup(ids.length ? ids : ['mara', 'vic']); if (drove) this.drive(this.sim.npcs.find((n) => n.profile.id === drove)?.id ?? null); this.onReset?.();
   }
   fullscreen = () => {
     const d = document as Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void }, r = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
@@ -85,20 +101,23 @@ export class Game {
     this.sound.unlock();
     if (tool === 'saw' && h?.npc && h.part) { const s = this.sim.seamFor(h.npc, h.part, h.at); if (s) { this.sound.play('saw', { vol: 0.6, rate: 1.5, pan: this.pan(h.at) }); this.sim.detach(h.npc, s); this.stage.seamHint = null; return; } }
     if (!h?.npc) { this.picked = []; return; }
-    const id = h.npc.id; if (this.picked.includes(id)) this.picked = this.picked.length === 2 ? this.picked.filter((x) => x !== id) : []; else this.picked = this.picked.length === 1 ? [id, this.picked[0]!] : [id];
+    const id = h.npc.id; if (this.sim.dog) this.sim.dog.sic(id); if (this.picked.includes(id)) this.picked = this.picked.length === 2 ? this.picked.filter((x) => x !== id) : []; else this.picked = this.picked.length === 1 ? [id, this.picked[0]!] : [id];
   };
   private keys() {
     addEventListener('keydown', (e) => {
-      if (!this.running || this.hud.modal || e.ctrlKey || e.metaKey || e.altKey || e.repeat || (e.target as HTMLElement)?.matches?.('input,select')) return; const onBtn = (e.target as HTMLElement)?.matches?.('button'); const k = e.key.toLowerCase();
-      if (k === ' ' && onBtn) return; const m: Record<string, () => void> = { ' ': this.togglePause, f: this.fight, s: this.toggleSlow, '.': this.stepOnce, r: () => this.reset(), g: () => this.setTool('grab'), l: () => this.setTool('look'), x: () => this.setTool('saw'), c: () => this.drop('crate'), v: () => this.drop('can'), m: this.toggleSound, escape: () => (this.picked = []), 1: () => this.spawn(ROSTER[0]!), 2: () => this.spawn(ROSTER[1]!), 3: () => this.spawn(ROSTER[2]!) };
+      if (!this.running || this.hud.modal || e.ctrlKey || e.metaKey || e.altKey || e.repeat || (e.target as HTMLElement)?.matches?.('input,select')) return;
+      if (this.input.driving) { const k = e.key.toLowerCase(), hit: Record<string, () => void> = { j: () => this.press('punch'), k: () => this.press('heavy'), q: () => this.press('kick'), e: () => this.press('grab'), tab: this.nextFighter, escape: () => this.drive(null), t: () => this.drive(null) }; if (MOVE_KEYS.has(k)) { this.held.add(k); e.preventDefault(); return; } if (hit[k]) { e.preventDefault(); hit[k]!(); return; } }
+      const onBtn = (e.target as HTMLElement)?.matches?.('button'); const k = e.key.toLowerCase();
+      if (k === ' ' && onBtn) return; const m: Record<string, () => void> = { ' ': this.togglePause, f: this.fight, s: this.toggleSlow, '.': this.stepOnce, r: () => this.reset(), g: () => this.setTool('grab'), l: () => this.setTool('look'), x: () => this.setTool('saw'), c: () => this.drop('crate'), v: () => this.drop('can'), n: () => this.drop('knife'), b: this.dog, t: () => this.drive(this.picked[0] ?? this.sim.npcs.find((n) => n.conscious)?.id ?? null), m: this.toggleSound, escape: () => (this.picked = []), 1: () => this.spawn(ROSTER[0]!), 2: () => this.spawn(ROSTER[1]!), 3: () => this.spawn(ROSTER[2]!) };
       const f = m[k]; if (f) { e.preventDefault(); this.sound.unlock(); f(); }
     });
+    addEventListener('keyup', (e) => this.held.delete(e.key.toLowerCase())); addEventListener('blur', () => { this.held.clear(); this.stick.x = this.stick.y = 0; });
   }
 
   private tick() { const t = performance.now(); this.sim.step(); this.dir.update(DT); const p = this.perf.step; p.push(performance.now() - t); if (p.length > 4000) p.splice(0, 2000); this.perf.ticks++; }
   /** One display frame. ms is real time since the last one. */
   frame(ms: number) {
-    const c0 = performance.now(), dt = Math.min(0.1, ms / 1000); this.input.tick();
+    const c0 = performance.now(), dt = Math.min(0.1, ms / 1000); this.input.tick(); this.steer();
     const rate = this.paused ? 0 : this.slow ? 0.2 : 1; this.acc += dt * rate; this.perf.dropped += Math.floor((Math.max(0, ms / 1000 - dt) * rate) / DT);
     // At most four ticks a frame: a phone that can't keep up slows down a little instead of spiralling.
     let n = 0; while (this.acc >= DT && n < 4) { this.acc -= DT; this.tick(); n++; } if (this.acc >= DT) { this.perf.dropped += Math.floor(this.acc / DT); this.acc %= DT; }
@@ -107,11 +126,11 @@ export class Game {
     if (this.running) this.draw(dt); const f = this.perf; f.frame.push(ms); f.cpu.push(performance.now() - c0); if (f.frame.length > 4000) { f.frame.splice(0, 2000); f.cpu.splice(0, 2000); }
   }
   private draw(dt: number) {
-    const { sim, hud, dir } = this, p = this.plan(); hud.state({ tool: this.input.tool, paused: this.paused, slow: this.slow, sound: this.s.sound, live: sim.liveCount, cap: sim.npcCap, fight: { label: p.label, sub: p.sub, stop: p.stop }, captions: this.s.captions });
+    const { sim, hud, dir } = this, p = this.plan(); hud.state({ tool: this.input.tool, dog: !!sim.dog && sim.dog.state !== 'leave', paused: this.paused, slow: this.slow, sound: this.s.sound, live: sim.liveCount, cap: sim.npcCap, fight: { label: p.label, sub: p.sub, stop: p.stop }, captions: this.s.captions });
     const who = (id: string | null) => (id === OPERATOR ? 'you' : id === WORLD || !id ? '' : (sim.npc(id)?.name ?? '')), c = dir.current; hud.caption(c, c ? profileById(c.profileId).look.accent : '', c && c.targetKind !== 'self' && c.targetKind !== 'room' ? who(c.target) : '');
-    const ids = new Set<string>(), put: { x: number; y: number }[] = []; for (const n of sim.npcs) { ids.add(n.id); const h = this.stage.views.get(n.id)?.partGroup('head').position; const s = h && this.stage.project({ x: h.x, y: h.y + 0.23, z: h.z }); if (s) { while (put.some((o) => Math.abs(o.x - s.x) < 50 && Math.abs(o.y - s.y) < 25)) s.y -= 5; put.push(s); } hud.tag(n.id, n.name, s ?? null, dir.peak(n.id).value, !n.conscious, this.picked.includes(n.id)); } hud.pruneTags(ids);
-    const sel = sim.npc(this.picked[0] ?? null) ?? null, pk = sel ? dir.peak(sel.id) : { at: null, value: 0 }; hud.card(sel, pk.value, who(pk.at), sel?.rival ? who(sel.rival) : '');
-    this.hintT += dt; this.sawTip -= dt; hud.hint(this.sawTip > 0 && this.input.tool === 'saw' ? 'Tap for a quick cut. Hold a joint and saw for a slow one' : this.hint >= 0 && this.hintT > (this.hint === 0 ? 0.6 : 2.5) && this.hintT < 30 ? HINTS[this.hint]! : null);
+    const ids = new Set<string>(), put: { x: number; y: number }[] = []; for (const n of sim.npcs) { ids.add(n.id); const h = this.stage.views.get(n.id)?.partGroup('head').position; const s = h && this.stage.project({ x: h.x, y: h.y + 0.23, z: h.z }); if (s) { while (put.some((o) => Math.abs(o.x - s.x) < 50 && Math.abs(o.y - s.y) < 25)) s.y -= 5; put.push(s); } hud.tag(n.id, n.name, s ?? null, dir.peak(n.id).value, !n.conscious, this.picked.includes(n.id)); } if (sim.dog && this.stage.dog) { const d = this.stage.dog.at; ids.add('dog'); hud.tag('dog', 'Biscuit', this.stage.project({ x: d.x, y: d.y + 0.42, z: d.z }), 0, false, false); } hud.pruneTags(ids);
+    const sel = sim.npc(this.picked[0] ?? null) ?? null, pk = sel ? dir.peak(sel.id) : { at: null, value: 0 }; hud.card(this.input.driving && innerWidth < 1121 ? null : sel, pk.value, who(pk.at), sel?.rival ? who(sel.rival) : '');
+    this.hintT += dt; this.sawTip -= dt; if (this.dogTip > 0) this.dogTip = Math.max(-1, this.dogTip - dt) || -1; if (this.driveTip > 0) this.driveTip = Math.max(-1, this.driveTip - dt) || -1; hud.hint(this.input.driving && this.driveTip > 0 ? (hud.touch ? 'Stick moves. Hit someone to start something' : 'WASD moves, click punches, right-click hits harder, Q kicks, E grabs') : this.dogTip > 0 ? 'Biscuit is loose. Tap someone to point him at them' : this.sawTip > 0 && this.input.tool === 'saw' ? 'Tap for a quick cut. Hold a joint and saw for a slow one' : this.hint >= 0 && this.hintT > (this.hint === 0 ? 0.6 : 2.5) && this.hintT < 30 ? HINTS[this.hint]! : null);
     if (this.s.debug && (this.cam = (this.cam + 1) % 12) === 0) { const st = this.stage.stats(), f = this.perf, q = (a: number[], x: number) => { const z = a.slice(-240).sort((m, n) => m - n); return (z[Math.floor(z.length * x)] ?? 0).toFixed(1); }; const k = sim.counts(); hud.debug(`frame ${q(f.frame, 0.5)} p95 ${q(f.frame, 0.95)} ms   step ${q(f.step, 0.5)} p95 ${q(f.step, 0.95)} ms\ndraws ${st.calls}  tris ${(st.tris / 1000).toFixed(0)}k  scale ${st.scale} @${st.pixelRatio.toFixed(2)} ${st.tier}\nbodies ${k.bodies} colliders ${k.colliders} joints ${k.joints} dropped ${f.dropped}\n${sim.npcs.map((n) => `${n.name.padEnd(8)} ${n.state.padEnd(9)} ${this.stage.views.get(n.id)?.lod} sta ${n.stamina.toFixed(0)} drift ${(n.rag.drift() * 1000).toFixed(1)}mm cut ${[...'LR'].length && 8 - [...n.rag.joints.keys()].filter((j) => /[LR]$/.test(j)).length}`).join('\n')}`); } else if (!this.s.debug) hud.debug(null);
   }
 }

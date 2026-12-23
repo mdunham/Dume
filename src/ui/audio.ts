@@ -38,6 +38,12 @@ export class Sound {
       s.connect(g).connect(p).connect(this.out); this.voices++; s.onended = () => { this.voices--; s.disconnect(); g.disconnect(); p.disconnect(); }; s.start(t, Math.max(0, at + this.shift), len); this.played[name] = (this.played[name] ?? 0) + 1;
     }); return true;
   }
+  /** Snarls run long, so only one at a time. */
+  private snarlEnd = 0;
+  dog(kind: 'snarl' | 'bark' | 'growl' | 'yelp', vol: number, pan: number) {
+    const c = this.ctx; if (!c || c.state !== 'running' || !this.on) return; const long = kind === 'snarl' || kind === 'growl'; if (long && c.currentTime < this.snarlEnd) { if (kind === 'growl') return; kind = 'bark'; } if (long) this.snarlEnd = c.currentTime + 0.95;
+    const g = this.gore; this.gore ||= 1; const ok = this.play(kind, { vol: vol * (kind === 'growl' ? 0.6 : 0.85), pan, gap: 0.16, rate: kind === 'yelp' ? 0.8 : 0.86 }); this.gore = g; if (!ok) this.tone(kind === 'yelp' ? 700 : 170, kind === 'yelp' ? 380 : 90, 0.3 * vol, 0.12, 'sawtooth');
+  }
   private hiss(f: number, qv: number, vol: number, dur: number, type: BiquadFilterType = 'bandpass', delay = 0) { const c = this.ctx!; const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + delay; s.buffer = this.noise; s.playbackRate.value = this.rate; b.type = type; b.frequency.value = f; b.Q.value = qv; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(b).connect(g).connect(this.out); s.start(t, Math.random() * 0.5, dur + 0.05); }
   private tone(f0: number, f1: number, vol: number, dur: number, type: OscillatorType = 'sine', delay = 0) { const c = this.ctx!; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + delay; o.type = type; o.frequency.setValueAtTime(f0 * this.rate, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1 * this.rate), t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g).connect(this.out); o.start(t); o.stop(t + dur + 0.02); }
   event(e: SimEvent, pan = 0) {
@@ -46,6 +52,9 @@ export class Sound {
       case 'HIT':
         this.tone(150, 48, 0.5 * s, 0.13); if (!this.play('thud', { vol: 0.75 * s, pan })) { this.hiss(1700, 0.8, 0.35 * s, 0.06); break; }
         if (s > 0.55) this.play('squelch', { vol: 0.5 * s, pan, delay: 0.03 }); if (s > 0.95 || (e.data.part === 'head' && s > 0.6)) this.play('crunch', { vol: 0.6 * s, pan, delay: 0.01 }); break;
+      case 'COMBO': [0, 1, 2].forEach((i) => this.tone(520 + i * 170, 510 + i * 170, 0.12, 0.09, 'triangle', i * 0.055)); break;
+      case 'GRAPPLED': this.play('squeeze', { vol: 0.8, pan, wide: true }); this.play('crunch', { vol: 0.35, pan, delay: 0.5, rate: 0.7 }); this.play('crunch', { vol: 0.5, pan, delay: 1, rate: 0.65 }); break;
+      case 'KNIFE_PULLED': this.play('squelch', { vol: 0.9, pan, rate: 0.8 }); this.play('gush', { vol: 0.6, pan, delay: 0.1 }); break;
       case 'ATTACK_WHIFF': this.hiss(900, 1.6, 0.13, 0.16); break;
       case 'PROP_HIT': this.tone(e.source === 'can' ? 620 : 190, e.source === 'can' ? 390 : 60, 0.5, e.source === 'can' ? 0.32 : 0.16, e.source === 'can' ? 'triangle' : 'sine'); if (s > 0.35) { this.play('crunch', { vol: 0.75 * s, pan }); this.play('thud', { vol: 0.7 * s, pan }); } this.hiss(e.source === 'can' ? 3200 : 700, 1, 0.4, 0.09); break;
       case 'BODY_HIT': case 'KNOCKDOWN': case 'LEDGE_FALL': this.tone(95, 34, 0.6, 0.22); if (this.play('fall', { vol: 0.7, pan, delay: e.type === 'KNOCKDOWN' ? 0.25 : 0, gap: 0.3 })) { if (e.type === 'LEDGE_FALL') this.play('crunch', { vol: 0.8, pan, wide: true }); break; } this.hiss(320, 0.6, 0.4, 0.14, 'lowpass'); break;

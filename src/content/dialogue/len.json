@@ -1,5 +1,370 @@
 [
  {
+  "id": "len_combo_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Righty tighty, {{rival}}. Then a tap to seat it.",
+  "weight": 1
+ },
+ {
+  "id": "len_combo_rival_02",
+  "speakerProfileId": "len",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Three hits and it still rattles. That’ll be your head.",
+  "weight": 1
+ },
+ {
+  "id": "len_combo_rival_03",
+  "speakerProfileId": "len",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That’s how you shift a stuck bastard.",
+  "weight": 1
+ },
+ {
+  "id": "len_grappled_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You’ll strip the thread doing it like that.",
+  "weight": 1
+ },
+ {
+  "id": "len_grappled_rival_02",
+  "speakerProfileId": "len",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm"
+  },
+  "text": "Get off my arm. Find your own bloody arm.",
+  "weight": 2
+ },
+ {
+  "id": "len_grappled_rival_03",
+  "speakerProfileId": "len",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "That doesn’t come off, {{rival}}. Well. It’s not meant to.",
+  "weight": 1
+ },
+ {
+  "id": "len_stabbed_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That’s my boning knife. You’ve found my boning knife.",
+  "weight": 1
+ },
+ {
+  "id": "len_stabbed_rival_02",
+  "speakerProfileId": "len",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "There’s a hole in me now, you daft shit. I’ll whistle.",
+  "weight": 1
+ },
+ {
+  "id": "len_stabbed_rival_03",
+  "speakerProfileId": "len",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Wrong tool, {{rival}}. You want a bradawl for that.",
+  "weight": 1
+ },
+ {
+  "id": "len_stabbed_rival_04",
+  "speakerProfileId": "len",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Again? I’m a man, not a sodding dartboard.",
+  "weight": 2
+ },
+ {
+  "id": "len_stabbed_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "STABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Handle first, {{operator}}. You pass it handle first.",
+  "weight": 1
+ },
+ {
+  "id": "len_stabbed_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "STABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve sprung a leak. Fetch the tape. The good tape.",
+  "weight": 1
+ },
+ {
+  "id": "len_knife_pulled_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Ta, {{rival}}. I’d been looking for this.",
+  "weight": 1
+ },
+ {
+  "id": "len_knife_pulled_rival_02",
+  "speakerProfileId": "len",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You left this in me, you careless sod. Here.",
+  "weight": 1
+ },
+ {
+  "id": "len_knife_pulled_self_01",
+  "speakerProfileId": "len",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Good steel, that. Shame about the me on it.",
+  "weight": 1
+ },
+ {
+  "id": "len_dog_loose_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Is that thing housebroken? Doesn’t matter, neither’s Vic.",
+  "weight": 1
+ },
+ {
+  "id": "len_dog_loose_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Oh, that’s a lot of teeth. Who the hell needs that many teeth?",
+  "weight": 1
+ },
+ {
+  "id": "len_dog_loose_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Yours, is it, {{rival}}? It’s got your eyes. And your breath.",
+  "weight": 1
+ },
+ {
+  "id": "len_dog_bite_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "It’s got hold of me and it’s bloody chewing!",
+  "weight": 1
+ },
+ {
+  "id": "len_dog_bite_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Good boy. No. Bad boy. Terrible boy.",
+  "weight": 1
+ },
+ {
+  "id": "len_dog_bite_operator_03",
+  "speakerProfileId": "len",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Fine clamping force on it, I’ll say that.",
+  "weight": 1
+ },
+ {
+  "id": "len_dog_bite_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "DOG_BITE",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Your dog’s got a loose jaw, {{rival}}. Not loose enough.",
+  "weight": 1
+ },
+ {
+  "id": "len_limb_lost_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "rip"
+  },
+  "text": "Came away in your hand, did it? They all say that.",
+  "weight": 2
+ },
+ {
+  "id": "len_limb_lost_rival_02",
+  "speakerProfileId": "len",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true,
+   "source": "rip"
+  },
+  "text": "You’ve had my {{limb}} off, {{rival}}. Clean off, you thieving git.",
+  "weight": 2
+ },
+ {
+  "id": "len_limb_lost_rival_03",
+  "speakerProfileId": "len",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "rip"
+  },
+  "text": "No spanner, no solvent. Just brute force. Shameful.",
+  "weight": 2
+ },
+ {
+  "id": "len_limb_lost_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "dog"
+  },
+  "text": "He’ll bury that {{limb}} now. I’ll be digging till Easter.",
+  "weight": 2
+ },
+ {
+  "id": "len_limb_lost_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "dog"
+  },
+  "text": "That’s not a stick, you hairy bastard! That’s my {{limb}}!",
+  "weight": 2
+ },
+ {
   "id": "len_fight_assigned_operator_01",
   "speakerProfileId": "len",
   "trigger": "FIGHT_ASSIGNED",
@@ -574,7 +939,7 @@
   "replyTo": "respect"
  },
  {
-  "id": "len_limb_lost_operator_01",
+  "id": "len_limb_lost_operator_03",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -589,7 +954,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_operator_02",
+  "id": "len_limb_lost_operator_04",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -603,7 +968,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_operator_03",
+  "id": "len_limb_lost_operator_05",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -617,7 +982,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_operator_04",
+  "id": "len_limb_lost_operator_06",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -632,7 +997,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_operator_05",
+  "id": "len_limb_lost_operator_07",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -646,7 +1011,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_operator_06",
+  "id": "len_limb_lost_operator_08",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -660,7 +1025,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_operator_07",
+  "id": "len_limb_lost_operator_09",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -675,7 +1040,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_rival_01",
+  "id": "len_limb_lost_rival_04",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",

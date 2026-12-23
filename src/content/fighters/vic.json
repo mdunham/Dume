@@ -67,11 +67,47 @@
       "jab": 3.4,
       "cross": 1.4,
       "haymaker": 2,
-      "kick": 1.9
-    }
+      "kick": 1.9,
+      "backfist": 1
+    },
+    "comboChance": 0.55,
+    "knife": 0.35,
+    "combos": [
+      [
+        "The Matinee",
+        [
+          "jab",
+          "jab",
+          "cross",
+          "hook",
+          "uppercut"
+        ]
+      ],
+      [
+        "The Encore",
+        [
+          "jab",
+          "cross",
+          "backfist"
+        ]
+      ],
+      [
+        "Curtain Call",
+        [
+          "hook",
+          "hook",
+          "haymaker"
+        ]
+      ]
+    ]
   },
   "anger": {
     "weights": {
+      "STABBED": 30,
+      "GRAPPLED": 10,
+      "DOG_BITE": 18,
+      "DOG_LOOSE": 8,
+      "COMBO": 10,
       "FIGHT_ASSIGNED": 3,
       "GRAB_REPEATED": 24,
       "GRABBED": 6,

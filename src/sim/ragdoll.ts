@@ -10,6 +10,8 @@ export const MAX_SLOTS = 6;
 const coreBit = (slot: number) => 1 << (3 + slot * 2);
 const limbBit = (slot: number) => 1 << (4 + slot * 2);
 const groups = (member: number, filter: number) => (((member & 0xffff) << 16) | (filter & 0xffff)) >>> 0;
+/** The one bit fighters, props and debris leave free. */
+export const DOG_GROUPS = groups(1 << 15, 0xffff);
 export const PROP_GROUPS = groups(G_PROP, 0xffff);
 export const STATIC_GROUPS = groups(G_STATIC, 0xffff);
 export const RAY_GROUND = groups(0xffff, G_STATIC | G_PROP);
