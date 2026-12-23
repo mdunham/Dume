@@ -19,7 +19,7 @@ interface Request { trigger: Trigger; speaker: ActorId; targetKind: TargetKind; 
 const BAND: Record<Band, number> = { any: 0, irritated: 20, angry: 45, furious: 70 };
 export const bandOf = (v: number): Band => (v >= 70 ? 'furious' : v >= 45 ? 'angry' : v >= 20 ? 'irritated' : 'any');
 const PRIORITY: Partial<Record<Trigger, number>> = { LIMB_LOST: 10, DEATH: 9, INJURED_RECOVERY: 8, GRAB_REPEATED: 8, KO: 8, LEDGE_FALL: 7, PROP_HIT: 7, FIGHT_WON: 7, FIGHT_INTERRUPTED: 6, TAUNT_HEARD: 6, FIGHT_ASSIGNED: 5, BODY_HIT: 4, ATTACK_WHIFF: 3, KNOCKDOWN: 3, GRABBED: 2, NEUTRAL: 1, IDLE: 0 };
-export const TUNING = { globalGap: 2, speakerGap: 5, urgentGap: 0.3, expiry: 3, urgentExpiry: 4.5, memory: 45, replyCooldown: 14, coalesce: 0.8, lineRest: 150, lineRestMin: 40 };
+export const TUNING = { globalGap: 2, speakerGap: 5, urgentSpeakerGap: 2.5, urgentGap: 0.3, expiry: 3, urgentExpiry: 4.5, memory: 45, replyCooldown: 14, coalesce: 0.8, lineRest: 150, lineRestMin: 40 };
 
 export class Director {
   sim: Sim; banks: Record<string, Line[]>; opts: DirectorOptions;
@@ -169,7 +169,7 @@ export class Director {
       const urgent = q.priority >= 7, reply = q.trigger === 'TAUNT_HEARD';
       if (this.current) { if (!(urgent && q.priority > this.current.priority && t - this.current.start > 0.8)) continue; if (this.current.speaker !== q.speaker) this.interrupt(this.current.speaker, true); this.current = null; this.lastEnd = t - TUNING.urgentGap; }
       if (t - this.lastEnd < (urgent || reply ? TUNING.urgentGap : TUNING.globalGap)) continue;
-      if (q.priority < 8 && !reply && t - (this.lastBy.get(q.speaker) ?? -99) < TUNING.speakerGap) continue;
+      if (q.priority < 8 && !reply && t - (this.lastBy.get(q.speaker) ?? -99) < (urgent ? TUNING.urgentSpeakerGap : TUNING.speakerGap)) continue;
       this.queue.splice(this.queue.indexOf(q), 1);
       const s = this.select(q); if (!s) continue;
       this.say(q, s.line, s.text); return;
