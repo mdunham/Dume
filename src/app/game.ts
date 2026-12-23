@@ -1,4 +1,5 @@
 // The match loop and everything the operator can do. The HUD, keyboard and pointer all go through here.
+import * as THREE from 'three';
 import { BANKS } from '../content/banks.ts';
 import { ROSTER, profileById } from '../content/profiles.ts';
 import voices from '../content/voices.json' with { type: 'json' };
@@ -60,7 +61,9 @@ export class Game {
     if (c.px >= c.strokes * SAW_STROKE) { c.strokes++; const at = n.rag.point(j.spec.parent, j.a1), pan = this.pan(at), deep = c.px / SAW_CUT; this.stage.sawStroke(n, seam, at, deep); this.sound.play('saw', { vol: 0.75, pan, rate: 1.25 - deep * 0.3 }); this.sound.play(c.strokes % 2 ? 'squelch' : 'squeeze', { vol: 0.35 + deep * 0.4, pan: -pan * 0.5, delay: 0.05 }); if (deep > 0.35) this.sound.play('crunch', { vol: 0.25 + deep * 0.4, pan, delay: 0.1, rate: 0.8 }); }
     if (c.px < SAW_CUT) return false; this.cuts.delete(k); this.sim.detach(n, seam); return true;
   };
-  private heard(e: SimEvent) { if (e.type === 'COMBO') this.hud.combo(e.data.name || 'Combo', e.data.count ?? 3); const at = e.data.pos ?? this.sim.npc(e.victim)?.rag.pos('chest'); const side = at ? this.pan(at) : 0; this.sound.event(e, side); this.howl(e, side); if (e.type === 'KO' || e.type === 'DEATH') { if (this.dir.current === null) this.sound.hush(); } if (e.type === 'PROP_HIT' && e.instigator === OPERATOR) this.next(3); if (e.type === 'GRAB_REPEATED') this.next(2); }
+  private heard(e: SimEvent) { if (e.type === 'COMBO') this.hud.combo(e.data.name || 'Combo', e.data.count ?? 3); const at = e.data.pos ?? this.sim.npc(e.victim)?.rag.pos('chest'); const side = at ? this.pan(at) : 0; this.film(e); this.sound.event(e, side); this.howl(e, side); if (e.type === 'KO' || e.type === 'DEATH') { if (this.dir.current === null) this.sound.hush(); } if (e.type === 'PROP_HIT' && e.instigator === OPERATOR) this.next(3); if (e.type === 'GRAB_REPEATED') this.next(2); }
+  /** Tell the camera which way a blow went, and keep it off the big moments while the player's hands are full. */
+  private film(e: SimEvent) { const a = this.sim.npc(e.instigator)?.rag.pos('pelvis'), b = this.sim.npc(e.victim)?.rag.pos('pelvis'); this.stage.shot.hear(e, a && b && a !== b ? new THREE.Vector3(b.x - a.x, 0, b.z - a.z).normalize() : null, !!this.sim.grab || !!this.sim.piloted || this.input.active > 0 || this.paused); }
   /** Losing a limb, dying awake, getting stabbed, bitten or thrown off something is worth a scream. */
   private howl(e: SimEvent, pan: number) {
     const vol = ({ LIMB_LOST: 0.95, DEATH: 0.85, STABBED: 0.75, DOG_BITE: 0.7, LEDGE_FALL: 0.6, STEEL_SPLASH: 0.95 } as Record<string, number>)[e.type], n = vol && this.sim.npc(e.victim); if (!n || n.state === 'ko' || (e.type !== 'DEATH' && !n.conscious)) return;
@@ -102,7 +105,7 @@ export class Game {
   };
   private noFull() { this.hud.toast('This browser can’t go full screen. Use Share, then Add to Home Screen, and open Dume from there.', 'OK'); }
   setting = (p: Partial<Settings>) => {
-    Object.assign(this.s, p); saveSettings(this.s); this.stage.gore.level = this.sound.gore = this.s.gore; this.stage.debug = this.s.debug; this.dir.opts = { nickname: this.s.nickname, intensity: this.s.roast }; if (p.music !== undefined) { this.sound.unlock(); this.sound.volume(p.music); } if (p.quality) this.stage.setQuality(p.quality); if (p.gore === 0) this.stage.gore.clear();
+    Object.assign(this.s, p); saveSettings(this.s); this.stage.gore.level = this.sound.gore = this.s.gore; this.stage.debug = this.s.debug; this.stage.shot.steady = this.s.camera === 'steady'; this.dir.opts = { nickname: this.s.nickname, intensity: this.s.roast }; if (p.music !== undefined) { this.sound.unlock(); this.sound.volume(p.music); } if (p.quality) this.stage.setQuality(p.quality); if (p.gore === 0) this.stage.gore.clear();
   };
   /** First tap picks a fighter, a tap on a second one pairs them up, a tap on nothing lets go. */
   pick(id: string) { this.picked = this.picked[0] === id ? this.picked : [id]; }
@@ -127,11 +130,11 @@ export class Game {
   /** One display frame. ms is real time since the last one. */
   frame(ms: number) {
     const c0 = performance.now(), dt = Math.min(0.1, ms / 1000); this.input.tick(); this.steer();
-    const rate = this.paused ? 0 : this.slow ? 0.2 : 1; this.acc += dt * rate; this.perf.dropped += Math.floor((Math.max(0, ms / 1000 - dt) * rate) / DT);
+    const rate = this.paused ? 0 : (this.slow ? 0.2 : 1) * this.stage.shot.rate(dt); this.acc += dt * rate; this.perf.dropped += Math.floor((Math.max(0, ms / 1000 - dt) * rate) / DT);
     // At most four ticks a frame: a phone that can't keep up slows down a little instead of spiralling.
     let n = 0; while (this.acc >= DT && n < 4) { this.acc -= DT; this.tick(); n++; } if (this.acc >= DT) { this.perf.dropped += Math.floor(this.acc / DT); this.acc %= DT; }
     if (this.paused) this.acc = 0; this.picked = this.picked.filter((id) => this.sim.npc(id));
-    this.sound.scene(this.paused, this.slow); this.stage.selected = this.picked[0] ?? null; this.stage.effects(this.sim); this.stage.frame(this.sim, this.dir, this.paused ? 1 : this.acc / DT, dt, dt * rate);
+    this.sound.scene(this.paused, this.slow || this.stage.shot.slowing); this.stage.selected = this.picked[0] ?? null; this.stage.effects(this.sim); this.stage.frame(this.sim, this.dir, this.paused ? 1 : this.acc / DT, dt, dt * rate);
     if (this.running) this.draw(dt); const f = this.perf; f.frame.push(ms); f.cpu.push(performance.now() - c0); if (f.frame.length > 4000) { f.frame.splice(0, 2000); f.cpu.splice(0, 2000); }
   }
   private draw(dt: number) {

@@ -35,6 +35,8 @@ export class Gore {
       m.uniforms.uFx = fx; m.vertexShader = m.vertexShader.replace('#include <common>', `#include <common>\nattribute float aCell; varying vec2 vC; ${CELL}`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=cell(uv,aCell);');
       m.fragmentShader = m.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uFx; varying vec2 vC; vec4 fx;').replace('#include <map_fragment>', 'fx=texture2D(uFx,vC); diffuseColor.a*=smoothstep(.05,.24,fx.b)*.97; if(diffuseColor.a<.02)discard; diffuseColor.rgb*=mix(1.12,.8,smoothstep(.1,.8,fx.b));')
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.5,.2,smoothstep(.15,.6,fx.b));')
+        // A sheen, never a mirror: a pool that catches a lamp should still read as blood.
+        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular=min(reflectedLight.directSpecular*.3,vec3(.16,.1,.09)); reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular*.6,vec3(.05));')
         .replace('#include <normal_fragment_maps>', '{ vec3 e=-vViewPosition,q0=dFdx(e),q1=dFdy(e); vec2 s0=dFdx(vC),s1=dFdy(vC); vec3 T=cross(q1,normal)*s0.x+cross(normal,q0)*s1.x,D=cross(q1,normal)*s0.y+cross(normal,q0)*s1.y; float k=max(dot(T,T),dot(D,D)); if(k>0.){k=inversesqrt(k); vec2 n2=(fx.rg*2.-1.)*.9; normal=normalize(normal+T*k*n2.x+D*k*n2.y);} }'); };
     this.decals = new THREE.InstancedMesh(pl, wet, MAX_D + MAX_POOL);
     const ico = new THREE.IcosahedronGeometry(1, 3); ico.deleteAttribute('uv'); ico.deleteAttribute('normal'); const lump = mergeVertices(ico, 1e-4), lp = lump.getAttribute('position'), lc = new Float32Array(lp.count * 3);

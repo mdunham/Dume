@@ -1,0 +1,12 @@
+import * as THREE from 'three';
+import { expect, it } from 'vitest';
+import { CameraOperator } from '../src/render/camera.ts';
+import type { SimEvent } from '../src/sim/events.ts';
+const ev = (type: string, strength = 0, instigator = 'a') => ({ type, instigator, victim: 'b', source: 'fist', seq: 1, t: 0, data: { strength } }) as unknown as SimEvent, X = new THREE.Vector3(1, 0, 0);
+const run = (c: CameraOperator, secs: number) => { let world = 0, low = 1; for (let i = 0; i < secs * 60; i++) { const r = c.rate(1 / 60); world += r / 60; low = Math.min(low, r); c.update(1 / 60); } return { world, low }; };
+it('a knockout slows the world down, pushes in, and gives everything back', () => { const c = new CameraOperator(); c.hear(ev('KO'), X, false); run(c, 0.6); expect(c.push).toBeGreaterThan(0.1); expect(c.focus).toBe('b'); expect(c.slowing).toBe(true); run(c, 3); expect(c.rate(1 / 60)).toBe(1); expect(c.push).toBeLessThan(0.01); expect(c.focus).toBeNull(); });
+it('a big hit holds for a moment and never longer', () => { const c = new CameraOperator(); c.hear(ev('HIT', 13), X, false); const r = run(c, 1); expect(r.low).toBeLessThan(0.1); expect(1 - r.world).toBeLessThan(0.12); });
+it('stays out of the way while the player has their hands full', () => { for (const [e, busy] of [[ev('KO'), true], [ev('LIMB_LOST', 0, 'operator'), false]] as const) { const c = new CameraOperator(); c.hear(e, null, busy); expect(run(c, 1).world).toBeCloseTo(1, 5); } });
+it('orbiting ends a beat at once', () => { const c = new CameraOperator(); c.hear(ev('DEATH'), X, false); run(c, 0.4); c.yield(); expect(c.rate(1 / 60)).toBe(1); });
+it('steady means no slow motion and no shake', () => { const c = new CameraOperator(); c.steady = true; c.hear(ev('KO', 12), X, false); expect(run(c, 1).world).toBeCloseTo(1, 5); const cam = new THREE.PerspectiveCamera(40, 1.6); c.touch(cam, 1); expect(cam.position.length()).toBe(0); expect(cam.quaternion.w).toBe(1); });
+it('kicks and shake stay small however hard it gets', () => { const c = new CameraOperator(), cam = new THREE.PerspectiveCamera(40, 1.6); let far = 0; for (let i = 0; i < 300; i++) { if (i % 6 === 0) c.hear(ev('HIT', 20), X, false); c.update(1 / 60); cam.position.set(0, 0, 0); cam.quaternion.identity(); c.touch(cam, 1); far = Math.max(far, cam.position.length()); expect(Math.abs(cam.fov - 40)).toBeLessThanOrEqual(3.01); } expect(far).toBeLessThan(0.4); });

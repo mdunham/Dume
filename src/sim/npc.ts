@@ -54,7 +54,7 @@ export class Npc {
   /** Set on limb loss and cleared by the first successful injured recovery. */
   pendingInjury: { seq: number; by: ActorId; t: number; kind: 'arm' | 'leg'; from: V3 | null } | null = null;
   /** Where the last knock landed, which way it came (in their own frame) and how hard. The muscles there go slack for a moment. */
-  private knock: { part: PartId; dir: V3; k: number } | null = null; private trim = { x: 0, z: 0 }; private gait = 0; private plank = false; private faceUp = false;
+  private knock: { part: PartId; dir: V3; k: number } | null = null; private trim = { x: 0, z: 0 }; private gait = 0; private plank = false; private faceUp = false; private rolled = 0;
   private feet: Record<Side, Foot>;
   private strafeDir = 1; private downTime = 1; private crawlPhase = 0; private home: V3 | null = null; private bad = 0;
 
@@ -735,8 +735,18 @@ export class Npc {
     } else if (t > 2.4) { this.set('down'); this.downTime = 0.4; }
   }
 
+  /** Nobody crawls on their back. Throw an arm and a hip across and end up face down, heading wherever the head points. */
+  private rollOver() {
+    const q = this.rag.quat('chest'), f = rot(q, { x: 0, y: 0, z: 1 }), long = rot(q, { x: 0, y: 1, z: 0 }); if (f.y < (this.rolled ? -0.55 : -0.1) || Math.abs(long.y) > 0.85) return false;
+    const side = rot(q, { x: 1, y: 0, z: 0 }), way = f.y > 0.9 ? (this.rag.slot % 2 ? 1 : -1) : side.y > 0 ? -1 : 1; this.yaw = this.wantYaw = Math.atan2(long.x, long.z);
+    for (const id of ['chest', 'pelvis'] as const) { const b = this.rag.parts[id].body, av = b.angvel(), spin = av.x * long.x + av.y * long.y + av.z * long.z; b.applyTorqueImpulse(mul(long, clamp((-way * 5 - spin) * this.rag.parts[id].mass * 0.05, -5, 5)), true); }
+    const over: Side = way > 0 ? 'L' : 'R'; for (const s of SIDES) { this.arm(s, s === over ? qmul(qy(s === 'L' ? -0.8 : 0.8), qx(-1.5)) : qz(0.15), 0.4, 1.2); this.set_(`hip${s}`, qx(s === over ? -0.7 : -0.1)); const k = this.rag.joints.get(`knee${s}`); if (k) k.hinge = s === over ? 1 : 0.2; }
+    this.set_('waist', Q_ID); this.set_('neck', Q_ID); this.tone = 0.5; this.wantVel = { x: 0, y: 0, z: 0 }; this.assist(0, 0, 0, 0, 0); this.rag.drive(this.tone, 14); return true;
+  }
+
   private crawl(dt: number) {
     if (this.support === 0) { this.relax(0.2); if (this.airT > 0.3) { this.set('down'); this.downTime = 0.5; } return; }
+    if (this.stateT < dt * 1.5) this.rolled = 0; if (this.rolled < 0.55 && this.rollOver()) { this.rolled += dt; return; }
     const rival = this.foe(), P = this.pilot, steer = P && Math.hypot(P.x, P.z) > 0.15 ? P : null;
     const me = this.rag.pos('pelvis');
     const goal = steer ? add(me, { x: steer.x * 2, y: 0, z: steer.z * 2 }) : P ? null : rival && rival.alive ? this.sim.way(me, rival.rag.pos('pelvis')) : null;

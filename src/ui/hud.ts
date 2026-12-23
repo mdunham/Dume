@@ -42,6 +42,7 @@ export class Hud {
 <label class="f"><span>What they call you<small>Stays on this device</small></span><input type="text" data-s="nickname" maxlength="16" placeholder="boss" autocomplete="off" spellcheck="false"></label>
 <label class="f"><span>Graphics<small>Never changes the physics</small></span><select data-s="quality"><option value="auto">Automatic</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
 <label class="f"><span>Captions</span><select data-s="captions"><option value="normal">Normal</option><option value="large">Large</option></select></label>
+<label class="f"><span>Camera</span><select data-s="camera"><option value="action">Action</option><option value="steady">Steady</option></select></label>
 <label class="f"><span>Technical view<small>Colliders, joints and timings</small></span><select data-s="debug"><option value="0">Off</option><option value="1">On</option></select></label>
 <div class="row"><button id="done" class="big" style="min-width:120px;height:48px">Done</button></div></dialog>`;
     const on = (sel: string, f: () => void) => this.q(sel).addEventListener('click', () => { a.any(); f(); });
