@@ -116,6 +116,7 @@ export class Dog {
       case 'sit': { const n = this.nextTarget(); if (n?.conscious) { this.set('chase'); break; } const f = flat(sub(sim.operatorAt, p)); want = Math.atan2(f.x, f.z); pitch = -0.35; break; }
       case 'leave': if (dist(flat(p), flat(DOG_DOOR)) < 0.7 || this.stateT > 14) { this.gone = true; return; } toward(DOG_DOOR, 4); break;
     }
+    if (this.state !== 'latch') go = avoidSteel(p, go);
     this.turn(want, pitch, this.state === 'latch' ? 0.4 : 0.22);
     // Bounded pushes toward the wanted speed and ride height, so hits, walls and heavy victims still win.
     const v = this.torso.linvel(), M = 38; this.speed = len(flat(v)); if (!low) return; const F = this.state === 'latch' ? 9 : 14;

@@ -529,23 +529,23 @@ export class Sim {
     for (const n of [...this.npcs]) {
       const p = n.rag.pos('pelvis'); if (p.z < STEEL.minZ - 1.2 || p.y > 2 || Math.abs(p.x) > STEEL.maxX + 1.2) continue;
       let part: PartId | null = null; for (const id of PART_IDS) { if (!n.rag.has(id)) continue; const q = /shin|foreArm/.test(id) ? n.rag.point(id, { x: 0, y: -0.2, z: 0 }) : n.rag.pos(id); if (inSteel(q.x, q.z) && Math.min(q.y, n.rag.pos(id).y) - 0.1 < STEEL.surface) { part = id; break; } }
-      if (!part || T - n.scalded < 0.9) continue;
-      const again = T - n.scalded < 6; if (!again) n.scaldBy = n.conscious && !n.influence ? WORLD : n.blame(); n.scalded = T; const by = n.scaldBy;
+      const held = this.grab?.npc === n; if (!part || T - n.scalded < 0.9 || (held && !n.alive)) continue;
+      const again = T - n.scalded < 6; if (!again || held || (n.influence && n.influence.source !== 'steel' && n.influence.t > n.scalded)) n.scaldBy = n.conscious && !held && !n.influence ? WORLD : n.blame(); n.scalded = T; const by = n.scaldBy;
       const at = n.rag.pos(part), d = sub({ x: p.x * 0.6, y: 0, z: 5 }, p), out = norm(flat(d)), side = this.rng.range(-0.8, 0.8);
       this.fx.push({ kind: 'steel', at: { x: at.x, y: STEEL.surface, z: at.z }, dir: out, power: again ? 1 : 1.5, npc: n.id, part });
       this.emit('STEEL_SPLASH', by, n.id, 'steel', { strength: again ? 20 : 35, part, count: again ? 2 : 1, pos: at });
-      n.dropGrip(); n.letGo(); if (this.grab?.npc !== n) for (const id of PART_IDS) if (n.rag.has(id)) { const b = n.rag.parts[id].body; b.setLinvel({ x: out.x * 4.2 + side, y: 4.6 + this.rng.range(-0.4, 0.6), z: out.z * 4.2 }, true); }
+      n.dropGrip(); n.letGo(); if (!held) for (const id of PART_IDS) if (n.rag.has(id)) { const b = n.rag.parts[id].body; b.setLinvel({ x: out.x * 4.2 + side, y: 4.6 + this.rng.range(-0.4, 0.6), z: out.z * 4.2 }, true); }
       // Whatever went in deepest doesn't always come back out with them.
       const s = part.slice(-1) as Side, seam: SeamId | null = part.startsWith('shin') ? `knee${s}` : part.startsWith('foreArm') ? `elbow${s}` : null; if (seam && this.rng.next() < (again ? 0.6 : 0.3)) this.detach(n, seam, by, 'steel');
       if (n.alive) n.impact('pelvis', { x: 0, y: 0, z: 0 }, again ? 20 : 35, 2, by, 'steel');
     }
     for (const l of [...this.loose]) {
       const p = l.body.translation(); if (l.hot === undefined) {
-        if (p.z < STEEL.minZ || l.heldBy || l.stuck || this.grab?.item === l || !l.body.isEnabled() || !inSteel(p.x, p.z) || p.y - l.radius > STEEL.surface) continue;
+        if (p.z < STEEL.minZ || l.heldBy || l.stuck || !l.body.isEnabled() || !inSteel(p.x, p.z) || p.y - l.radius > STEEL.surface) continue;
         l.hot = T; this.fx.push({ kind: 'steel', at: { x: p.x, y: STEEL.surface, z: p.z }, dir: { x: 0, y: 1, z: 0 }, power: l.kind === 'crate' ? 1.2 : 0.7 });
         // Crates and cans get spat out smoking. Meat and knives just go.
-        if (l.kind === 'can' || l.kind === 'crate') { l.body.setLinvel({ x: this.rng.range(-1, 1), y: l.kind === 'can' ? 6 : 3.5, z: -3 }, true); l.body.setAngvel({ x: this.rng.range(-9, 9), y: 3, z: this.rng.range(-9, 9) }, true); }
-      } else if (this.grab?.item === l || l.heldBy) l.hot = undefined;
+        if ((l.kind === 'can' || l.kind === 'crate') && this.grab?.item !== l) { l.body.setLinvel({ x: this.rng.range(-1, 1), y: l.kind === 'can' ? 6 : 3.5, z: -3 }, true); l.body.setAngvel({ x: this.rng.range(-9, 9), y: 3, z: this.rng.range(-9, 9) }, true); }
+      } else if (l.heldBy) l.hot = undefined;
       else if (T - l.hot > (l.kind === 'crate' || l.kind === 'can' ? 1.6 : 0.65)) { if (inSteel(p.x, p.z, 0.2) && p.y < 0.8) this.dropLoose(l); else l.hot = undefined; }
     }
     const d = this.dog; if (d && T - d.scalded > 2 && d.state !== 'held') { const p = d.pos; if (inSteel(p.x, p.z) && p.y < 0.75) { d.scalded = T; this.fx.push({ kind: 'steel', at: { x: p.x, y: STEEL.surface, z: p.z }, dir: { x: 0, y: 1, z: 0 }, power: 1 }); d.hurt(WORLD, { x: 0, y: 0, z: 0 }); for (const b of [d.torso, d.head]) b.setLinvel({ x: 0, y: 4.6, z: -5 }, true); } }

@@ -3,7 +3,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import type { FighterProfile } from '../content/schema.ts';
 import type { ActorId, Influence, Source } from './events.ts';
 import { OPERATOR, WORLD } from './events.ts';
-import { avoidSteel, floorHeight, onStair, RAMP_TILT } from './arena.ts';
+import { avoidSteel, floorHeight, onStair, RAMP_TILT, reachable } from './arena.ts';
 import { add, clamp, dist, flat, len, lerp, mul, norm, qFromTo, qinv, qmirror, qmul, qx, qy, qz, Q_ID, type Q4, rot, smooth, sub, type V3, wrapPi } from './math.ts';
 import { ARMED, type Move, MOVES, PUNCHES } from './moves.ts';
 import { motor, Ragdoll, RAY_GROUND } from './ragdoll.ts';
@@ -312,9 +312,11 @@ export class Npc {
         if (!this.pilot) {
           const at = rival.rag.pos('pelvis'), next = d > 2 || Math.abs(rival.groundY - this.groundY) > 0.7 ? this.sim.way(me, at) : at, step = flat(sub(next, me)), L = len(step);
           if (next !== at || Math.abs(rival.groundY - this.groundY) > 0.7) {
-            const lost = next !== at && L < 0.5 && Math.abs(rival.groundY - this.groundY) > 0.7; // as close as feet get
+            const end = reachable(at), foot = next !== at && L < 0.95 && dist(flat(next), flat(end)) < 0.01 && Math.abs(rival.groundY - this.groundY) > 0.7, lost = foot && L < 0.5; // as close as feet get
             if (L > 0.05) { const u = mul(step, 1 / L); const turned = clamp(0.35 + 0.75 * Math.cos(wrapPi(Math.atan2(u.x, u.z) - this.yaw)), 0.15, 1); this.wantVel = mul(u, lost ? 0 : turned * Math.min(st.speed * 1.15, Math.max(0.7, L * 3))); this.wantYaw = lost ? Math.atan2(dir.x, dir.z) : Math.atan2(u.x, u.z); }
-            if (!lost || d > 1.4 || Math.abs(at.y - me.y) > 1.5) break;
+            // Hiding on top of a machine works for about three seconds. Then they get hauled off it by the ankle.
+            if (!foot) this.waited = 0; else if ((this.waited += dt) > 2.8 && this.arms > 0 && d < 3.8 && !rival.grippedBy) { this.waited = 0; this.cooldown = 1; rival.impact('pelvis', { x: -dir.x * 330, y: 60, z: -dir.z * 330 }, 5, 2, this.id, 'hand'); }
+            break;
           }
         }
         const down = !rival.upright;
@@ -441,6 +443,7 @@ export class Npc {
     this.wantVel = mul(v, this.style.speed * 1.5); this.wantYaw = this.brave ? Math.atan2(-gap.x, -gap.z) : Math.atan2(v.x, v.z); void dt; return true;
   }
 
+  /** How long they've stood at the foot of a machine, looking up. */ private waited = 0;
   /** 1: heading up the stairs, 2: along the top and down the far side. */ private lap = 0; private lapSide = 1;
   /** The floor under one foot. On stairs the two feet stand at different heights. */
   private under(x: number, z: number) { const h = floorHeight(x, z, this.groundY + 0.45); return Math.abs(h - this.groundY) < 0.45 ? h : this.groundY; }
@@ -693,7 +696,7 @@ export class Npc {
     const rival = this.foe(), P = this.pilot, steer = P && Math.hypot(P.x, P.z) > 0.15 ? P : null;
     const me = this.rag.pos('pelvis');
     const goal = steer ? add(me, { x: steer.x * 2, y: 0, z: steer.z * 2 }) : P ? null : rival && rival.alive ? this.sim.way(me, rival.rag.pos('pelvis')) : null;
-    const gap = steer || P ? (rival ? len(flat(sub(rival.rag.pos('pelvis'), me))) : 9) : rival && goal ? len(sub(rival.rag.pos('pelvis'), me)) : 9;
+    const gap = steer || P ? (rival ? len(flat(sub(rival.rag.pos('pelvis'), me))) : 9) : rival && goal ? len(flat(sub(rival.rag.pos('pelvis'), me))) + (Math.abs(rival.groundY - this.groundY) > 0.7 ? 2 : 0) : 9;
     if (goal) this.face(goal);
     this.yaw += clamp(wrapPi(this.wantYaw - this.yaw), -1.3 * dt, 1.3 * dt);
     // Count what is really bearing on the floor; the pull is only as strong as those contacts.

@@ -43,7 +43,7 @@ export function floorHeight(x: number, z: number, below = Infinity): number {
 const W_TOP = v(-LANE, TOP, -8.15), E_TOP = v(LANE, TOP, -8.15), W_TOE = v(-LANE, 0, -2.05), E_TOE = v(LANE, 0, -2.05), W_GATE = v(-LANE, 0, -1.1), E_GATE = v(LANE, 0, -1.1);
 const clamp = (a: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, a)), finite = (p: V3) => Number.isFinite(p.x + p.y + p.z);
 /** The nearest place feet can get to. Someone on top of a machine is waited for at its open side. */
-function reachable(p: V3): V3 {
+export function reachable(p: V3): V3 {
   const x = clamp(p.x, -8.85, 8.85), z = clamp(p.z, -8.85, 5.85);
   if (Math.abs(x) > 7.35 && z > 0.55 && z < 4.85) return v(Math.sign(x) * 7.3, 0, z);
   if (z < TOE && z > BACK && !onStair(x, z)) return v(clamp(x, -5.85, 5.85), 0, z);
@@ -56,12 +56,19 @@ export function route(from: V3, to: V3): V3 {
   const west = ramp ? from.x < 0 : destRamp ? goal.x < 0 : from.x + goal.x < 0, top = west ? W_TOP : E_TOP, toe = west ? W_TOE : E_TOE, gate = west ? W_GATE : E_GATE;
   const lined = Math.abs(from.x - top.x) < 0.75;
   if (ramp) return destRamp && Math.sign(from.x) === Math.sign(goal.x) ? goal : destUp ? top : toe;
+  if (up && destUp && from.z > -7.4 && Math.abs(goal.x - from.x) > 1) return v(from.x, TOP, -7.9); // off the edge before running along the railings
   if (up) return destUp ? goal : !lined ? top : destRamp ? goal : toe;
-  if (destUp || destRamp) return !lined && from.z < -1.55 ? v(clamp(from.x, -5.8, 5.8), 0, -1.1) : !lined ? gate : destRamp ? goal : top;
+  // Round the presses: out of the corner behind one before heading north, and past its front edge before turning in.
+  const side = Math.sign(from.x) || 1, wide = Math.abs(from.x) > 7.35, corner = (p: V3) => Math.abs(p.x) > 7.35 && p.z > 4.2;
+  if (corner(from) && !(corner(goal) && side === Math.sign(goal.x)) && goal.z < 5) return v(side * 7, 0, 5.2);
+  if (from.z > 0.9 && Math.abs(from.x) > 6 && (goal.z < -1 || destUp || destRamp || (goal.z < 1.2 && Math.abs(goal.x) > 6.9 && side === Math.sign(goal.x)))) return v(side * 7, 0, 0);
+  if (wide && from.z > -1 && from.z <= 1.2 && goal.z > 1) return v(side * 7, 0, Math.min(from.z, 0.6));
+  // Just off one staircase and wanting the other: clear the bottom step first, or a wobble sends them back up.
+  if (destUp || destRamp) return !lined && from.z < -1.55 ? (Math.abs(from.x) > 6 ? (from.x < 0 ? W_GATE : E_GATE) : v(clamp(from.x, -5.8, 5.8), 0, -1.1)) : !lined ? gate : destRamp ? goal : top;
   // Out from between the stairs before crossing in front of them, and the other way round.
   if (from.z < TOE && Math.abs(goal.x) > 6) return v(clamp(from.x, -5.8, 5.8), 0, -1.1);
   if (goal.z < TOE && Math.abs(from.x) > 6) return v(clamp(goal.x, -5.8, 5.8), 0, -1.1);
-  if (Math.abs(from.x) > 7.35 && Math.abs(goal.x) > 7.35 && Math.sign(from.x) === Math.sign(goal.x) && Math.min(from.z, goal.z) < 1.2 && Math.max(from.z, goal.z) > 4.2) return v(Math.sign(from.x) * 7.1, 0, 2.7);
+  if (corner(goal) && Math.abs(from.x) > 6 && side === Math.sign(goal.x) && from.z < 4.6) return wide && from.z > -0.2 ? v(side * 7, 0, Math.max(0, from.z)) : v(side * 7, 0, 4.9);
   return goal;
 }
 /** Nobody walks into molten steel on purpose. Being thrown, shoved or staggering in is another matter. */

@@ -173,7 +173,7 @@ export class Stage {
   private stepAside(cam: THREE.Vector3) {
     const { screens, walls, roof } = this.plant, d = cam.distanceTo(this.target); this.sight.origin.copy(cam); this.sight.direction.copy(this.target).sub(cam).normalize();
     for (const s of screens) { let hide = s.box.distanceToPoint(cam) < 0.25; if (!hide && this.sight.intersectBox(s.box, w)) hide = w.distanceTo(cam) < d - 0.7 && !s.box.containsPoint(this.target); s.mesh.visible = !hide; }
-    walls.n.visible = cam.z > -9.2; walls.s.visible = cam.z < 7.4; walls.e.visible = cam.x < 9.2; walls.w.visible = cam.x > -9.2; roof.visible = cam.y < 5.9;
+    walls.n.visible = cam.z > -9.2; walls.s.visible = cam.z < 9.2; walls.e.visible = cam.x < 9.2; walls.w.visible = cam.x > -9.2; roof.visible = cam.y < 5.9;
   }
   private drawDebug(sim: Sim) {
     if (!this.debug) { if (this.lines) this.lines.visible = false; return; }
