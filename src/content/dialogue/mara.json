@@ -1,0 +1,1097 @@
+[
+ {
+  "id": "mara_fight_assigned_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You scheduled this on purpose? With a calendar?",
+  "weight": 1
+ },
+ {
+  "id": "mara_fight_assigned_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Fine. But this goes on your timesheet, {{operator}}, not mine.",
+  "weight": 1
+ },
+ {
+  "id": "mara_fight_assigned_operator_03",
+  "speakerProfileId": "mara",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "irritated",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Two adults swinging at each other because you got bored. Great goddamn leadership.",
+  "weight": 1
+ },
+ {
+  "id": "mara_fight_assigned_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "{{rival}}, consider this your annual review.",
+  "weight": 1,
+  "replyTag": "review"
+ },
+ {
+  "id": "mara_fight_assigned_rival_02",
+  "speakerProfileId": "mara",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve got ten minutes and a form with your name on it.",
+  "weight": 1,
+  "replyTag": "form"
+ },
+ {
+  "id": "mara_fight_assigned_rival_03",
+  "speakerProfileId": "mara",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "vic"
+  },
+  "text": "Vic. Leave the cologne. It’s a second offence and I’ve only got one ass-kicking booked.",
+  "weight": 2,
+  "replyTag": "cologne"
+ },
+ {
+  "id": "mara_fight_assigned_rival_04",
+  "speakerProfileId": "mara",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "len"
+  },
+  "text": "Len, I respect the work. I’m about to ruin some of it.",
+  "weight": 2,
+  "replyTag": "respect"
+ },
+ {
+  "id": "mara_fight_assigned_rival_05",
+  "speakerProfileId": "mara",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "sameProfile": true
+  },
+  "text": "Oh good, a second me. One of us is a duplicate entry.",
+  "weight": 2
+ },
+ {
+  "id": "mara_fight_assigned_rival_06",
+  "speakerProfileId": "mara",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "angry",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true,
+   "selfStarted": true
+  },
+  "text": "Nobody assigned this one, {{rival}}. I’m doing it off the clock, you son of a bitch.",
+  "weight": 2
+ },
+ {
+  "id": "mara_grab_repeated_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Three grabs, {{operator}}. If you’re gonna micromanage my ass, put it on the schedule.",
+  "weight": 1
+ },
+ {
+  "id": "mara_grab_repeated_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That’s three. I have a policy about three. You’re reading it now.",
+  "weight": 1
+ },
+ {
+  "id": "mara_grab_repeated_operator_03",
+  "speakerProfileId": "mara",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Pick me up again and I’m billing you by the foot.",
+  "weight": 1
+ },
+ {
+  "id": "mara_grab_repeated_operator_04",
+  "speakerProfileId": "mara",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "We talked about the grabbing. You nodded. You goddamn nodded.",
+  "weight": 2
+ },
+ {
+  "id": "mara_grabbed_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "GRABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Put me down. Use both hands and your one good idea.",
+  "weight": 1
+ },
+ {
+  "id": "mara_grabbed_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "GRABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "There is a correct way to lift people. This isn’t in the pamphlet.",
+  "weight": 1
+ },
+ {
+  "id": "mara_prop_hit_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Write yourself up, {{operator}}. I’m busy picking the floor out of my teeth.",
+  "weight": 1
+ },
+ {
+  "id": "mara_prop_hit_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That {{prop}} was load-bearing. So was my neck.",
+  "weight": 1
+ },
+ {
+  "id": "mara_prop_hit_operator_03",
+  "speakerProfileId": "mara",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You had one shelf and one job, and you dropped the whole shitshow on my head.",
+  "weight": 1
+ },
+ {
+  "id": "mara_prop_hit_operator_04",
+  "speakerProfileId": "mara",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Another {{prop}}. You’re not running a workshop, you’re running a fucking weather system.",
+  "weight": 2
+ },
+ {
+  "id": "mara_prop_hit_operator_05",
+  "speakerProfileId": "mara",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Zero days since our last incident. Go flip the sign yourself.",
+  "weight": 2
+ },
+ {
+  "id": "mara_prop_hit_operator_06",
+  "speakerProfileId": "mara",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ownLimb": true
+  },
+  "text": "Did you just hit me with my own {{prop}}? That’s not even a category on the form.",
+  "weight": 2
+ },
+ {
+  "id": "mara_prop_hit_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "PROP_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Throwing supplies, {{rival}}? That’s coming out of your deposit.",
+  "weight": 1,
+  "replyTag": "supplies"
+ },
+ {
+  "id": "mara_prop_hit_rival_02",
+  "speakerProfileId": "mara",
+  "trigger": "PROP_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Nice throw. Now walk over here and get your ass audited.",
+  "weight": 1,
+  "replyTag": "audit"
+ },
+ {
+  "id": "mara_prop_hit_rival_03",
+  "speakerProfileId": "mara",
+  "trigger": "PROP_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "onFloor": false
+  },
+  "text": "You missed the part where I’m still standing here.",
+  "weight": 2
+ },
+ {
+  "id": "mara_prop_hit_self_01",
+  "speakerProfileId": "mara",
+  "trigger": "PROP_HIT",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m not filing that one. Nobody saw that one.",
+  "weight": 1
+ },
+ {
+  "id": "mara_prop_hit_self_02",
+  "speakerProfileId": "mara",
+  "trigger": "PROP_HIT",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That was a safety demonstration. It demonstrated.",
+  "weight": 1
+ },
+ {
+  "id": "mara_prop_hit_room_01",
+  "speakerProfileId": "mara",
+  "trigger": "PROP_HIT",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Whoever stacked that is fired, hired, and fired again.",
+  "weight": 1
+ },
+ {
+  "id": "mara_ledge_fall_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "There’s a ramp, {{operator}}. I put a ramp in the budget.",
+  "weight": 1
+ },
+ {
+  "id": "mara_ledge_fall_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You threw me off my own damn mezzanine. I signed for that mezzanine.",
+  "weight": 1
+ },
+ {
+  "id": "mara_ledge_fall_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Pushing a supervisor off a ledge. Bold. Documented, but bold.",
+  "weight": 1,
+  "replyTag": "ledge"
+ },
+ {
+  "id": "mara_ledge_fall_self_01",
+  "speakerProfileId": "mara",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I requested a railing in March. Let the record show March.",
+  "weight": 1
+ },
+ {
+  "id": "mara_ledge_fall_self_02",
+  "speakerProfileId": "mara",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Watch your step, says the sign. I wrote the goddamn sign.",
+  "weight": 1
+ },
+ {
+  "id": "mara_attack_whiff_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Was that a punch or a request for time off, {{rival}}?",
+  "weight": 1,
+  "replyTag": "whiff"
+ },
+ {
+  "id": "mara_attack_whiff_rival_02",
+  "speakerProfileId": "mara",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Swing and an incomplete. I’ll need that resubmitted.",
+  "weight": 1,
+  "replyTag": "whiff"
+ },
+ {
+  "id": "mara_attack_whiff_rival_03",
+  "speakerProfileId": "mara",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You missed me by a whole department, dumbass.",
+  "weight": 1,
+  "replyTag": "whiff"
+ },
+ {
+  "id": "mara_attack_whiff_self_01",
+  "speakerProfileId": "mara",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Calibrating. That was me calibrating.",
+  "weight": 1
+ },
+ {
+  "id": "mara_attack_whiff_self_02",
+  "speakerProfileId": "mara",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That air had it coming, the smug bastard.",
+  "weight": 1
+ },
+ {
+  "id": "mara_taunt_heard_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Noted. Filed. Shredded in front of you.",
+  "weight": 1
+ },
+ {
+  "id": "mara_taunt_heard_rival_02",
+  "speakerProfileId": "mara",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Keep talking, {{rival}}. I’m paid hourly.",
+  "weight": 1
+ },
+ {
+  "id": "mara_taunt_heard_rival_03",
+  "speakerProfileId": "mara",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve had kidney stones with better material than that.",
+  "weight": 1
+ },
+ {
+  "id": "mara_taunt_heard_rival_04",
+  "speakerProfileId": "mara",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "vic"
+  },
+  "text": "The critic? Honey, I’m the closing notice.",
+  "weight": 2,
+  "replyTo": "critic"
+ },
+ {
+  "id": "mara_taunt_heard_rival_05",
+  "speakerProfileId": "mara",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "len"
+  },
+  "text": "My clipboard outranks your entire shed, Len.",
+  "weight": 2,
+  "replyTo": "clipboard"
+ },
+ {
+  "id": "mara_limb_lost_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm"
+  },
+  "text": "That arm had seniority over you, {{operator}}.",
+  "weight": 2
+ },
+ {
+  "id": "mara_limb_lost_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm",
+   "remainingArms": 1
+  },
+  "text": "You cut off my signing hand. Now who the hell’s approving your bullshit?",
+  "weight": 2
+ },
+ {
+  "id": "mara_limb_lost_operator_03",
+  "speakerProfileId": "mara",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm"
+  },
+  "text": "I asked for fewer hands on this project. I meant yours.",
+  "weight": 2
+ },
+ {
+  "id": "mara_limb_lost_operator_04",
+  "speakerProfileId": "mara",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm",
+   "remainingArms": 0
+  },
+  "text": "Both arms. Outstanding. I’ll give you the finger telepathically.",
+  "weight": 2
+ },
+ {
+  "id": "mara_limb_lost_operator_05",
+  "speakerProfileId": "mara",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg"
+  },
+  "text": "I said cut overhead. I did not say cut leg.",
+  "weight": 2
+ },
+ {
+  "id": "mara_limb_lost_operator_06",
+  "speakerProfileId": "mara",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg"
+  },
+  "text": "That’s my leg, {{operator}}. I was goddamn standing on that.",
+  "weight": 2
+ },
+ {
+  "id": "mara_limb_lost_operator_07",
+  "speakerProfileId": "mara",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg",
+   "remainingLegs": 0
+  },
+  "text": "You’ve reduced my headcount from the bottom up.",
+  "weight": 2
+ },
+ {
+  "id": "mara_limb_lost_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Put that back, {{rival}}. It’s inventoried.",
+  "weight": 1
+ },
+ {
+  "id": "mara_injured_recovery_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m still on the clock, {{operator}}. You’re the one falling behind.",
+  "weight": 1
+ },
+ {
+  "id": "mara_injured_recovery_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "One {{limb}} down, still ahead of schedule. Unlike you.",
+  "weight": 1
+ },
+ {
+  "id": "mara_injured_recovery_operator_03",
+  "speakerProfileId": "mara",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Did you think I’d go home? I’ve worked through worse than your sorry ass.",
+  "weight": 1
+ },
+ {
+  "id": "mara_injured_recovery_operator_04",
+  "speakerProfileId": "mara",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "how": "crawl"
+  },
+  "text": "I’m crawling to the complaints box. It’s got your face on it.",
+  "weight": 2
+ },
+ {
+  "id": "mara_injured_recovery_operator_05",
+  "speakerProfileId": "mara",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "how": "attack",
+   "lostPartKind": "arm"
+  },
+  "text": "One-armed and I still landed it. Put that in the newsletter.",
+  "weight": 2
+ },
+ {
+  "id": "mara_fight_won_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Review complete. You did not meet expectations, {{rival}}.",
+  "weight": 1
+ },
+ {
+  "id": "mara_fight_won_rival_02",
+  "speakerProfileId": "mara",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Somebody mop up {{rival}}. Wet floor sign, please.",
+  "weight": 1
+ },
+ {
+  "id": "mara_fight_won_rival_03",
+  "speakerProfileId": "mara",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Terminated, with cause, and I’m the fucking cause.",
+  "weight": 1
+ },
+ {
+  "id": "mara_fight_won_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "FIGHT_WON",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Done. Early. You’re welcome. Where’s my break?",
+  "weight": 1
+ },
+ {
+  "id": "mara_ko_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "KO",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true,
+   "byOperator": true
+  },
+  "text": "You turned {{rival}} off mid-sentence. I had a rebuttal ready.",
+  "weight": 2
+ },
+ {
+  "id": "mara_ko_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "KO",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "I was handling that. Now it’s a goddamn nap room.",
+  "weight": 2
+ },
+ {
+  "id": "mara_ko_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "KO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Unscheduled break, {{rival}}. I’m docking you.",
+  "weight": 1
+ },
+ {
+  "id": "mara_ko_rival_02",
+  "speakerProfileId": "mara",
+  "trigger": "KO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Out cold and still blocking a fire exit.",
+  "weight": 1
+ },
+ {
+  "id": "mara_death_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "DEATH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "Do you know how many forms that is, {{operator}}? Guess higher.",
+  "weight": 2
+ },
+ {
+  "id": "mara_death_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "DEATH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true,
+   "byOperator": true
+  },
+  "text": "You killed {{rival}}. HR is going to shit a filing cabinet.",
+  "weight": 2
+ },
+ {
+  "id": "mara_death_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "DEATH",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "I’ll need a replacement for {{rival}} by Thursday.",
+  "weight": 1
+ },
+ {
+  "id": "mara_fight_interrupted_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "FIGHT_INTERRUPTED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I was mid-task. Do I come to your house and unplug things?",
+  "weight": 1
+ },
+ {
+  "id": "mara_fight_interrupted_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "FIGHT_INTERRUPTED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You start it, you stop it. Pick a goddamn lane, {{operator}}.",
+  "weight": 1
+ },
+ {
+  "id": "mara_fight_interrupted_operator_03",
+  "speakerProfileId": "mara",
+  "trigger": "FIGHT_INTERRUPTED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Again with the stopping. You’re the meeting that could’ve been a punch.",
+  "weight": 2
+ },
+ {
+  "id": "mara_body_hit_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "BODY_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "Stop throwing staff at staff.",
+  "weight": 2
+ },
+ {
+  "id": "mara_body_hit_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "BODY_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Get off me, {{rival}}. This is a personal-space facility.",
+  "weight": 1
+ },
+ {
+  "id": "mara_knockdown_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "KNOCKDOWN",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Enjoy it. That was your one approved shot.",
+  "weight": 1
+ },
+ {
+  "id": "mara_knockdown_self_01",
+  "speakerProfileId": "mara",
+  "trigger": "KNOCKDOWN",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m inspecting the floor. It’s below code.",
+  "weight": 1
+ },
+ {
+  "id": "mara_idle_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "IDLE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Is there a plan, or do we just stand here being liabilities?",
+  "weight": 1
+ },
+ {
+  "id": "mara_idle_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "IDLE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I see you hovering, {{operator}}. Hover with purpose.",
+  "weight": 1
+ },
+ {
+  "id": "mara_idle_operator_03",
+  "speakerProfileId": "mara",
+  "trigger": "IDLE",
+  "targetKind": "operator",
+  "angerBand": "irritated",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve got a list. You’re items one through asshole.",
+  "weight": 1
+ },
+ {
+  "id": "mara_idle_room_01",
+  "speakerProfileId": "mara",
+  "trigger": "IDLE",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Whole room smells like paint thinner and poor decisions.",
+  "weight": 1
+ },
+ {
+  "id": "mara_neutral_room_01",
+  "speakerProfileId": "mara",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Incident. That’s an incident.",
+  "weight": 1
+ },
+ {
+  "id": "mara_neutral_room_02",
+  "speakerProfileId": "mara",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Unbelievable. And yet, on brand.",
+  "weight": 1
+ },
+ {
+  "id": "mara_neutral_room_03",
+  "speakerProfileId": "mara",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Right. Adding that to the list.",
+  "weight": 1
+ }
+]

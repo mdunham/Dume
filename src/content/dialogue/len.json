@@ -1,0 +1,1094 @@
+[
+ {
+  "id": "len_fight_assigned_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I came in to fix a hinge.",
+  "weight": 1
+ },
+ {
+  "id": "len_fight_assigned_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You could’ve just asked me to break something. I’ve got a drawer for that.",
+  "weight": 1
+ },
+ {
+  "id": "len_fight_assigned_operator_03",
+  "speakerProfileId": "len",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "irritated",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You ever leave a machine alone when it’s running fine? No. Course you bloody don’t.",
+  "weight": 1
+ },
+ {
+  "id": "len_fight_assigned_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "I’ve stripped worse than you for parts, {{rival}}.",
+  "weight": 1,
+  "replyTag": "parts"
+ },
+ {
+  "id": "len_fight_assigned_rival_02",
+  "speakerProfileId": "len",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You look like something I’d find at the bottom of a pump.",
+  "weight": 1,
+  "replyTag": "pump"
+ },
+ {
+  "id": "len_fight_assigned_rival_03",
+  "speakerProfileId": "len",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "vic"
+  },
+  "text": "Vic. They discontinued you for a reason.",
+  "weight": 2,
+  "replyTag": "discontinued"
+ },
+ {
+  "id": "len_fight_assigned_rival_04",
+  "speakerProfileId": "len",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "mara"
+  },
+  "text": "Mara. Put the clipboard down. It’s holding you back.",
+  "weight": 2,
+  "replyTag": "clipboard"
+ },
+ {
+  "id": "len_fight_assigned_rival_05",
+  "speakerProfileId": "len",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "sameProfile": true
+  },
+  "text": "Huh. I’d want more for that one. Less mileage.",
+  "weight": 2
+ },
+ {
+  "id": "len_fight_assigned_rival_06",
+  "speakerProfileId": "len",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "angry",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true,
+   "selfStarted": true
+  },
+  "text": "That’s it, {{rival}}. I’m voiding your fucking warranty.",
+  "weight": 2
+ },
+ {
+  "id": "len_grab_repeated_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You keep picking me up like you’re checking the bottom for a price.",
+  "weight": 1
+ },
+ {
+  "id": "len_grab_repeated_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Three times. Things wear out when you handle them, {{operator}}.",
+  "weight": 1
+ },
+ {
+  "id": "len_grab_repeated_operator_03",
+  "speakerProfileId": "len",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m not a snow globe. Quit shaking me, you daft bastard.",
+  "weight": 1
+ },
+ {
+  "id": "len_grab_repeated_operator_04",
+  "speakerProfileId": "len",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Back again. You’ve got the hands of a claw machine and half the shitting success.",
+  "weight": 2
+ },
+ {
+  "id": "len_grabbed_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "GRABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "If something falls out of my pocket, that’s mine.",
+  "weight": 1
+ },
+ {
+  "id": "len_grabbed_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "GRABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Lift with your knees. Or don’t. I hope you don’t.",
+  "weight": 1
+ },
+ {
+  "id": "len_prop_hit_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That {{prop}} was fine where it was. So was I.",
+  "weight": 1
+ },
+ {
+  "id": "len_prop_hit_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You’ve dented it. The {{prop}}, I mean. I’ll live.",
+  "weight": 1
+ },
+ {
+  "id": "len_prop_hit_operator_03",
+  "speakerProfileId": "len",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Tools go DOWN gently, {{operator}}. My skull’s not a sodding shelf.",
+  "weight": 1
+ },
+ {
+  "id": "len_prop_hit_operator_04",
+  "speakerProfileId": "len",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Same head, same {{prop}}. That’s not bad luck, that’s calibration.",
+  "weight": 2
+ },
+ {
+  "id": "len_prop_hit_operator_05",
+  "speakerProfileId": "len",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Again. I’ve met gravity, {{operator}}. We don’t need a fucking introduction every time.",
+  "weight": 2
+ },
+ {
+  "id": "len_prop_hit_operator_06",
+  "speakerProfileId": "len",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ownLimb": true
+  },
+  "text": "That’s my {{prop}}. You’ve hit me with a genuine part.",
+  "weight": 2
+ },
+ {
+  "id": "len_prop_hit_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "PROP_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "You throw like you’re returning it to the shop, {{rival}}.",
+  "weight": 1,
+  "replyTag": "throw"
+ },
+ {
+  "id": "len_prop_hit_rival_02",
+  "speakerProfileId": "len",
+  "trigger": "PROP_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That better not be one of mine, you thieving sod.",
+  "weight": 1,
+  "replyTag": "throw"
+ },
+ {
+  "id": "len_prop_hit_rival_03",
+  "speakerProfileId": "len",
+  "trigger": "PROP_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Good. I needed that {{prop}} over here anyway.",
+  "weight": 1
+ },
+ {
+  "id": "len_prop_hit_self_01",
+  "speakerProfileId": "len",
+  "trigger": "PROP_HIT",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I should’ve tested that with Vic.",
+  "weight": 1
+ },
+ {
+  "id": "len_prop_hit_self_02",
+  "speakerProfileId": "len",
+  "trigger": "PROP_HIT",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Yep. That’s where I left it.",
+  "weight": 1
+ },
+ {
+  "id": "len_prop_hit_room_01",
+  "speakerProfileId": "len",
+  "trigger": "PROP_HIT",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Building’s shedding again.",
+  "weight": 1
+ },
+ {
+  "id": "len_ledge_fall_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That’s one way to find out it’s four and a half feet.",
+  "weight": 1
+ },
+ {
+  "id": "len_ledge_fall_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I had a bad back before you, {{operator}}. Now I’ve got a bad fucking everything.",
+  "weight": 1
+ },
+ {
+  "id": "len_ledge_fall_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Shoved off a shelf. Like clearance stock. Nice, {{rival}}.",
+  "weight": 1,
+  "replyTag": "shelf"
+ },
+ {
+  "id": "len_ledge_fall_self_01",
+  "speakerProfileId": "len",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I knew that edge was there. I built that edge.",
+  "weight": 1
+ },
+ {
+  "id": "len_ledge_fall_self_02",
+  "speakerProfileId": "len",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Sixty years and I still lose to stairs. And there weren’t even any bloody stairs.",
+  "weight": 1
+ },
+ {
+  "id": "len_attack_whiff_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Your timing belt’s gone, {{rival}}.",
+  "weight": 1,
+  "replyTag": "whiff"
+ },
+ {
+  "id": "len_attack_whiff_rival_02",
+  "speakerProfileId": "len",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Felt a draught there. Cheers, it’s warm in here.",
+  "weight": 1,
+  "replyTag": "whiff"
+ },
+ {
+  "id": "len_attack_whiff_rival_03",
+  "speakerProfileId": "len",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve seen ceiling fans with more bloody intent.",
+  "weight": 1,
+  "replyTag": "whiff"
+ },
+ {
+  "id": "len_attack_whiff_self_01",
+  "speakerProfileId": "len",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Needs a quarter turn to the left. Me, I mean.",
+  "weight": 1
+ },
+ {
+  "id": "len_attack_whiff_self_02",
+  "speakerProfileId": "len",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Hit absolutely sod all. Consistent, though.",
+  "weight": 1
+ },
+ {
+  "id": "len_taunt_heard_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "I’ve got seized bolts that talk less than you, {{rival}}.",
+  "weight": 1
+ },
+ {
+  "id": "len_taunt_heard_rival_02",
+  "speakerProfileId": "len",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Mm. Say it again. The exhaust was running.",
+  "weight": 1
+ },
+ {
+  "id": "len_taunt_heard_rival_03",
+  "speakerProfileId": "len",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "All that noise and no compression. You want your arse looked at.",
+  "weight": 1
+ },
+ {
+  "id": "len_taunt_heard_rival_04",
+  "speakerProfileId": "len",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "vic"
+  },
+  "text": "Never touched your trapdoor, Vic. Watched it. Twice.",
+  "weight": 2,
+  "replyTo": "trapdoor"
+ },
+ {
+  "id": "len_taunt_heard_rival_05",
+  "speakerProfileId": "len",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "mara"
+  },
+  "text": "Ruin it, then. I’ll have it fixed by lunch.",
+  "weight": 2,
+  "replyTo": "respect"
+ },
+ {
+  "id": "len_limb_lost_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm",
+   "remainingArms": 1
+  },
+  "text": "You took my good arm. The other one’s still available for complaints.",
+  "weight": 2
+ },
+ {
+  "id": "len_limb_lost_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm"
+  },
+  "text": "There were four screws holding that on. You didn’t use any of them.",
+  "weight": 2
+ },
+ {
+  "id": "len_limb_lost_operator_03",
+  "speakerProfileId": "len",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm"
+  },
+  "text": "That’s a perfectly good arm! You don’t scrap a good arm, you bloody vandal!",
+  "weight": 2
+ },
+ {
+  "id": "len_limb_lost_operator_04",
+  "speakerProfileId": "len",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm",
+   "remainingArms": 0
+  },
+  "text": "Well, that’s me out of the glove business.",
+  "weight": 2
+ },
+ {
+  "id": "len_limb_lost_operator_05",
+  "speakerProfileId": "len",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg"
+  },
+  "text": "I had two of those for a reason, {{operator}}.",
+  "weight": 2
+ },
+ {
+  "id": "len_limb_lost_operator_06",
+  "speakerProfileId": "len",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg"
+  },
+  "text": "You’ve taken a leg off a standing man. Who the fuck trained you, termites?",
+  "weight": 2
+ },
+ {
+  "id": "len_limb_lost_operator_07",
+  "speakerProfileId": "len",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg",
+   "remainingLegs": 0
+  },
+  "text": "Low-clearance model now, am I?",
+  "weight": 2
+ },
+ {
+  "id": "len_limb_lost_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "I’ll want that back, {{rival}}. With the bolts.",
+  "weight": 1
+ },
+ {
+  "id": "len_injured_recovery_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Still runs. Pulls to one side, but it runs.",
+  "weight": 1
+ },
+ {
+  "id": "len_injured_recovery_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Down a {{limb}}. Lighter. Better mileage.",
+  "weight": 1
+ },
+ {
+  "id": "len_injured_recovery_operator_03",
+  "speakerProfileId": "len",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You’ll have to take more than that off me, {{operator}}. I’m mostly spite and fucking solder.",
+  "weight": 1
+ },
+ {
+  "id": "len_injured_recovery_operator_04",
+  "speakerProfileId": "len",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "how": "crawl"
+  },
+  "text": "Belongs on the floor, this. Dropped a washer down here in June.",
+  "weight": 2
+ },
+ {
+  "id": "len_injured_recovery_operator_05",
+  "speakerProfileId": "len",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm",
+   "remainingArms": 1
+  },
+  "text": "One hand’s plenty. You should see me do gaskets.",
+  "weight": 2
+ },
+ {
+  "id": "len_fight_won_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Not worth the parts, {{rival}}.",
+  "weight": 1
+ },
+ {
+  "id": "len_fight_won_rival_02",
+  "speakerProfileId": "len",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "There’s your problem. You were switched on.",
+  "weight": 1
+ },
+ {
+  "id": "len_fight_won_rival_03",
+  "speakerProfileId": "len",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Beyond economic repair, you poor sod.",
+  "weight": 1
+ },
+ {
+  "id": "len_fight_won_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "FIGHT_WON",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Right. Can I do the hinge now?",
+  "weight": 1
+ },
+ {
+  "id": "len_ko_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "KO",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true,
+   "byOperator": true
+  },
+  "text": "You’ve tripped {{rival}}’s breaker. Give it a minute.",
+  "weight": 2
+ },
+ {
+  "id": "len_ko_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "KO",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "There’s an off switch? All this bloody time there’s been an off switch?",
+  "weight": 2
+ },
+ {
+  "id": "len_ko_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "KO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Try turning {{rival}} off and leaving it.",
+  "weight": 1
+ },
+ {
+  "id": "len_ko_rival_02",
+  "speakerProfileId": "len",
+  "trigger": "KO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Quieter. Much better machine.",
+  "weight": 1
+ },
+ {
+  "id": "len_death_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "DEATH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "That’s a write-off, that is. You’ll not buff that out.",
+  "weight": 2
+ },
+ {
+  "id": "len_death_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "DEATH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "Christ, {{operator}}. I only fix hinges.",
+  "weight": 2
+ },
+ {
+  "id": "len_death_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "DEATH",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Dibs on the boots.",
+  "weight": 1
+ },
+ {
+  "id": "len_fight_interrupted_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "FIGHT_INTERRUPTED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Good. My tea’s going cold.",
+  "weight": 1
+ },
+ {
+  "id": "len_fight_interrupted_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "FIGHT_INTERRUPTED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "On, off, on, off. This is how you burn out a motor.",
+  "weight": 2
+ },
+ {
+  "id": "len_fight_interrupted_operator_03",
+  "speakerProfileId": "len",
+  "trigger": "FIGHT_INTERRUPTED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You’ve got the commitment of a wet fart, {{operator}}.",
+  "weight": 1
+ },
+ {
+  "id": "len_body_hit_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "BODY_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "Stop storing people on top of me.",
+  "weight": 2
+ },
+ {
+  "id": "len_body_hit_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "BODY_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "You’re heavier than you look, {{rival}}. And you look heavy.",
+  "weight": 1
+ },
+ {
+  "id": "len_knockdown_self_01",
+  "speakerProfileId": "len",
+  "trigger": "KNOCKDOWN",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ll just be down here, then. With the good screws.",
+  "weight": 1
+ },
+ {
+  "id": "len_knockdown_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "KNOCKDOWN",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Fair hit. Wrong man, but fair hit.",
+  "weight": 1
+ },
+ {
+  "id": "len_idle_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "IDLE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You going to use me or just let me rust?",
+  "weight": 1
+ },
+ {
+  "id": "len_idle_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "IDLE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Whoever’s got my ten mil socket, I know it’s you, {{operator}}.",
+  "weight": 1
+ },
+ {
+  "id": "len_idle_operator_03",
+  "speakerProfileId": "len",
+  "trigger": "IDLE",
+  "targetKind": "operator",
+  "angerBand": "irritated",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You’ve got a face like a job nobody bloody quoted for.",
+  "weight": 1
+ },
+ {
+  "id": "len_idle_room_01",
+  "speakerProfileId": "len",
+  "trigger": "IDLE",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That crate’s worth more than the lot of us.",
+  "weight": 1
+ },
+ {
+  "id": "len_neutral_room_01",
+  "speakerProfileId": "len",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Heard that go.",
+  "weight": 1
+ },
+ {
+  "id": "len_neutral_room_02",
+  "speakerProfileId": "len",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That’ll want looking at.",
+  "weight": 1
+ },
+ {
+  "id": "len_neutral_room_03",
+  "speakerProfileId": "len",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Seen worse. Not today, but I’ve seen it.",
+  "weight": 1
+ }
+]

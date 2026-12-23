@@ -1,0 +1,1109 @@
+[
+ {
+  "id": "vic_fight_assigned_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Finally, a booking! What’s my light cue?",
+  "weight": 1
+ },
+ {
+  "id": "vic_fight_assigned_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "No entrance music? I’ve been abducted with more ceremony.",
+  "weight": 1
+ },
+ {
+  "id": "vic_fight_assigned_operator_03",
+  "speakerProfileId": "vic",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "irritated",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You put ME on the undercard, {{operator}}? I’ve headlined better shitholes than this.",
+  "weight": 1
+ },
+ {
+  "id": "vic_fight_assigned_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "{{rival}}! Tonight you lose to a legend. Tomorrow you lie about it.",
+  "weight": 1,
+  "replyTag": "legend"
+ },
+ {
+  "id": "vic_fight_assigned_rival_02",
+  "speakerProfileId": "vic",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Try to fall toward the good seats.",
+  "weight": 1,
+  "replyTag": "seats"
+ },
+ {
+  "id": "vic_fight_assigned_rival_03",
+  "speakerProfileId": "vic",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "mara"
+  },
+  "text": "Ah, the critic. Bring the clipboard, sweetheart, I’ll autograph it.",
+  "weight": 2,
+  "replyTag": "critic"
+ },
+ {
+  "id": "vic_fight_assigned_rival_04",
+  "speakerProfileId": "vic",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "len"
+  },
+  "text": "Len! Nineteen ninety-eight! The trapdoor! I remember, you greasy bastard!",
+  "weight": 2,
+  "replyTag": "trapdoor"
+ },
+ {
+  "id": "vic_fight_assigned_rival_05",
+  "speakerProfileId": "vic",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "sameProfile": true
+  },
+  "text": "At last. An opponent with bone structure.",
+  "weight": 2
+ },
+ {
+  "id": "vic_fight_assigned_rival_06",
+  "speakerProfileId": "vic",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "angry",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true,
+   "selfStarted": true
+  },
+  "text": "No bell! No referee! Just me and your stupid face, {{rival}}!",
+  "weight": 2
+ },
+ {
+  "id": "vic_grab_repeated_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Three lifts and not one of them with a spin. Amateur.",
+  "weight": 1
+ },
+ {
+  "id": "vic_grab_repeated_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Hands off the talent! The talent bruises, goddammit!",
+  "weight": 1
+ },
+ {
+  "id": "vic_grab_repeated_operator_03",
+  "speakerProfileId": "vic",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I do my own wirework, {{operator}}. It’s in the contract you lost.",
+  "weight": 1
+ },
+ {
+  "id": "vic_grab_repeated_operator_04",
+  "speakerProfileId": "vic",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Again?! I’ve had stalkers with better boundaries, you clingy little shit.",
+  "weight": 2
+ },
+ {
+  "id": "vic_grabbed_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "GRABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Careful! This shirt has outlived two agents.",
+  "weight": 1
+ },
+ {
+  "id": "vic_grabbed_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "GRABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Oh, we’re flying now? Get my good side.",
+  "weight": 1
+ },
+ {
+  "id": "vic_prop_hit_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "A {{prop}}! Who blocked this scene, {{operator}}? A forklift?",
+  "weight": 1
+ },
+ {
+  "id": "vic_prop_hit_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve been hit by falling scenery before. It was better written.",
+  "weight": 1
+ },
+ {
+  "id": "vic_prop_hit_operator_03",
+  "speakerProfileId": "vic",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "My FACE, you clumsy bastard! That’s the part people paid for!",
+  "weight": 1
+ },
+ {
+  "id": "vic_prop_hit_operator_04",
+  "speakerProfileId": "vic",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "The {{prop}} again! At this point it’s got more goddamn stage time than me!",
+  "weight": 2
+ },
+ {
+  "id": "vic_prop_hit_operator_05",
+  "speakerProfileId": "vic",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Once is an accident. Twice is a review.",
+  "weight": 2
+ },
+ {
+  "id": "vic_prop_hit_operator_06",
+  "speakerProfileId": "vic",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ownLimb": true
+  },
+  "text": "Struck by my own {{prop}}. Even dismembered, I steal the fucking scene.",
+  "weight": 2
+ },
+ {
+  "id": "vic_prop_hit_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "PROP_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Props, {{rival}}? The last refuge of the untalented.",
+  "weight": 1,
+  "replyTag": "props"
+ },
+ {
+  "id": "vic_prop_hit_rival_02",
+  "speakerProfileId": "vic",
+  "trigger": "PROP_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Throw something else! Throw a punch! Oh wait, you’re shit at those.",
+  "weight": 1,
+  "replyTag": "props"
+ },
+ {
+  "id": "vic_prop_hit_rival_03",
+  "speakerProfileId": "vic",
+  "trigger": "PROP_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "In my day we were pelted with roses. And one lamp.",
+  "weight": 1
+ },
+ {
+  "id": "vic_prop_hit_self_01",
+  "speakerProfileId": "vic",
+  "trigger": "PROP_HIT",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Physical comedy. You wouldn’t understand. I barely do.",
+  "weight": 1
+ },
+ {
+  "id": "vic_prop_hit_self_02",
+  "speakerProfileId": "vic",
+  "trigger": "PROP_HIT",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I meant to do that. I meant to do that twice.",
+  "weight": 1
+ },
+ {
+  "id": "vic_prop_hit_room_01",
+  "speakerProfileId": "vic",
+  "trigger": "PROP_HIT",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "This venue is haunted and unprofessional.",
+  "weight": 1
+ },
+ {
+  "id": "vic_ledge_fall_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That was a stage dive with no audience, {{operator}}. That’s just falling.",
+  "weight": 1
+ },
+ {
+  "id": "vic_ledge_fall_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You threw me off the only stage in the building, you monster!",
+  "weight": 1
+ },
+ {
+  "id": "vic_ledge_fall_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Upstaged and then de-staged. That’s low, {{rival}}. Literally.",
+  "weight": 1,
+  "replyTag": "stage"
+ },
+ {
+  "id": "vic_ledge_fall_self_01",
+  "speakerProfileId": "vic",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "And that’s why you never exit stage left.",
+  "weight": 1
+ },
+ {
+  "id": "vic_ledge_fall_self_02",
+  "speakerProfileId": "vic",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Nobody saw that. If you saw that, screw you, you didn’t.",
+  "weight": 1
+ },
+ {
+  "id": "vic_attack_whiff_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "If you’re swinging at my reputation, get in line.",
+  "weight": 1,
+  "replyTag": "whiff"
+ },
+ {
+  "id": "vic_attack_whiff_rival_02",
+  "speakerProfileId": "vic",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Missed! The crowd goes mild!",
+  "weight": 1,
+  "replyTag": "whiff"
+ },
+ {
+  "id": "vic_attack_whiff_rival_03",
+  "speakerProfileId": "vic",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "My ex-wives have landed cleaner shots, and two of them were on the phone.",
+  "weight": 1,
+  "replyTag": "whiff"
+ },
+ {
+  "id": "vic_attack_whiff_self_01",
+  "speakerProfileId": "vic",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That one was for the balcony.",
+  "weight": 1
+ },
+ {
+  "id": "vic_attack_whiff_self_02",
+  "speakerProfileId": "vic",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "The lighting in here is complete horseshit.",
+  "weight": 1
+ },
+ {
+  "id": "vic_attack_whiff_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "operator",
+  "angerBand": "angry",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’d have hit that with a proper spotlight, {{operator}}!",
+  "weight": 1
+ },
+ {
+  "id": "vic_taunt_heard_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Who writes your material? Nobody? It shows.",
+  "weight": 1
+ },
+ {
+  "id": "vic_taunt_heard_rival_02",
+  "speakerProfileId": "vic",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Heckle me again, {{rival}}. I’ll bill you for the lesson.",
+  "weight": 1
+ },
+ {
+  "id": "vic_taunt_heard_rival_03",
+  "speakerProfileId": "vic",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve been booed by nuns, you prick. You’re a warm-up.",
+  "weight": 1
+ },
+ {
+  "id": "vic_taunt_heard_rival_04",
+  "speakerProfileId": "vic",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "mara"
+  },
+  "text": "Expectations? Madam, I have never once met those.",
+  "weight": 2,
+  "replyTo": "review"
+ },
+ {
+  "id": "vic_taunt_heard_rival_05",
+  "speakerProfileId": "vic",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "len"
+  },
+  "text": "Discontinued? I’m vintage, you dented toolbox.",
+  "weight": 2,
+  "replyTo": "discontinued"
+ },
+ {
+  "id": "vic_limb_lost_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm"
+  },
+  "text": "My waving arm! What will I do at airports?!",
+  "weight": 2
+ },
+ {
+  "id": "vic_limb_lost_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm"
+  },
+  "text": "I had that arm INSURED, you absolute butcher! For almost forty goddamn dollars!",
+  "weight": 2
+ },
+ {
+  "id": "vic_limb_lost_operator_03",
+  "speakerProfileId": "vic",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm",
+   "remainingArms": 1
+  },
+  "text": "One hand left. So much for my own applause.",
+  "weight": 2
+ },
+ {
+  "id": "vic_limb_lost_operator_04",
+  "speakerProfileId": "vic",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm",
+   "remainingArms": 0
+  },
+  "text": "No arms! Do you know how hard it is to take a bow without arms?",
+  "weight": 2
+ },
+ {
+  "id": "vic_limb_lost_operator_05",
+  "speakerProfileId": "vic",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg"
+  },
+  "text": "They told me to break a leg, {{operator}}. Break!",
+  "weight": 2
+ },
+ {
+  "id": "vic_limb_lost_operator_06",
+  "speakerProfileId": "vic",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg"
+  },
+  "text": "That was my good side’s leg! The dance career is fucked!",
+  "weight": 2
+ },
+ {
+  "id": "vic_limb_lost_operator_07",
+  "speakerProfileId": "vic",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg",
+   "remainingLegs": 0
+  },
+  "text": "Shorter, yes. Diminished? Never.",
+  "weight": 2
+ },
+ {
+  "id": "vic_limb_lost_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Give it back, {{rival}}. That was the original cast.",
+  "weight": 1
+ },
+ {
+  "id": "vic_injured_recovery_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm"
+  },
+  "text": "Ladies and gentlemen, the comeback! Hold your applause, I can’t join in.",
+  "weight": 2
+ },
+ {
+  "id": "vic_injured_recovery_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You can take my {{limb}}, {{operator}}, but you can’t take my second act.",
+  "weight": 1
+ },
+ {
+  "id": "vic_injured_recovery_operator_03",
+  "speakerProfileId": "vic",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Still here! Like glitter and bad reviews, you son of a bitch!",
+  "weight": 1
+ },
+ {
+  "id": "vic_injured_recovery_operator_04",
+  "speakerProfileId": "vic",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "how": "crawl"
+  },
+  "text": "Observe the crawl. Raw. Vulnerable. Award season.",
+  "weight": 2
+ },
+ {
+  "id": "vic_injured_recovery_operator_05",
+  "speakerProfileId": "vic",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "how": "attack",
+   "lostPartKind": "arm"
+  },
+  "text": "One arm, one hit. That’s called economy of performance.",
+  "weight": 2
+ },
+ {
+  "id": "vic_fight_won_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "And THAT’S why my name goes on top, {{rival}}!",
+  "weight": 1
+ },
+ {
+  "id": "vic_fight_won_rival_02",
+  "speakerProfileId": "vic",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Stay down. You’re finally giving a believable performance.",
+  "weight": 1
+ },
+ {
+  "id": "vic_fight_won_rival_03",
+  "speakerProfileId": "vic",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Eleven weeks in Reno, baby! Suck on that!",
+  "weight": 1
+ },
+ {
+  "id": "vic_fight_won_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "FIGHT_WON",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Tell me you were filming, {{operator}}. Lie if you have to.",
+  "weight": 1
+ },
+ {
+  "id": "vic_ko_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "KO",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true,
+   "byOperator": true
+  },
+  "text": "You dropped the curtain on {{rival}} during my monologue!",
+  "weight": 2
+ },
+ {
+  "id": "vic_ko_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "KO",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "I had a finishing move! It had a NAME, damn you!",
+  "weight": 2
+ },
+ {
+  "id": "vic_ko_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "KO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Asleep during my set. I’ve had worse Tuesdays.",
+  "weight": 1
+ },
+ {
+  "id": "vic_ko_rival_02",
+  "speakerProfileId": "vic",
+  "trigger": "KO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Someone wake {{rival}}. They’re missing me.",
+  "weight": 1
+ },
+ {
+  "id": "vic_death_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "DEATH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true,
+   "byOperator": true
+  },
+  "text": "You cancelled {{rival}}. Mid-season. Cold.",
+  "weight": 2
+ },
+ {
+  "id": "vic_death_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "DEATH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "Holy shit, {{operator}}. I assumed we were using stunt death.",
+  "weight": 2
+ },
+ {
+  "id": "vic_death_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "DEATH",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ll do the eulogy. It’s mostly about me.",
+  "weight": 1
+ },
+ {
+  "id": "vic_fight_interrupted_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "FIGHT_INTERRUPTED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You don’t stop the show for notes, {{operator}}!",
+  "weight": 1
+ },
+ {
+  "id": "vic_fight_interrupted_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "FIGHT_INTERRUPTED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Who the hell cuts away before the big number?",
+  "weight": 1
+ },
+ {
+  "id": "vic_fight_interrupted_operator_03",
+  "speakerProfileId": "vic",
+  "trigger": "FIGHT_INTERRUPTED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Another intermission? The bar must be paying you.",
+  "weight": 2
+ },
+ {
+  "id": "vic_body_hit_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "BODY_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "I asked for supporting cast, not a cast.",
+  "weight": 2
+ },
+ {
+  "id": "vic_body_hit_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "BODY_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Crowd surfing requires a crowd, {{rival}}!",
+  "weight": 1
+ },
+ {
+  "id": "vic_knockdown_self_01",
+  "speakerProfileId": "vic",
+  "trigger": "KNOCKDOWN",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m not down. I’m playing to the front row.",
+  "weight": 1
+ },
+ {
+  "id": "vic_knockdown_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "KNOCKDOWN",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Lucky shot, {{rival}}! Even my damn knees were surprised!",
+  "weight": 1
+ },
+ {
+  "id": "vic_idle_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "IDLE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ll be in my trailer. Oh, right. You never got me a trailer.",
+  "weight": 1
+ },
+ {
+  "id": "vic_idle_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "IDLE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Some of us are aging in real time, {{operator}}.",
+  "weight": 1
+ },
+ {
+  "id": "vic_idle_operator_03",
+  "speakerProfileId": "vic",
+  "trigger": "IDLE",
+  "targetKind": "operator",
+  "angerBand": "irritated",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Dead air! You’re giving me dead goddamn air!",
+  "weight": 1
+ },
+ {
+  "id": "vic_idle_room_01",
+  "speakerProfileId": "vic",
+  "trigger": "IDLE",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Concrete. Fluorescents. I’ve played worse. Not much worse.",
+  "weight": 1
+ },
+ {
+  "id": "vic_neutral_room_01",
+  "speakerProfileId": "vic",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m keeping that in the act.",
+  "weight": 1
+ },
+ {
+  "id": "vic_neutral_room_02",
+  "speakerProfileId": "vic",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Unrehearsed! Completely unrehearsed!",
+  "weight": 1
+ },
+ {
+  "id": "vic_neutral_room_03",
+  "speakerProfileId": "vic",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "And scene.",
+  "weight": 1
+ }
+]
