@@ -3,14 +3,29 @@
 <head>
 <meta charset="utf-8">
 <title>Dume</title>
+<link rel="canonical" href="https://dume.consult-matt.com/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="description" content="A ragdoll steel plant full of people who will not let it go.">
+<meta name="description" content="Six coworkers, one steel plant, no insurance. Pick two, start a fight, then make it worse.">
 <meta name="theme-color" content="#0d1012">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dume">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dume">
+<meta property="og:url" content="https://dume.consult-matt.com/">
+<meta property="og:title" content="Dume: somebody's getting written up">
+<meta property="og:description" content="Six coworkers, one steel plant, no insurance. Pick two, start a fight, then make it worse.">
+<meta property="og:image" content="https://dume.consult-matt.com/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A brawl on a steel plant floor under a DUME sign with the E hanging by one bolt.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dume: somebody's getting written up">
+<meta name="twitter:description" content="Six coworkers, one steel plant, no insurance. Pick two, start a fight, then make it worse.">
+<meta name="twitter:image" content="https://dume.consult-matt.com/og.jpg">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -21,13 +36,17 @@
 <div id="hud" hidden></div>
 <div id="start">
   <div class="start-in">
-    <h1>DUME</h1>
-    <p class="lede">You run the plant. They work here. Nobody is happy about it.</p>
-    <button id="go" class="big" disabled>Loading</button>
-    <div class="bar" role="progressbar" aria-label="Loading"><i id="load"></i></div>
+    <h1><svg class="sign" id="sign" viewBox="-3 -3 252 118" role="img" aria-label="Dume">
+<defs><linearGradient id="paint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc246"/><stop offset=".55" stop-color="#ffb31f"/><stop offset="1" stop-color="#e2920c"/></linearGradient></defs>
+<g transform="translate(0 0)"><path class="edge" d="M0 0H29Q53 0 53 25V75Q53 100 29 100H0Z M20 19V81H26Q33 81 33 73V27Q33 19 26 19Z" transform="translate(1.6 2.2)"/><path class="face" d="M0 0H29Q53 0 53 25V75Q53 100 29 100H0Z M20 19V81H26Q33 81 33 73V27Q33 19 26 19Z"/><path class="chip" d="M0 38 3 41 1 46 4 52 0 55Z M44 8 48 6 50 13 46 12Z"/><g transform="translate(10 9)"><circle r="4.2" class="bw"/><path class="bn" d="M-2.7 0-1.35-2.340H1.35L2.7 0 1.35 2.340H-1.35Z"/></g><g transform="translate(10 91)"><circle r="4.2" class="bw"/><path class="bn" d="M-2.7 0-1.35-2.340H1.35L2.7 0 1.35 2.340H-1.35Z"/></g></g><g transform="translate(61 0)"><path class="edge" d="M0 0H20V74Q20 82 26.5 82T33 74V0H53V76Q53 100 26.5 100T0 76Z" transform="translate(1.6 2.2)"/><path class="face" d="M0 0H20V74Q20 82 26.5 82T33 74V0H53V76Q53 100 26.5 100T0 76Z"/><path class="chip" d="M20 20 16 23 18 29 20 30Z M53 60 49 63 51 68 48 73 53 76Z"/><g transform="translate(10 9)"><circle r="4.2" class="bw"/><path class="bn" d="M-2.7 0-1.35-2.340H1.35L2.7 0 1.35 2.340H-1.35Z"/></g><g transform="translate(43 9)"><circle r="4.2" class="bw"/><path class="bn" d="M-2.7 0-1.35-2.340H1.35L2.7 0 1.35 2.340H-1.35Z"/></g></g><g transform="translate(122 0)"><path class="edge" d="M0 0H23L35 46 47 0H70V100H51V42L40 82H30L19 42V100H0Z" transform="translate(1.6 2.2)"/><path class="face" d="M0 0H23L35 46 47 0H70V100H51V42L40 82H30L19 42V100H0Z"/><path class="chip" d="M0 88 5 90 4 95 8 100H0Z M61 0 59 4 63 6 66 3 68 0Z"/><g transform="translate(9.5 91)"><circle r="4.2" class="bw"/><path class="bn" d="M-2.7 0-1.35-2.340H1.35L2.7 0 1.35 2.340H-1.35Z"/></g><g transform="translate(60.5 91)"><circle r="4.2" class="bw"/><path class="bn" d="M-2.7 0-1.35-2.340H1.35L2.7 0 1.35 2.340H-1.35Z"/></g></g>
+<g transform="translate(200 0)"><path class="ghost" d="M0 0H46V19H20V40H40V58H20V81H46V100H0Z"/><circle cx="37" cy="9.5" r="1.9" class="hole"/><g id="loose" class="loose"><path class="edge" d="M0 0H46V19H20V40H40V58H20V81H46V100H0Z" transform="translate(1.6 2.2)"/><path class="face" d="M0 0H46V19H20V40H40V58H20V81H46V100H0Z"/><path class="chip" d="M46 0 43 4 40 3 38 0Z M20 66 17 69 19 74 20 75Z"/><g transform="translate(10 9.5)"><circle r="4.2" class="bw"/><path class="bn" d="M-2.7 0-1.35-2.340H1.35L2.7 0 1.35 2.340H-1.35Z"/></g><circle cx="37" cy="9.5" r="2" class="hole"/></g><g class="last"><g transform="translate(37 9.5)"><circle r="4.2" class="bw"/><path class="bn" d="M-2.7 0-1.35-2.340H1.35L2.7 0 1.35 2.340H-1.35Z"/></g></g></g>
+</svg></h1>
+    <p class="lede">Six coworkers. One steel plant. No insurance.</p>
+    <button id="go" class="big" disabled><i id="load"></i><span>Loading</span></button>
+    <p class="note">Adults only: swearing, gore and limbs that come off. Settings can tone it down.</p>
     <p class="offline" id="offline" role="status"></p>
-    <p class="note">For adults: swearing, cartoon brutality and limbs that come off. You can turn the blood and the insults down in Settings.</p>
   </div>
+  <p class="quip" id="quip" aria-hidden="true"></p>
 </div>
 <noscript>Dume needs JavaScript and WebGL.</noscript>
 <script type="module" src="/src/main.ts"></script>

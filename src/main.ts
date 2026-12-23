@@ -14,7 +14,8 @@ import { Stage } from './render/stage.ts';
 import { Sim } from './sim/sim.ts';
 import { Sound } from './ui/audio.ts';
 
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, go = $<HTMLButtonElement>('go'), bar = $('load');
+document.documentElement.classList.add('booting');
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, go = $<HTMLButtonElement>('go'), bar = $('load'), label = go.querySelector('span')!, quip = $('quip');
 const progress = (v: number) => (bar.style.transform = `scaleX(${v})`);
 const paint = () => new Promise<void>((r) => setTimeout(r, 0));
 
@@ -22,7 +23,7 @@ async function boot() {
   const s = loadSettings(), canvas = $<HTMLCanvasElement>('view'), params = new URLSearchParams(location.search);
   let stage: Stage; const fonts = Promise.all(['500', '600', '700'].map((w) => document.fonts.load(`${w} 40px "Barlow Condensed"`))).catch(() => {});
   await Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]);
-  try { stage = new Stage(canvas); } catch { go.textContent = 'This browser has no 3D support'; return; }
+  try { stage = new Stage(canvas); } catch { label.textContent = 'This browser has no 3D support'; return; }
   let done = 0; const tick = () => progress(++done / (ROSTER.length + 5));
   await Promise.all([RAPIER.init().then(tick), ...ROSTER.map((p) => stage.lib.load(p).then(tick)), loadDog(stage.lib).then(tick), loadSkins(stage.lib).then((k) => stage.dress(k)).then(tick)]);
   stage.setQuality(s.quality); await paint();
@@ -38,8 +39,11 @@ async function boot() {
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; game.input.cancelAll(); }); canvas.addEventListener('webglcontextrestored', () => { lost = false; });
   document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { sound.hush(); sound.suspend(); } else sound.unlock(); });
   addEventListener('pointerup', () => sound.unlock(), { capture: true });
-  const pwa = registerPwa(game, (t) => { $('offline').textContent = t; }); go.disabled = false; go.textContent = 'Open the plant'; bar.parentElement!.style.visibility = 'hidden';
+  const pwa = registerPwa(game, (t) => { $('offline').textContent = t; }); go.disabled = false; label.textContent = 'Clock in';
+  // Someone is always already fighting when you turn up.
+  const loose = $('loose'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let said = -1; if (!calm) game.attract((hard) => loose.animate([{ transform: 'rotate(21deg)' }, { transform: `rotate(${21 + hard}deg)` }, { transform: `rotate(${21 - hard * 0.6}deg)` }, { transform: `rotate(${21 + hard * 0.3}deg)` }, { transform: 'rotate(21deg)' }], { duration: 900, easing: 'ease-in-out' }), (c, name, accent) => { const k = c?.key ?? 0; if (k === said) return; said = k; quip.classList.toggle('on', !!c); if (c) { const b = document.createElement('b'); b.textContent = name; b.style.color = accent; quip.replaceChildren(b, c.text); } });
+  document.documentElement.classList.replace('booting', 'ready');
   const open = () => { sound.unlock(); $('start').hidden = true; $('hud').hidden = false; game.begin(); pwa.started(); }; go.addEventListener('click', open, { once: true });
   if (import.meta.env.DEV || params.has('debug')) (window as unknown as Record<string, unknown>).__dume = { game, stage, ROSTER, voices: VOICES };
 }
-boot().catch((e) => { console.error(e); go.disabled = false; go.textContent = 'Loading failed. Try again'; go.onclick = () => location.reload(); });
+boot().catch((e) => { console.error(e); go.disabled = false; document.documentElement.classList.remove('booting'); label.textContent = 'Loading failed. Try again'; go.onclick = () => location.reload(); });

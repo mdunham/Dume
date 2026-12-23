@@ -52,6 +52,11 @@ export class Stage {
   }
   resize(w0 = this.w, h0 = this.h) { this.w = Math.max(1, w0); this.h = Math.max(1, h0); this.applyScale(); this.camera.aspect = this.w / this.h; this.camera.fov = this.camera.aspect < 0.8 ? 56 : 40; this.camera.updateProjectionMatrix(); }
   private applyScale() { this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, this.tier.dprCap) * this.adaptive.scale); this.renderer.setSize(this.w, this.h, false); }
+  /** 1 puts the action beside the title (above it on an upright phone), 0 in the middle. */
+  aside = 0; asideTo = 0;
+  private lean(dt: number) { if (!this.aside && !this.asideTo) return; this.aside += (this.asideTo - this.aside) * (1 - Math.exp(-dt * 4)); if (Math.abs(this.aside - this.asideTo) < 0.004) this.aside = this.asideTo; if (!this.aside) { this.camera.clearViewOffset(); return; } const up = this.w < this.h * 0.9; this.camera.setViewOffset(this.w, this.h, up ? 0 : -this.w * 0.2 * this.aside, up ? this.h * 0.235 * this.aside : 0, this.w, this.h); }
+  /** Back to where a new shift starts. */
+  home() { this.yaw = Math.PI - 0.42; this.pitch = 0.3; this.dist = 5.3; this.asideTo = 0; }
   /** Feed real frame times; only the 3D buffer changes size, the HUD is DOM and stays sharp. */
   sampleFrame(ms: number) { if (this.adaptive.push(ms)) this.applyScale(); }
 
@@ -176,7 +181,7 @@ export class Stage {
   }
 
   frame(sim: Sim, dir: Director, alpha: number, dt: number, simDt: number) {
-    this.t += dt; this.syncViews(sim); this.frameCamera(sim, dt); const cam = this.camera.position; sim.operatorAt = { x: cam.x, y: cam.y, z: cam.z };
+    this.t += dt; this.lean(dt); this.syncViews(sim); this.frameCamera(sim, dt); const cam = this.camera.position; sim.operatorAt = { x: cam.x, y: cam.y, z: cam.z };
     for (const x of this.views.values()) {
       const n = x.npc, foe = n.pilot ? n.focus : n.rival, r = foe ? this.views.get(foe) : undefined, lk = sim.lookTarget(n), look = r ? r.partGroup('head').position : lk ? w.set(lk.x, lk.y, lk.z) : null;
       x.sync(alpha, simDt, { anger: dir.peak(n.id).value / 100, talking: n.speaking, look, selected: this.selected === n.id }); x.updateLod(this.px, this.tier.lodBias);

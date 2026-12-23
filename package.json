@@ -12,7 +12,7 @@
     "spike": "node scripts/spike.ts",
     "content": "node scripts/build-profiles.mjs && node scripts/build-dialogue.mjs && node scripts/build-fighters.mjs && node scripts/build-dog.mjs",
     "audit:build": "node scripts/audit-build.mjs",
-    "test:browser": "node tests/browser/mouse.mjs && node tests/browser/touch.mjs && node tests/browser/gore.mjs && node tests/browser/chaos.mjs && node tests/browser/offline.mjs && node tests/browser/update.mjs && node tests/browser/lod.mjs",
+    "test:browser": "node tests/browser/mouse.mjs && node tests/browser/touch.mjs && node tests/browser/gore.mjs && node tests/browser/chaos.mjs && node tests/browser/offline.mjs && node tests/browser/update.mjs && node tests/browser/lod.mjs && node tests/browser/title.mjs",
     "test:live": "node tests/browser/live.mjs",
     "perf": "node tests/browser/perf.mjs",
     "feel": "node scripts/feel.ts"
