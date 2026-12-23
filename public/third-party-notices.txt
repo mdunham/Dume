@@ -44,3 +44,6 @@ Men's screams come from Aargh! Male Screams, compiled by congusbongus. Trimmed a
 
 The fighters' voices were generated ahead of time with Kokoro 82M v1.0 by hexgrad, Apache License 2.0. The model itself is not included.
   https://huggingface.co/hexgrad/Kokoro-82M
+
+The soundtrack is original to Dume, played on CC0 instrument recordings by Karoryfer Samples (Growlybass, Big Rusty Drums, Black And Green Guitars).
+  https://github.com/sfzinstruments

@@ -36,6 +36,7 @@ export class Hud {
 <section class="card panel" id="card" hidden aria-label="Selected fighter"><h2></h2><p></p><div class="meter hot"><span>Temper</span><i><u></u></i></div><div class="meter"><span>Stamina</span><i><u></u></i></div><button id="drive" class="ib take" title="Take control (T)">${ic('drive')}Take control</button><div class="row"><button id="ko" title="Knock out">KO</button><button id="kill" class="kill" title="Leaves the body where it falls">Kill</button><button id="rm" title="Take them off the floor">Remove</button></div></section>
 <div class="toast panel" id="toast" hidden><span></span><button></button></div><pre class="dbg" id="dbg" hidden></pre>
 <dialog id="dlg" aria-labelledby="dlgt"><h2 id="dlgt">Settings</h2>
+<label class="f"><span>Music<small>Drops when someone talks</small></span><select data-s="music"><option value="3">Loud</option><option value="2">Normal</option><option value="1">Quiet</option><option value="0">Off</option></select></label>
 <label class="f"><span>Gore<small>Missing limbs always show</small></span><select data-s="gore"><option value="3">Extra</option><option value="2">High</option><option value="1">Light</option><option value="0">No blood</option></select></label>
 <label class="f"><span>Insults</span><select data-s="roast"><option value="high">Vicious</option><option value="medium">Merely rude</option><option value="off">Silent</option></select></label>
 <label class="f"><span>What they call you<small>Stays on this device</small></span><input type="text" data-s="nickname" maxlength="16" placeholder="boss" autocomplete="off" spellcheck="false"></label>
@@ -52,7 +53,7 @@ export class Hud {
     const how = (t: boolean) => { this.touch = t; root.classList.toggle('touch', t); }; how(matchMedia('(pointer:coarse)').matches); addEventListener('pointerdown', (e) => how(e.pointerType !== 'mouse'), { capture: true });
     on('#fight', a.fight); on('#pause', a.pause); on('#slow', a.slow); on('#step', a.step); on('#reset', a.reset); on('#snd', a.sound); on('#full', a.fullscreen); on('#ko', a.ko); on('#kill', a.kill); on('#rm', a.remove);
     const dlg = this.q<HTMLDialogElement>('#dlg'); on('#set', () => dlg.showModal()); on('#done', () => dlg.close()); dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-    root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-s]').forEach((el) => { const k = el.dataset.s as keyof Settings, num = k === 'gore', bool = k === 'debug'; el.value = bool ? (s[k] ? '1' : '0') : String(s[k]); el.addEventListener('change', () => a.setting({ [k]: num ? Number(el.value) : bool ? el.value === '1' : el.value.trim() } as Partial<Settings>)); });
+    root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-s]').forEach((el) => { const k = el.dataset.s as keyof Settings, num = k === 'gore' || k === 'music', bool = k === 'debug'; el.value = bool ? (s[k] ? '1' : '0') : String(s[k]); el.addEventListener('change', () => a.setting({ [k]: num ? Number(el.value) : bool ? el.value === '1' : el.value.trim() } as Partial<Settings>)); });
     root.querySelectorAll('img').forEach((i) => i.addEventListener('error', () => (i.style.visibility = 'hidden')));
   }
   touch = false;

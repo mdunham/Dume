@@ -37,3 +37,7 @@ Everything above is CC0. The men's screams (`screamLow`) are not: they are the e
 ## Voices
 
 Every spoken line was generated ahead of time on the developer's own computer with [Kokoro 82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), using its stock voices: `bf_emma` for Mara, `bm_fable` for Vic, `bm_lewis` for Len, `am_fenrir` for Boone, `am_echo` for Dusty and `af_bella` for Roz. No real person's voice was copied and nothing was uploaded. The game ships only the finished recordings, never the model. Rebuild with `scripts/build-voices.ts`.
+
+## Soundtrack
+
+An original piece written for Dume by `scripts/build-music.mjs`: 150 BPM, 48 bars, 76.8 seconds, looping. No existing song, riff, lyric or sample of a record is used. It is played on recorded instruments by Karoryfer Samples, all CC0: [Growlybass](https://github.com/sfzinstruments/karoryfer.growlybass), [Big Rusty Drums](https://github.com/sfzinstruments/karoryfer.big-rusty-drums) and [Black And Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars). The exact files are in `scripts/music-samples.txt`. The scratching is a Kokoro voice shouting the game's name, dragged back and forth in code.

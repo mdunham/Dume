@@ -33,7 +33,7 @@ export class Game {
     this.input = new Input(canvas, stage, this.sim, { punch: (b) => this.press(b === 2 ? 'heavy' : 'punch'), tap: this.tap, grabbed: (n) => { if (n) { this.pick(n.id); this.next(1); } }, released: () => {}, sawed: this.sawed });
     stage.onWet = (k, at, power) => { const pan = this.pan(at), v = Math.min(1, power); if (k === 'drop') sound.play('drip', { vol: 0.2 + v * 0.35, pan, gap: 0.075, rate: 0.72 + Math.random() * 0.3 }); else if (k === 'pulse') sound.play('gush', { vol: 0.18 + v * 0.4, pan, gap: 0.12 }); else if (k === 'splat') sound.play('squelch', { vol: 0.25 + v * 0.65, pan, gap: 0.05 }); else if (k === 'bark') sound.dog(Math.random() < 0.35 ? 'snarl' : Math.random() < 0.25 ? 'growl' : 'bark', v, pan); else if (k === 'steel') sound.sizzle(v, pan); else if (k === 'yelp') sound.dog('yelp', v, pan); else if (k === 'chew') { sound.dog('snarl', 0.9, pan); sound.play('squeeze', { vol: 0.7, pan, gap: 0.1 }); sound.play('tear', { vol: 0.45, pan, gap: 0.5, delay: 0.08 }); } else if (k === 'stab') { sound.play('squelch', { vol: 1, pan, rate: 1.25 }); sound.play('tear', { vol: 0.5, pan, rate: 1.3 }); sound.play('gush', { vol: 0.7, pan, delay: 0.16 }); } else sound.play('squeeze', { vol: 0.25 + v * 0.5, pan, gap: 0.17, wide: v > 0.7 }); };
     this.hud = new Hud(hudEl, tags, { spawn: this.spawn, fight: this.fight, drop: this.drop, dog: this.dog, drive: () => this.drive(), next: this.nextFighter, release: () => this.drive(null), press: this.press, stick: (x, y) => { this.stick.x = x; this.stick.y = y; }, tool: this.setTool, pause: this.togglePause, slow: this.toggleSlow, step: this.stepOnce, reset: () => this.reset(), sound: this.toggleSound, fullscreen: this.fullscreen, ko: () => this.act((n) => this.sim.knockOut(n)), kill: () => this.act((n) => this.sim.kill(n)), remove: () => this.act((n) => { this.input.cancelAll(); this.sim.remove(n); this.picked = this.picked.filter((x) => x !== n.id); }), setting: this.setting, any: () => { this.sound.unlock(); this.sound.click(); } }, s);
-    stage.gore.level = sound.gore = s.gore; stage.debug = s.debug; this.lineup(['mara', 'vic']); this.keys();
+    stage.gore.level = sound.gore = s.gore; sound.music = s.music; stage.debug = s.debug; this.lineup(['mara', 'vic']); this.keys();
   }
   private seed() { return 1 + Math.floor(Math.random() * 1e6); }
   private lineup(ids: string[]) { ids.forEach((id) => this.sim.spawn(profileById(id))); this.sim.addProp('crate', { x: 0.1, y: 0.28, z: -1.3 }); this.sim.addProp('can', { x: 2.4, y: 0.15, z: 1.6 }); }
@@ -102,7 +102,7 @@ export class Game {
   };
   private noFull() { this.hud.toast('This browser can’t go full screen. Use Share, then Add to Home Screen, and open Dume from there.', 'OK'); }
   setting = (p: Partial<Settings>) => {
-    Object.assign(this.s, p); saveSettings(this.s); this.stage.gore.level = this.sound.gore = this.s.gore; this.stage.debug = this.s.debug; this.dir.opts = { nickname: this.s.nickname, intensity: this.s.roast }; if (p.quality) this.stage.setQuality(p.quality); if (p.gore === 0) this.stage.gore.clear();
+    Object.assign(this.s, p); saveSettings(this.s); this.stage.gore.level = this.sound.gore = this.s.gore; this.stage.debug = this.s.debug; this.dir.opts = { nickname: this.s.nickname, intensity: this.s.roast }; if (p.music !== undefined) { this.sound.unlock(); this.sound.volume(p.music); } if (p.quality) this.stage.setQuality(p.quality); if (p.gore === 0) this.stage.gore.clear();
   };
   /** First tap picks a fighter, a tap on a second one pairs them up, a tap on nothing lets go. */
   pick(id: string) { this.picked = this.picked[0] === id ? this.picked : [id]; }
@@ -131,7 +131,7 @@ export class Game {
     // At most four ticks a frame: a phone that can't keep up slows down a little instead of spiralling.
     let n = 0; while (this.acc >= DT && n < 4) { this.acc -= DT; this.tick(); n++; } if (this.acc >= DT) { this.perf.dropped += Math.floor(this.acc / DT); this.acc %= DT; }
     if (this.paused) this.acc = 0; this.picked = this.picked.filter((id) => this.sim.npc(id));
-    this.stage.selected = this.picked[0] ?? null; this.stage.effects(this.sim); this.stage.frame(this.sim, this.dir, this.paused ? 1 : this.acc / DT, dt, dt * rate);
+    this.sound.scene(this.paused, this.slow); this.stage.selected = this.picked[0] ?? null; this.stage.effects(this.sim); this.stage.frame(this.sim, this.dir, this.paused ? 1 : this.acc / DT, dt, dt * rate);
     if (this.running) this.draw(dt); const f = this.perf; f.frame.push(ms); f.cpu.push(performance.now() - c0); if (f.frame.length > 4000) { f.frame.splice(0, 2000); f.cpu.splice(0, 2000); }
   }
   private draw(dt: number) {

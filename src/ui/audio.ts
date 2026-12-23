@@ -1,6 +1,7 @@
 // Gore is real close-up recordings, packed into one file. Everything else is synthesised, and stands in until that file is ready or when blood is off.
 // Sound is optional: captions carry all the meaning.
 import { SFX, SFX_TICK, SFX_URL, type Sfx } from '../content/sfx.ts';
+import { MUSIC } from '../content/music.ts';
 import type { SimEvent } from '../sim/events.ts';
 import type { Caption } from '../dialogue/director.ts';
 export class Sound {
@@ -14,9 +15,31 @@ export class Sound {
       if (!this.wet && !this.loading) void this.load();
       if (this.ctx.state !== 'running') void this.ctx.resume().catch(() => {});
     } catch { this.ctx = null; }
+    void this.band();
   }
   set(on: boolean) { this.on = on; if (this.ctx) this.out.gain.setTargetAtTime(on ? 0.55 : 0, this.ctx.currentTime, 0.02); }
   suspend() { if (this.ctx?.state === 'running') void this.ctx.suspend().catch(() => {}); }
+  /** The soundtrack. Written and played for Dume by scripts/build-music.mjs. It runs at its own level, gets out of the way of anyone talking, and slows down like a hand on the record in slow motion. */
+  private tune: { s: AudioBufferSourceNode; level: GainNode; dip: GainNode; tone: BiquadFilterNode } | null = null; private tuning = false; private tuneFail = 0; music = 2; dips = 0; private mood = '';
+  get playing() { return !!this.tune; }
+  private async band() {
+    if (this.tune || this.tuning || !this.music || !this.ctx || this.tuneFail > 3) return; this.tuning = true;
+    try {
+      const r = await fetch(MUSIC.url); if (!r.ok) throw new Error(String(r.status)); const raw = await r.arrayBuffer();
+      // Unpacked at a lower rate on phones, where 77 seconds of full-rate stereo would be 30 MB of memory for very little.
+      const small = matchMedia('(pointer: coarse)').matches, dec: BaseAudioContext = small ? new OfflineAudioContext(2, 1, 32000) : this.ctx, b = await new Promise<AudioBuffer>((ok, no) => { const p = dec.decodeAudioData(raw, ok, no) as Promise<AudioBuffer> | undefined; p?.catch(no); });
+      const c = this.ctx, s = c.createBufferSource(), level = c.createGain(), dip = c.createGain(), tone = c.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 18000; tone.Q.value = 0.4; level.gain.value = 0;
+      // The file carries a little of the far end of the loop on both sides, so looping anywhere inside it has no seam.
+      s.buffer = b; s.loop = true; s.loopStart = MUSIC.lead / 2; s.loopEnd = MUSIC.lead / 2 + MUSIC.loop; s.connect(tone).connect(dip).connect(level).connect(this.out); s.start(0, MUSIC.lead); this.tune = { s, level, dip, tone }; this.mood = ''; this.volume(this.music);
+    } catch { this.tuneFail++; /* the next tap tries again */ } this.tuning = false;
+  }
+  /** 0 off, 1 quiet, 2 normal, 3 loud. */
+  volume(v: number) { this.music = v; const t = this.tune, c = this.ctx; if (t && c) t.level.gain.setTargetAtTime([0, 0.16, 0.34, 0.6][v] ?? 0.34, c.currentTime, 0.08); else if (v) void this.band(); }
+  /** Called every frame. Paused, it's heard through a wall. In slow motion the record drags. */
+  scene(paused: boolean, slow: boolean) { const t = this.tune, c = this.ctx, m = `${paused}${slow}`; if (!t || !c || m === this.mood) return; this.mood = m; t.tone.frequency.setTargetAtTime(paused ? 260 : 18000, c.currentTime, 0.06); t.s.playbackRate.setTargetAtTime(slow ? 0.6 : 1, c.currentTime, 0.09); }
+  /** Someone's talking: drop to a third until they're done. */
+  private duck(from: number, secs: number) { const t = this.tune; if (!t) return; const g = t.dip.gain; this.dips++; g.cancelScheduledValues(from); g.setTargetAtTime(0.32, from, 0.05); g.setTargetAtTime(1, from + secs, 0.28); }
+  private lift() { const t = this.tune, c = this.ctx; if (!t || !c) return; t.dip.gain.cancelScheduledValues(c.currentTime); t.dip.gain.setTargetAtTime(1, c.currentTime + 0.15, 0.28); }
   private async load() {
     this.loading = true;
     try {
@@ -94,7 +117,7 @@ export class Sound {
   }
   /** Say a caption out loud: the recording if it's here, a mumble if it isn't. */
   voice(c: Caption, at: [number, number, number] | undefined, pan: number, pitch: number, rate: number) {
-    const turn = ++this.turn; this.babble?.stop(); this.babble = null; if (!this.ctx || this.ctx.state !== 'running' || !this.on || c.cut) return;
+    const turn = ++this.turn; if (c.cut && this.babble) this.lift(); this.babble?.stop(); this.babble = null; if (!this.ctx || this.ctx.state !== 'running' || !this.on || c.cut) return;
     if (!at || !this.hasTape(c.profileId)) { this.speak(c, pitch, rate); return; }
     const x = this.ctx, t0 = x.currentTime;
     void this.take(c.profileId, c.clip, at).then((b) => {
@@ -102,7 +125,7 @@ export class Sound {
       const s = x.createBufferSource(), g = x.createGain(), p = x.createStereoPanner(), r = this.rate < 1 ? 0.72 : 1; s.buffer = b; s.playbackRate.value = r; g.gain.value = c.priority >= 7 ? 1.55 : 1.3; p.pan.value = Math.max(-0.6, Math.min(0.6, pan * 0.6)); s.connect(g).connect(p).connect(this.out);
       const from = Math.max(x.currentTime, t0 + c.lead); if (this.howl?.who === c.speaker && this.howl.until > from) this.howl.g.gain.setTargetAtTime(0, from, 0.04);
       // The decoder leaves a few hundredths of silence in front. Start past most of it.
-      s.start(from, 0.03); this.last = from + b.duration / r; this.spoke++;
+      s.start(from, 0.03); this.last = from + b.duration / r; this.spoke++; this.duck(from, b.duration / r);
       const stop = () => { try { g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(0, x.currentTime, 0.012); s.stop(x.currentTime + 0.06); } catch { /* ended */ } }; this.babble = { stop }; s.onended = () => { s.disconnect(); g.disconnect(); p.disconnect(); };
     });
   }
@@ -113,8 +136,8 @@ export class Sound {
     o.connect(f1); o2.connect(f1); f1.connect(g).connect(this.out); let t = x.currentTime + 0.03; const syl = Math.min(34, Math.max(2, Math.round(c.text.length / 3.6))), shout = c.priority >= 7 ? 1.18 : 1;
     let k = 1; for (const ch of c.text) k = (k * 31 + ch.charCodeAt(0)) % 9973; const r = () => (k = (k * 137 + 71) % 9973) / 9973;
     for (let i = 0; i < syl; i++) { const f = base * shout * (0.88 + r() * 0.34) * (i === syl - 1 ? 0.8 : 1), d = (0.075 + r() * 0.075) / rate; o.frequency.setTargetAtTime(f, t, 0.012); o2.frequency.setTargetAtTime(f * 0.5, t, 0.012); f1.frequency.setTargetAtTime(420 + r() * 1300, t, 0.02); g.gain.setTargetAtTime(0.19 * shout, t, 0.01); g.gain.setTargetAtTime(0.015, t + d * 0.7, 0.014); t += d + (r() > 0.84 ? 0.09 : 0); }
-    g.gain.setTargetAtTime(0, t, 0.02); o.start(); o2.start(); o.stop(t + 0.2); o2.stop(t + 0.2); this.last = t; const stop = () => { try { g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(0, x.currentTime, 0.01); o.stop(x.currentTime + 0.06); o2.stop(x.currentTime + 0.06); } catch { /* ended */ } }; this.babble = { stop };
+    g.gain.setTargetAtTime(0, t, 0.02); this.duck(x.currentTime, t - x.currentTime); o.start(); o2.start(); o.stop(t + 0.2); o2.stop(t + 0.2); this.last = t; const stop = () => { try { g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(0, x.currentTime, 0.01); o.stop(x.currentTime + 0.06); o2.stop(x.currentTime + 0.06); } catch { /* ended */ } }; this.babble = { stop };
   }
-  hush() { this.turn++; this.babble?.stop(); this.babble = null; }
+  hush() { this.turn++; if (this.babble) this.lift(); this.babble?.stop(); this.babble = null; }
   get speakingUntil() { return this.last; }
 }
