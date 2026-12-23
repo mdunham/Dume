@@ -68,6 +68,8 @@ export class Sound {
       default:
     }
   }
+  /** Into the steel: a slap, a long sizzle and some spitting. */
+  sizzle(vol: number, pan: number) { if (!this.ctx || this.ctx.state !== 'running' || !this.on) return; this.tone(110, 40, 0.4 * vol, 0.25); this.hiss(4200, 0.5, 0.5 * vol, 1.5, 'highpass'); this.hiss(900, 0.8, 0.4 * vol, 0.5); for (let i = 0; i < 9; i++) this.hiss(2600 + Math.random() * 3000, 6, 0.4 * vol, 0.04, 'bandpass', 0.1 + Math.random() * 1.2); this.play('squeeze', { vol: 0.6 * vol, pan, rate: 1.3 }); }
   click() { if (this.ctx?.state === 'running' && this.on) this.tone(700, 480, 0.06, 0.04, 'triangle'); }
   private howl: { who: string; g: GainNode; until: number } | null = null;
   /** A real scream. One at a time each, and it gives way when they find the words. */

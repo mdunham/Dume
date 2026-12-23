@@ -1,5 +1,113 @@
 [
  {
+  "id": "vic_steel_splash_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "My moustache! It’s on FIRE! Put out the moustache!",
+  "weight": 1
+ },
+ {
+  "id": "vic_steel_splash_operator_02",
+  "speakerProfileId": "vic",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I said I wanted to be HOT, you literal-minded bastard!",
+  "weight": 1
+ },
+ {
+  "id": "vic_steel_splash_operator_03",
+  "speakerProfileId": "vic",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Again?! I’m a man, not a fucking fondue!",
+  "weight": 2
+ },
+ {
+  "id": "vic_steel_splash_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You cooked me! I’m the talent! You cooked the goddamn talent!",
+  "weight": 1
+ },
+ {
+  "id": "vic_steel_splash_room_01",
+  "speakerProfileId": "vic",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Is it bright in here, or am I on fire? I’m on fire!",
+  "weight": 1
+ },
+ {
+  "id": "vic_limb_lost_operator_01",
+  "speakerProfileId": "vic",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "My {{limb}}! They’ll make a spoon out of that! A CHEAP spoon!",
+  "weight": 2
+ },
+ {
+  "id": "vic_limb_lost_rival_01",
+  "speakerProfileId": "vic",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "You melted my {{limb}}, you talentless arsonist shit!",
+  "weight": 2
+ },
+ {
+  "id": "vic_limb_lost_room_01",
+  "speakerProfileId": "vic",
+  "trigger": "LIMB_LOST",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "Farewell, sweet {{limb}}. You were my best side.",
+  "weight": 2
+ },
+ {
   "id": "vic_combo_rival_01",
   "speakerProfileId": "vic",
   "trigger": "COMBO",
@@ -289,7 +397,7 @@
   "weight": 1
  },
  {
-  "id": "vic_limb_lost_rival_01",
+  "id": "vic_limb_lost_rival_02",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -303,7 +411,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_rival_02",
+  "id": "vic_limb_lost_rival_03",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -317,7 +425,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_rival_03",
+  "id": "vic_limb_lost_rival_04",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -331,7 +439,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_operator_01",
+  "id": "vic_limb_lost_operator_02",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -345,7 +453,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_operator_02",
+  "id": "vic_limb_lost_operator_03",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -942,7 +1050,7 @@
   "replyTo": "discontinued"
  },
  {
-  "id": "vic_limb_lost_operator_03",
+  "id": "vic_limb_lost_operator_04",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -956,7 +1064,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_operator_04",
+  "id": "vic_limb_lost_operator_05",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -970,7 +1078,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_operator_05",
+  "id": "vic_limb_lost_operator_06",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -985,7 +1093,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_operator_06",
+  "id": "vic_limb_lost_operator_07",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -1000,7 +1108,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_operator_07",
+  "id": "vic_limb_lost_operator_08",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -1014,7 +1122,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_operator_08",
+  "id": "vic_limb_lost_operator_09",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -1028,7 +1136,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_operator_09",
+  "id": "vic_limb_lost_operator_10",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -1043,7 +1151,7 @@
   "weight": 2
  },
  {
-  "id": "vic_limb_lost_rival_04",
+  "id": "vic_limb_lost_rival_05",
   "speakerProfileId": "vic",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",

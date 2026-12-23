@@ -1,5 +1,113 @@
 [
  {
+  "id": "mara_steel_splash_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That vat is over my head in every sense, {{operator}}.",
+  "weight": 1
+ },
+ {
+  "id": "mara_steel_splash_operator_02",
+  "speakerProfileId": "mara",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You put me in the molten steel. There is a goddamn LINE on the floor!",
+  "weight": 1
+ },
+ {
+  "id": "mara_steel_splash_operator_03",
+  "speakerProfileId": "mara",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Twice. In the steel. Twice! Where’s my fucking clipboard?",
+  "weight": 2
+ },
+ {
+  "id": "mara_steel_splash_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You pushed me in the furnace, you son of a bitch. That’s a red form.",
+  "weight": 1
+ },
+ {
+  "id": "mara_steel_splash_room_01",
+  "speakerProfileId": "mara",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I smell burning. It’s procedure. No, it’s me.",
+  "weight": 1
+ },
+ {
+  "id": "mara_limb_lost_operator_01",
+  "speakerProfileId": "mara",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "My {{limb}} is part of the building now. Great.",
+  "weight": 2
+ },
+ {
+  "id": "mara_limb_lost_rival_01",
+  "speakerProfileId": "mara",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "You melted my {{limb}}. I’ll be sending you the scrap value, asshole.",
+  "weight": 2
+ },
+ {
+  "id": "mara_limb_lost_room_01",
+  "speakerProfileId": "mara",
+  "trigger": "LIMB_LOST",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "One {{limb}}, melted. Put it down as shrinkage.",
+  "weight": 2
+ },
+ {
   "id": "mara_combo_rival_01",
   "speakerProfileId": "mara",
   "trigger": "COMBO",
@@ -288,7 +396,7 @@
   "weight": 1
  },
  {
-  "id": "mara_limb_lost_rival_01",
+  "id": "mara_limb_lost_rival_02",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -302,7 +410,7 @@
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_rival_02",
+  "id": "mara_limb_lost_rival_03",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -316,7 +424,7 @@
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_rival_03",
+  "id": "mara_limb_lost_rival_04",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -330,7 +438,7 @@
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_operator_01",
+  "id": "mara_limb_lost_operator_02",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -344,7 +452,7 @@
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_operator_02",
+  "id": "mara_limb_lost_operator_03",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -613,7 +721,7 @@
    "speakerAlive": true,
    "repeat": true
   },
-  "text": "Another {{prop}}. You’re not running a workshop, you’re running a fucking weather system.",
+  "text": "Another {{prop}}. You’re not running a plant, you’re running a fucking weather system.",
   "weight": 2
  },
  {
@@ -735,7 +843,7 @@
   "prerequisites": {
    "speakerAlive": true
   },
-  "text": "There’s a ramp, {{operator}}. I put a ramp in the budget.",
+  "text": "There are stairs, {{operator}}. I put stairs in the budget.",
   "weight": 1
  },
  {
@@ -775,7 +883,7 @@
   "prerequisites": {
    "speakerAlive": true
   },
-  "text": "I requested a railing in March. Let the record show March.",
+  "text": "I asked for a taller railing in March. Let the record show March.",
   "weight": 1
  },
  {
@@ -929,7 +1037,7 @@
   "replyTo": "clipboard"
  },
  {
-  "id": "mara_limb_lost_operator_03",
+  "id": "mara_limb_lost_operator_04",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -943,7 +1051,7 @@
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_operator_04",
+  "id": "mara_limb_lost_operator_05",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -959,7 +1067,7 @@
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_operator_05",
+  "id": "mara_limb_lost_operator_06",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -973,7 +1081,7 @@
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_operator_06",
+  "id": "mara_limb_lost_operator_07",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -988,7 +1096,7 @@
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_operator_07",
+  "id": "mara_limb_lost_operator_08",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -1003,7 +1111,7 @@
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_operator_08",
+  "id": "mara_limb_lost_operator_09",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -1017,7 +1125,7 @@
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_operator_09",
+  "id": "mara_limb_lost_operator_10",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -1032,7 +1140,7 @@
   "weight": 2
  },
  {
-  "id": "mara_limb_lost_rival_04",
+  "id": "mara_limb_lost_rival_05",
   "speakerProfileId": "mara",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",

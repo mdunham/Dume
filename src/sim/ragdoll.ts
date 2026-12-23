@@ -179,6 +179,7 @@ export class Ragdoll {
   }
 
   /** Restore collisions between a cut piece and its former owner once their real shapes no longer overlap. */
+  /** Pieces ignore their old owner until they have slid clear. One that settles against the body gets nudged off it. */
   updateClearing() {
     this.ticks++;
     if (!this.clearing.length) return;
@@ -186,7 +187,7 @@ export class Ragdoll {
       if (this.ticks < c.from || this.ticks % 4) return true;
       for (const id of c.parts) for (const mine of this.parts[id].colliders) for (const o of PART_IDS) {
         if (!this.parts[o].attached) continue;
-        for (const other of this.parts[o].colliders) { const hit = mine.contactCollider(other, 0); if (hit && hit.distance < -0.01) return true; }
+        for (const other of this.parts[o].colliders) { const hit = mine.contactCollider(other, 0); if (hit && hit.distance < -0.01) { if (this.ticks > c.from + 90) { const b = this.parts[id].body, p = b.translation(), q = this.parts[o].body.translation(), d = { x: p.x - q.x, y: 0, z: p.z - q.z }, k = (b.mass() * 0.35) / Math.max(0.05, Math.hypot(d.x, d.z)); b.applyImpulse({ x: d.x * k, y: b.mass() * 0.3, z: d.z * k }, true); } return true; } }
       }
       for (const id of c.parts) for (const col of this.parts[id].colliders) col.setCollisionGroups(groups(G_DEBRIS, 0xffff));
       return false;

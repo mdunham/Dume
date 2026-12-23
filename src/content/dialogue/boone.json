@@ -1,5 +1,113 @@
 [
  {
+  "id": "boone_steel_splash_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Too hot! TOO HOT! That is not low and slow!",
+  "weight": 1
+ },
+ {
+  "id": "boone_steel_splash_operator_02",
+  "speakerProfileId": "boone",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You dropped the host in the goddamn fryer!",
+  "weight": 1
+ },
+ {
+  "id": "boone_steel_splash_operator_03",
+  "speakerProfileId": "boone",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Double fried! You double fried me, you beautiful son of a bitch!",
+  "weight": 2
+ },
+ {
+  "id": "boone_steel_splash_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Nobody bastes ME! I do the basting, asshole!",
+  "weight": 1
+ },
+ {
+  "id": "boone_steel_splash_room_01",
+  "speakerProfileId": "boone",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Oh no. Oh no, I smell delicious.",
+  "weight": 1
+ },
+ {
+  "id": "boone_limb_lost_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "That {{limb}} is well done! I ordered medium!",
+  "weight": 2
+ },
+ {
+  "id": "boone_limb_lost_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "You burned my {{limb}}! You burned the good cut, dumbass!",
+  "weight": 2
+ },
+ {
+  "id": "boone_limb_lost_room_01",
+  "speakerProfileId": "boone",
+  "trigger": "LIMB_LOST",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "Nobody eat that {{limb}}. I mean it this time.",
+  "weight": 2
+ },
+ {
   "id": "boone_combo_rival_01",
   "speakerProfileId": "boone",
   "trigger": "COMBO",
@@ -275,7 +383,7 @@
   "weight": 1
  },
  {
-  "id": "boone_limb_lost_rival_01",
+  "id": "boone_limb_lost_rival_02",
   "speakerProfileId": "boone",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -289,7 +397,7 @@
   "weight": 2
  },
  {
-  "id": "boone_limb_lost_rival_02",
+  "id": "boone_limb_lost_rival_03",
   "speakerProfileId": "boone",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -303,7 +411,7 @@
   "weight": 2
  },
  {
-  "id": "boone_limb_lost_rival_03",
+  "id": "boone_limb_lost_rival_04",
   "speakerProfileId": "boone",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -317,7 +425,7 @@
   "weight": 2
  },
  {
-  "id": "boone_limb_lost_rival_04",
+  "id": "boone_limb_lost_rival_05",
   "speakerProfileId": "boone",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -330,7 +438,7 @@
   "weight": 1
  },
  {
-  "id": "boone_limb_lost_operator_01",
+  "id": "boone_limb_lost_operator_02",
   "speakerProfileId": "boone",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -344,7 +452,7 @@
   "weight": 2
  },
  {
-  "id": "boone_limb_lost_operator_02",
+  "id": "boone_limb_lost_operator_03",
   "speakerProfileId": "boone",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -358,7 +466,7 @@
   "weight": 2
  },
  {
-  "id": "boone_limb_lost_operator_03",
+  "id": "boone_limb_lost_operator_04",
   "speakerProfileId": "boone",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -372,7 +480,7 @@
   "weight": 2
  },
  {
-  "id": "boone_limb_lost_operator_04",
+  "id": "boone_limb_lost_operator_05",
   "speakerProfileId": "boone",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -387,7 +495,7 @@
   "weight": 2
  },
  {
-  "id": "boone_limb_lost_operator_05",
+  "id": "boone_limb_lost_operator_06",
   "speakerProfileId": "boone",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -402,7 +510,7 @@
   "weight": 2
  },
  {
-  "id": "boone_limb_lost_operator_06",
+  "id": "boone_limb_lost_operator_07",
   "speakerProfileId": "boone",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -416,7 +524,7 @@
   "weight": 2
  },
  {
-  "id": "boone_limb_lost_operator_07",
+  "id": "boone_limb_lost_operator_08",
   "speakerProfileId": "boone",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -430,7 +538,7 @@
   "weight": 2
  },
  {
-  "id": "boone_limb_lost_operator_08",
+  "id": "boone_limb_lost_operator_09",
   "speakerProfileId": "boone",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",

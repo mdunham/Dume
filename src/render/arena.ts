@@ -1,7 +1,7 @@
-// Workshop set dressing. Everything is procedural and merged by material to keep draw calls low.
+// The steel plant. Everything is procedural and merged by material to keep draw calls low.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { ARENA, BOXES, RAMP_TILT } from '../sim/arena.ts';
+import { ARENA, BOXES, RAMP_TILT, STAIR, STEEL } from '../sim/arena.ts';
 
 function rng(seed: number) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 function canvas(w: number, h: number, draw: (c: CanvasRenderingContext2D, r: () => number) => void, seed = 7, srgb = true) {
@@ -55,35 +55,80 @@ export function makeProps() {
   const knife = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.2, metalness: 0.6 }); return { crate, can, knife };
 }
 
-export function buildArena(): { group: THREE.Group; lamps: THREE.Object3D[]; east: THREE.Object3D; north: THREE.Object3D } {
-  const group = new THREE.Group(), H = ARENA.half, add = (gs: THREE.BufferGeometry[], m: THREE.Material, cast = false, receive = true) => { const x = new THREE.Mesh(mergeGeometries(gs)!, m); x.castShadow = cast; x.receiveShadow = receive; x.matrixAutoUpdate = false; group.add(x); return x; };
-  const fl = new THREE.PlaneGeometry(H * 2, H * 2); fl.rotateX(-Math.PI / 2); add([fl], new THREE.MeshStandardMaterial({ map: floorTex(), roughness: 0.82, metalness: 0.02 }));
-  const wt = wallTex(), wallM = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.8, metalness: 0.15, side: THREE.FrontSide });
+/** A piece of the plant that steps aside when it comes between the camera and the action. */
+export interface Screen { mesh: THREE.Object3D; box: THREE.Box3 }
+export interface Plant { group: THREE.Group; lamps: THREE.Object3D[]; screens: Screen[]; walls: Record<'n' | 's' | 'e' | 'w', THREE.Object3D>; roof: THREE.Object3D; glow: THREE.PointLight; tick(t: number): void }
+const lavaTex = () => canvas(512, 256, (c, r) => {
+  // Every mark is drawn at its wrapped positions too, so the tile has no seams as it drifts.
+  const wrap = (f: (ox: number, oy: number) => void) => { for (const ox of [-512, 0, 512]) for (const oy of [-256, 0, 256]) f(ox, oy); };
+  c.fillStyle = '#ff6a10'; c.fillRect(0, 0, 512, 256);
+  const streak = (n: number, len: number, w: number, col: string) => { for (let i = 0; i < n; i++) { const x = r() * 512, y = r() * 256, L = len * (0.4 + r()), a = (r() - 0.5) * 0.9, b = (r() - 0.5) * 0.9; c.strokeStyle = col; c.lineWidth = w * (0.3 + r()); c.lineCap = 'round'; wrap((ox, oy) => { c.beginPath(); c.moveTo(x + ox, y + oy); c.bezierCurveTo(x + ox + L * 0.33, y + oy + a * 26, x + ox + L * 0.66, y + oy + b * 26, x + ox + L, y + oy + (a + b) * 9); c.stroke(); }); } };
+  c.filter = 'blur(5px)'; streak(46, 170, 20, 'rgba(255,150,30,.8)'); streak(26, 130, 14, 'rgba(255,226,128,.85)'); c.filter = 'blur(1.5px)'; streak(60, 90, 5, 'rgba(150,34,4,.5)'); streak(34, 60, 3, 'rgba(70,16,6,.6)'); streak(30, 80, 2.4, 'rgba(255,250,214,.9)'); c.filter = 'none';
+}, 17);
+
+export function buildArena(): Plant {
+  const group = new THREE.Group(), H = ARENA.half, W = 7.4, TOP = ARENA.ledge.top;
+  const add = (gs: THREE.BufferGeometry[], m: THREE.Material, cast = false, to: THREE.Object3D = group) => { const x = new THREE.Mesh(mergeGeometries(gs)!, m); x.castShadow = cast; x.receiveShadow = true; x.matrixAutoUpdate = false; to.add(x); return x; };
+  const mt = metalTex(), metal = new THREE.MeshStandardMaterial({ map: mt, roughness: 0.5, metalness: 0.55 }), hz = new THREE.MeshStandardMaterial({ map: hazard(), roughness: 0.7 }), paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.15 }), hot = new THREE.MeshBasicMaterial({ vertexColors: true });
+  const rot = (g: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0, rz = 0) => { if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); return g; }, Q = Math.PI / 2;
+  const fl = new THREE.PlaneGeometry(H * 2, H * 2); fl.rotateX(-Q); add([fl], new THREE.MeshStandardMaterial({ map: floorTex(), roughness: 0.78, metalness: 0.04 }));
   // Walls face inward only, so the camera can look through them from outside.
-  const walls = [0, 1, 2, 3].map((i) => { const g = new THREE.PlaneGeometry(H * 2, 5.4); const u = g.attributes.uv!; for (let k = 0; k < u.count; k++) u.setX(k, u.getX(k) * 4); g.translate(0, 2.7, -H); g.rotateY((i * Math.PI) / 2); return g; }); add(walls, wallM);
-  const mt = metalTex(), metal = new THREE.MeshStandardMaterial({ map: mt, roughness: 0.5, metalness: 0.55 }), hz = new THREE.MeshStandardMaterial({ map: hazard(), roughness: 0.7 }), paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.12 });
-  const m: THREE.BufferGeometry[] = [], h: THREE.BufferGeometry[] = [], p: THREE.BufferGeometry[] = [], east: THREE.BufferGeometry[] = [], north: THREE.BufferGeometry[] = [];
+  add([0, 1, 2, 3].map((k) => { const g = new THREE.PlaneGeometry(H * 2, W), u = g.attributes.uv!; for (let j = 0; j < u.count; j++) u.setX(j, u.getX(j) * 5); g.translate(0, W / 2, -H); g.rotateY((k * Math.PI) / 2); return g; }), new THREE.MeshStandardMaterial({ map: wallTex(), roughness: 0.8, metalness: 0.15 }));
+
+  const screens: Screen[] = [], piece = (box3: [number, number, number, number, number, number], parts: [THREE.BufferGeometry[], THREE.Material, boolean?][]) => { const g = new THREE.Group(); for (const [gs, m, cast] of parts) if (gs.length) add(gs, m, !!cast, g); group.add(g); screens.push({ mesh: g, box: new THREE.Box3(new THREE.Vector3(box3[0], box3[1], box3[2]), new THREE.Vector3(box3[3], box3[4], box3[5])) }); };
   for (const b of BOXES) {
-    const { x, y, z } = b.at, k = b.half;
-    if (b.look === 'platform') { m.push(box(k.x, 0.05, k.z, x, y * 2 - 0.05, z, 0.8)); h.push(box(0.012, 0.055, k.z, x + k.x + 0.004, y * 2 - 0.055, z, 3), box(k.x, 0.055, 0.012, x, y * 2 - 0.055, z + k.z + 0.004, 3)); p.push(tint(box(k.x - 0.02, y - 0.06, k.z - 0.02, x, y - 0.05, z), '#30383d')); for (let i = -2; i <= 2; i++) p.push(tint(box(0.04, y - 0.05, 0.02, x + i * 1.2, y - 0.04, z + k.z), '#59646b')); }
-    if (b.look === 'ramp') { m.push(box(k.x, k.y, k.z, x, y, z, 0.8, 0, RAMP_TILT)); }
-    if (b.look === 'bench') { east.push(tint(box(k.x + 0.05, 0.045, k.z + 0.05, x, y * 2 - 0.045, z), '#8b6238')); for (const sx of [-1, 1]) for (const sz of [-1, 1]) east.push(tint(box(0.045, y - 0.05, 0.045, x + sx * (k.x - 0.06), y - 0.05, z + sz * (k.z - 0.06)), '#2c3236')); east.push(tint(box(k.x - 0.05, 0.02, k.z - 0.08, x, 0.25, z), '#4a4f52'), tint(box(0.18, 0.11, 0.26, x + 0.12, y * 2 + 0.11, z + 0.85), '#b5281c'), tint(box(0.05, 0.02, 0.1, x + 0.12, y * 2 + 0.25, z + 0.85), '#222'), tint(box(0.12, 0.1, 0.08, x - 0.3, y * 2 + 0.1, z - 1), '#3d5a73'), tint(cyl(0.05, 0.12, x - 0.1, y * 2 + 0.06, z + 0.1), '#e7e2d4'), tint(box(0.22, 0.14, 0.2, x + 0.1, 0.41, z - 0.6), '#5b4a34'), tint(box(0.18, 0.1, 0.24, x, 0.37, z + 0.4), '#2f5d46')); }
-    if (b.look === 'lockers') { for (let i = 0; i < 4; i++) { const zz = z - k.z + 0.3 + i * 0.6; east.push(tint(box(k.x, k.y, 0.292, x, y, zz), i === 2 ? '#8a3b22' : '#3f6170'), tint(box(0.008, 0.05, 0.012, x - k.x - 0.008, 1.05, zz + 0.2), '#c9cdd0')); for (let j = 0; j < 4; j++) east.push(tint(box(0.004, 0.008, 0.14, x - k.x - 0.003, 1.62 + j * 0.05, zz), '#1c2528')); } }
-    if (b.look === 'pillar') { p.push(tint(box(k.x, k.y, k.z, x, y, z), '#565c5e')); h.push(box(k.x + 0.012, 0.45, k.z + 0.012, x, 0.75, z, 2.2)); }
+    const { x, y, z } = b.at, k = b.half, x0 = x - k.x, x1 = x + k.x, z0 = z - k.z, z1 = z + k.z, s = Math.sign(x) || 1;
+    const p: THREE.BufferGeometry[] = [], h: THREE.BufferGeometry[] = [], hotG: THREE.BufferGeometry[] = [];
+    if (b.look === 'platform') {
+      p.push(tint(box(k.x, TOP / 2 - 0.05, k.z - 0.03, 0, TOP / 2 - 0.05, z - 0.03), '#262e33')); for (let i = 0; i < 9; i++) p.push(tint(box(0.07, TOP / 2 - 0.05, 0.05, -6.4 + i * 1.6, TOP / 2 - 0.05, z1 - 0.045), '#4c585f')); for (let i = 0; i < 8; i++) p.push(tint(box(0.55, 0.62, 0.012, -5.6 + i * 1.6, 1.05, z1 - 0.055), i % 3 === 1 ? '#6d3a26' : '#36434a'));
+      piece([x0, 0, z0, x1, TOP, z1], [[[box(k.x, 0.05, k.z, x, TOP - 0.05, z, 0.8)], metal, true], [p, paint], [[box(6.5, 0.055, 0.012, 0, TOP - 0.055, z1 + 0.004, 3)], hz]]);
+    } else if (b.look === 'ramp') {
+      // Steps drawn over a smooth slope, each one straddling it so boots sink and float by at most half a rise.
+      const n = STAIR.steps, rise = TOP / n, run = (STAIR.toe - STAIR.back) / n, m: THREE.BufferGeometry[] = [], in1 = x - s * (k.x - 0.03);
+      for (let i = 0; i < n; i++) { const top = (i + 0.72) * rise, zc = STAIR.toe - (i + 0.5) * run; m.push(box(k.x - 0.05, 0.025, run / 2, x, top - 0.025, zc, 0.8)); p.push(tint(box(k.x - 0.05, top / 2, 0.012, x, top / 2 - 0.02, zc + run / 2 - 0.014), '#20272b'), tint(box(k.x - 0.05, 0.007, 0.02, x, top + 0.004, zc + run / 2 - 0.022), '#d9a330')); }
+      const L = Math.hypot(TOP, STAIR.toe - STAIR.back), mid = (STAIR.toe + STAIR.back) / 2; const str = new THREE.BoxGeometry(0.06, 0.3, L); p.push(tint(rot(str, in1, TOP / 2 - 0.03, mid, RAMP_TILT), '#c28f22'));
+      const fill = new THREE.BufferGeometry(); fill.setAttribute('position', new THREE.Float32BufferAttribute([in1, 0, STAIR.toe, in1, 0, STAIR.back, in1, TOP - 0.1, STAIR.back], 3)); fill.setAttribute('normal', new THREE.Float32BufferAttribute([-s, 0, 0, -s, 0, 0, -s, 0, 0], 3)); fill.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1], 2)); if (s > 0) fill.setIndex([0, 2, 1]); else fill.setIndex([0, 1, 2]); p.push(tint(fill, '#2b353a'));
+      // A handrail on the wall side, where nobody can trip on it.
+      const wx = s * (H - 0.1); p.push(tint(rot(new THREE.CylinderGeometry(0.025, 0.025, L, 6), wx, TOP / 2 + 0.95, mid, Q + RAMP_TILT), '#d9a330')); for (let i = 0; i < 4; i++) { const t = (i + 0.5) / 4; p.push(tint(cyl(0.018, 0.95, wx, TOP * t + 0.475, STAIR.toe - t * (STAIR.toe - STAIR.back), 5), '#d9a330')); }
+      piece([x0, 0, STAIR.back, x1, TOP * 0.8, STAIR.toe - 0.8], [[m, metal, true], [p, paint]]);
+    } else if (b.look === 'rail') {
+      const y0 = TOP, yt = y + k.y; for (const yy of [yt - 0.03, y0 + 0.32]) p.push(tint(rot(new THREE.CylinderGeometry(0.03, 0.03, k.x * 2, 6), x, yy, z, 0, Q), '#e0a52c')); p.push(tint(box(k.x, 0.07, 0.012, x, y0 + 0.07, z), '#2b353a')); for (let i = 0; i < 5; i++) p.push(tint(cyl(0.028, k.y * 2, x0 + 0.03 + (i / 4) * (k.x * 2 - 0.06), y, z, 6), '#e0a52c'));
+      piece([x0, y0, z0, x1, yt, z1], [[p, paint, true]]);
+    } else if (b.look === 'kerb') { p.push(tint(box(k.x, k.y - 0.01, k.z - 0.01, x, y - 0.01, z), '#4a4038')); h.push(box(k.x, 0.012, k.z, x, y + k.y - 0.012, z, 1.4), box(k.x, 0.06, 0.01, x, 0.26, z0 + 0.004, 1.4)); add(p, paint); add(h, hz); }
+    else if (b.look === 'roller') {
+      p.push(tint(box(k.x, 0.52, k.z - 0.04, x, 0.52, z), '#2f4b4f'), tint(box(k.x, 0.2, 0.09, x, 1.24, z0 + 0.09), '#c28f22'), tint(box(k.x, 0.2, 0.09, x, 1.24, z1 - 0.09), '#c28f22')); for (let i = 0; i < 5; i++) p.push(tint(box(0.06, 0.5, 0.03, x0 + 0.5 + i * 1.1, 0.5, z0 + 0.02), '#456a6e'));
+      for (let i = 0; i < 10; i++) p.push(tint(rot(new THREE.CylinderGeometry(0.2, 0.2, k.z * 2 - 0.36, 10), x0 + 0.32 + i * 0.54, 1.23, z, Q), i % 2 ? '#77838a' : '#8d989e'));
+      const bx = x + s * 0.4; hotG.push(tint(box(1.5, 0.05, 0.32, bx, 1.48, z), '#ff6a1c')); p.push(tint(box(0.3, 0.42, 0.3, s * 9, 1.8, z + 0.6), '#8f4027'));
+      piece([x0, 0, z0, x1, 1.45, z1], [[p, paint, true], [hotG, hot]]);
+    } else if (b.look === 'press') {
+      const f = x - s * k.x; p.push(tint(box(k.x, 0.32, k.z, x, 0.32, z), '#2f4b4f'), tint(box(k.x, 0.24, k.z, x, 1.41, z), '#3c6266'), tint(box(k.x - 0.12, 0.27, k.z - 0.55, x, 0.91, z), '#1a2023')); for (const dz of [-1, 1]) p.push(tint(cyl(0.17, 1.65, f + s * 0.24, 0.83, z + dz * (k.z - 0.24), 10), '#a7b2b7'), tint(cyl(0.21, 0.1, f + s * 0.24, 1.6, z + dz * (k.z - 0.24), 10), '#c28f22')); h.push(box(0.01, 0.07, k.z, f - s * 0.004, 0.56, z, 1.6)); hotG.push(tint(box(0.3, 0.07, 0.6, x - s * 0.2, 0.72, z), '#ff7a24'));
+      p.push(tint(cyl(0.3, 1.5, x + s * 0.2, 2.4, z, 12), '#5d6a70'), tint(cyl(0.12, 2.6, x + s * 0.35, 4.2, z + 0.7, 8), '#8f4027'));
+      piece([x0, 0, z0, x1, 1.65, z1], [[p, paint, true], [h, hz], [hotG, hot]]);
+    }
   }
-  // Pegboard with tools, shelves, pipes and a stack of tyres: dressing only, outside the fight.
-  east.push(tint(box(0.03, 0.75, 1.5, H - 0.05, 1.95, -3.2), '#a4814f'));
-  for (let i = 0; i < 7; i++) { const z = -4.4 + i * 0.4, l = 0.16 + ((i * 37) % 10) / 45; east.push(tint(box(0.012, l, 0.02, H - 0.1, 2.05, z), i % 3 ? '#9aa3a8' : '#5d4630'), tint(box(0.02, 0.045, 0.062, H - 0.1, 2.05 + l, z), i % 2 ? '#9aa3a8' : '#a3301c')); }
-  for (const y of [4.3, 4.55]) { const g = cyl(0.06, H * 2, 0, 0, 0, 10); g.rotateZ(Math.PI / 2); g.translate(0, y, -H + 0.12); north.push(tint(g, y > 4.4 ? '#9c4a22' : '#6e7a80')); }
-  for (let i = 0; i < 4; i++) { const t = new THREE.TorusGeometry(0.27, 0.105, 8, 18); t.rotateX(Math.PI / 2); t.translate(-6.4 + (i % 2) * 0.05, 0.11 + i * 0.2, 5.9); p.push(tint(t, '#1b1c1d')); }
-  north.push(tint(box(1.1, 1.35, 0.04, 2.6, 1.35, -H + 0.05), '#2a3135')); for (let i = 0; i < 9; i++) north.push(tint(box(1.06, 0.012, 0.012, 2.6, 0.15 + i * 0.3, -H + 0.1), '#59646b'));
-  add(m, metal, true); add(h, hz); add(p, paint, true); const E = add(east, paint, true), N = add(north, paint);
-  // Sign, painted on the back wall.
-  const sign = canvas(1024, 320, (c, r) => { c.clearRect(0, 0, 1024, 320); c.fillStyle = '#e9e0cb'; c.font = '700 300px "Barlow Condensed",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('DUME', 512, 158); c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(0,0,0,${r()})`; c.fillRect(r() * 1024, r() * 320, r() * 9, r() * 3); } for (const x of [306, 512, 718]) c.fillRect(x - 160, 0, 0, 0); }, 21);
-  const sm = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.31), new THREE.MeshStandardMaterial({ map: sign, transparent: true, roughness: 0.9 })); sm.position.set(-1.2, 3.35, -H + 0.02); group.add(sm);
-  const sub = canvas(1024, 96, (c) => { c.fillStyle = '#d99a1c'; c.font = '600 62px "Barlow Condensed",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('0  DAYS  WITHOUT  AN  INCIDENT', 512, 50); }, 2);
-  const s2 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.39), new THREE.MeshStandardMaterial({ map: sub, transparent: true, roughness: 0.9 })); s2.position.set(-1.2, 2.52, -H + 0.02); group.add(s2);
-  const lamps: THREE.Object3D[] = []; const lampM = new THREE.MeshStandardMaterial({ color: '#20262a', roughness: 0.5, metalness: 0.6, side: THREE.DoubleSide }), bulb = new THREE.MeshBasicMaterial({ color: '#ffe7bd' });
-  for (const [x, z] of [[-2.6, -1], [2.2, 0.6]] as const) { const g = new THREE.Group(); const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.42, 0.26, 20, 1, true), lampM), b = new THREE.Mesh(new THREE.CircleGeometry(0.3, 18), bulb), rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.6, 5), lampM); b.rotation.x = Math.PI / 2; b.position.y = -0.1; rod.position.y = 0.9; g.add(shade, b, rod); g.position.set(x, 4.5, z); group.add(g); lamps.push(g); }
-  return { group, lamps, east: E, north: N };
+  // The steel, the ladle that feeds it and the spill of light in front.
+  const lava = lavaTex(); lava.repeat.set(1.6, 1.1); const lavaM = new THREE.MeshBasicMaterial({ map: lava }), pool = new THREE.PlaneGeometry(STEEL.maxX - STEEL.minX, STEEL.maxZ - STEEL.minZ); pool.rotateX(-Q); pool.translate(0, STEEL.surface, (STEEL.minZ + STEEL.maxZ) / 2); group.add(new THREE.Mesh(pool, lavaM));
+  const gl = canvas(128, 64, (c) => { const g = c.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(255,255,255,1)'); c.fillStyle = '#000'; c.fillRect(0, 0, 128, 64); c.fillStyle = g; c.fillRect(0, 0, 128, 64); const e = c.createLinearGradient(0, 0, 128, 0); e.addColorStop(0, '#000'); e.addColorStop(0.25, 'rgba(0,0,0,0)'); e.addColorStop(0.75, 'rgba(0,0,0,0)'); e.addColorStop(1, '#000'); c.fillStyle = e; c.fillRect(0, 0, 128, 64); }, 1, false);
+  const spill = new THREE.MeshBasicMaterial({ color: '#ff5a12', map: gl, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }), sg = new THREE.PlaneGeometry(10, 3.6); sg.rotateX(-Q); sg.translate(0, 0.004, 4.75); group.add(new THREE.Mesh(sg, spill));
+  const wallGlow = new THREE.PlaneGeometry(13, 5), wu = wallGlow.attributes.uv!; for (let j = 0; j < wu.count; j++) wu.setY(j, 1 - wu.getY(j)); wallGlow.rotateY(Math.PI); wallGlow.translate(0, 2.5, H - 0.02);
+  const walls = { n: new THREE.Group(), s: new THREE.Group(), e: new THREE.Group(), w: new THREE.Group() }; for (const g of Object.values(walls)) group.add(g); walls.s.add(new THREE.Mesh(wallGlow, spill));
+  const S: THREE.BufferGeometry[] = [], SH: THREE.BufferGeometry[] = [], N: THREE.BufferGeometry[] = [], E: THREE.BufferGeometry[] = [], WW: THREE.BufferGeometry[] = [];
+  const LZ = 8.75, LY = 4.5; S.push(tint(cyl(0.62, 1.15, 0, LY, LZ, 16, 0.78), '#3a3431'), tint(cyl(0.83, 0.12, 0, LY + 0.5, LZ, 16), '#6d3a26'), tint(cyl(0.7, 0.1, 0, LY - 0.2, LZ, 16, 0.72), '#6d3a26')); for (const d of [-1, 1]) S.push(tint(box(0.05, 0.95, 0.09, d * 0.92, LY + 1.05, LZ), '#c28f22')); S.push(tint(box(1.05, 0.1, 0.14, 0, LY + 2, LZ), '#c28f22'), tint(cyl(0.03, 0.9, 0, LY + 2.5, LZ, 6), '#8d989e'));
+  SH.push(tint(cyl(0.7, 0.02, 0, LY + 0.57, LZ, 16), '#ffd27a'), tint(cyl(0.05, LY - 0.55 - STEEL.surface, 0, (LY - 0.55 + STEEL.surface) / 2, LZ, 8, 0.075), '#fff0bf'), tint(cyl(0.26, 0.03, 0, STEEL.surface + 0.015, LZ, 14), '#fff6d8'));
+  for (const [xx, r] of [[-7.6, 0.45], [7.8, 0.5]] as const) S.push(tint(cyl(r, 5, xx, 4.6, H - 0.6, 14), '#46545b'), tint(cyl(r + 0.04, 0.12, xx, 3.4, H - 0.6, 14), '#8f4027'), tint(cyl(r + 0.04, 0.12, xx, 5.2, H - 0.6, 14), '#8f4027'));
+  for (const [yy, c] of [[5.1, '#6e7a80'], [5.4, '#8f4027'], [4.75, '#c28f22']] as const) N.push(tint(rot(new THREE.CylinderGeometry(0.075, 0.075, H * 2, 8), 0, yy, -H + 0.16, 0, Q), c)); for (const xx of [-4.4, 4.4]) { N.push(tint(box(0.95, 1.05, 0.04, xx, TOP + 1.05, -H + 0.05), '#2a3135')); for (let i = 0; i < 7; i++) N.push(tint(box(0.92, 0.012, 0.012, xx, TOP + 0.12 + i * 0.3, -H + 0.1), '#59646b')); }
+  for (const [list, sx] of [[E, 1], [WW, -1]] as const) { for (const zz of [-0.4, 5.4]) list.push(tint(box(0.13, W / 2, 0.16, sx * (H - 0.13), W / 2, zz), '#4c585f'), tint(box(0.16, 0.5, 0.18, sx * (H - 0.14), 0.5, zz), '#d9a330')); list.push(tint(box(0.1, 0.5, 0.38, sx * (H - 0.1), 1.55, 0.4), '#7a868c'), tint(box(0.02, 0.05, 0.05, sx * (H - 0.21), 1.75, 0.5), '#d8331f'), tint(box(0.02, 0.05, 0.05, sx * (H - 0.21), 1.75, 0.3), '#4fae52')); }
+  add(S, paint, false, walls.s); add(SH, hot, false, walls.s); add(N, paint, false, walls.n); add(E, paint, false, walls.e); add(WW, paint, false, walls.w);
+  // Up top: crane rails and trusses. Gone when the camera is up there with them.
+  const R: THREE.BufferGeometry[] = [tint(box(H, 0.16, 0.12, 0, 7.05, 8.75), '#c28f22')]; for (const sx of [-1, 1]) R.push(tint(box(0.1, 0.16, H, sx * 8.9, 6.7, 0), '#5d6a70')); for (let i = 0; i < 4; i++) { const zz = -7 + i * 4.4; R.push(tint(box(H, 0.07, 0.07, 0, 6.3, zz), '#39464d'), tint(box(H, 0.07, 0.07, 0, 7.1, zz), '#39464d')); for (let j = 0; j < 12; j++) R.push(tint(rot(new THREE.BoxGeometry(0.06, 1.15, 0.05), -8.7 + j * 1.58, 6.7, zz, 0, j % 2 ? 0.78 : -0.78), '#39464d')); }
+  const roof = add(R, paint);
+
+  const letters = (w: number, h: number, draw: (c: CanvasRenderingContext2D, r: () => number) => void, px: number, py: number, pw: number, ph: number, seed: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: canvas(w, h, draw, seed), transparent: true, roughness: 0.9 })); m.position.set(px, py, H - 0.03); m.rotation.y = Math.PI; walls.s.add(m); };
+  letters(1024, 320, (c, r) => { c.clearRect(0, 0, 1024, 320); c.fillStyle = '#e9e0cb'; c.font = '700 300px "Barlow Condensed",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('DUME', 512, 158); c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(0,0,0,${r()})`; c.fillRect(r() * 1024, r() * 320, r() * 9, r() * 3); } }, 4.2, 4.1, 4.4, 1.37, 21);
+  letters(1024, 96, (c) => { c.fillStyle = '#d99a1c'; c.font = '600 62px "Barlow Condensed",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('0  DAYS  WITHOUT  AN  INCIDENT', 512, 50); }, 4.2, 3.2, 4.4, 0.41, 2);
+  letters(1024, 200, (c) => { c.fillStyle = '#d99a1c'; c.font = '700 104px "Barlow Condensed",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('MOLTEN STEEL', 512, 58); c.fillStyle = '#e9e0cb'; c.font = '600 64px "Barlow Condensed",sans-serif'; c.fillText('NO SWIMMING', 512, 152); }, -4, 3.5, 3.4, 0.66, 3);
+  const lamps: THREE.Object3D[] = [], lampM = new THREE.MeshStandardMaterial({ color: '#20262a', roughness: 0.5, metalness: 0.6, side: THREE.DoubleSide }), bulb = new THREE.MeshBasicMaterial({ color: '#e8f1ff' });
+  for (const [x, z] of [[-3.4, -1], [3.2, 1]] as const) { const g = new THREE.Group(), shade = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.5, 0.3, 18, 1, true), lampM), b = new THREE.Mesh(new THREE.CircleGeometry(0.36, 16), bulb), rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.4, 5), lampM); b.rotation.x = Q; b.position.y = -0.1; rod.position.y = 0.8; g.add(shade, b, rod); g.position.set(x, 5.2, z); group.add(g); lamps.push(g); }
+  const glow = new THREE.PointLight('#ff7a2a', 26, 11, 1.7); glow.position.set(0, 1.5, 7.6); group.add(glow);
+  return { group, lamps, screens, walls, roof, glow, tick: (t) => { lava.offset.set(t * 0.03, Math.sin(t * 0.21) * 0.05); const f = 1 + Math.sin(t * 5.1) * 0.03 + Math.sin(t * 13.7) * 0.02; lavaM.color.setScalar(1.05 * f); glow.intensity = 26 * f; spill.opacity = 0.34 * f; } };
 }

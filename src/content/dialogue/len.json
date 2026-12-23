@@ -1,5 +1,113 @@
 [
  {
+  "id": "len_steel_splash_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Fifteen hundred degrees, that is. I can tell by the screaming.",
+  "weight": 1
+ },
+ {
+  "id": "len_steel_splash_operator_02",
+  "speakerProfileId": "len",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That’s for the bloody steel, not for me, you daft bastard!",
+  "weight": 1
+ },
+ {
+  "id": "len_steel_splash_operator_03",
+  "speakerProfileId": "len",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "In again. I’m not a teabag, {{operator}}.",
+  "weight": 2
+ },
+ {
+  "id": "len_steel_splash_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Chucked in the melt by a git who can’t work a kettle. Lovely.",
+  "weight": 1
+ },
+ {
+  "id": "len_steel_splash_room_01",
+  "speakerProfileId": "len",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Warm today.",
+  "weight": 1
+ },
+ {
+  "id": "len_limb_lost_operator_01",
+  "speakerProfileId": "len",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "That {{limb}}’s a girder now. More use than you are.",
+  "weight": 2
+ },
+ {
+  "id": "len_limb_lost_rival_01",
+  "speakerProfileId": "len",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "You’ve melted my {{limb}}, you useless sod. That was original parts.",
+  "weight": 2
+ },
+ {
+  "id": "len_limb_lost_room_01",
+  "speakerProfileId": "len",
+  "trigger": "LIMB_LOST",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "Well, that {{limb}}’s not going back on.",
+  "weight": 2
+ },
+ {
   "id": "len_combo_rival_01",
   "speakerProfileId": "len",
   "trigger": "COMBO",
@@ -288,7 +396,7 @@
   "weight": 1
  },
  {
-  "id": "len_limb_lost_rival_01",
+  "id": "len_limb_lost_rival_02",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -302,7 +410,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_rival_02",
+  "id": "len_limb_lost_rival_03",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -316,7 +424,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_rival_03",
+  "id": "len_limb_lost_rival_04",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -330,7 +438,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_operator_01",
+  "id": "len_limb_lost_operator_02",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -344,7 +452,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_operator_02",
+  "id": "len_limb_lost_operator_03",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -734,7 +842,7 @@
   "prerequisites": {
    "speakerAlive": true
   },
-  "text": "That’s one way to find out it’s four and a half feet.",
+  "text": "That’s one way to find out it’s seven feet.",
   "weight": 1
  },
  {
@@ -787,7 +895,7 @@
   "prerequisites": {
    "speakerAlive": true
   },
-  "text": "Sixty years and I still lose to stairs. And there weren’t even any bloody stairs.",
+  "text": "Sixty years I’ve been on these stairs, and I still take the bloody short cut.",
   "weight": 1
  },
  {
@@ -928,7 +1036,7 @@
   "replyTo": "respect"
  },
  {
-  "id": "len_limb_lost_operator_03",
+  "id": "len_limb_lost_operator_04",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -943,7 +1051,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_operator_04",
+  "id": "len_limb_lost_operator_05",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -957,7 +1065,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_operator_05",
+  "id": "len_limb_lost_operator_06",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -971,7 +1079,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_operator_06",
+  "id": "len_limb_lost_operator_07",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -986,7 +1094,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_operator_07",
+  "id": "len_limb_lost_operator_08",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -1000,7 +1108,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_operator_08",
+  "id": "len_limb_lost_operator_09",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -1014,7 +1122,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_operator_09",
+  "id": "len_limb_lost_operator_10",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -1029,7 +1137,7 @@
   "weight": 2
  },
  {
-  "id": "len_limb_lost_rival_04",
+  "id": "len_limb_lost_rival_05",
   "speakerProfileId": "len",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",

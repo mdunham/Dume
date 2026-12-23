@@ -106,6 +106,7 @@
       "STABBED": 18,
       "GRAPPLED": 9,
       "DOG_BITE": 12,
+      "STEEL_SPLASH": 30,
       "DOG_LOOSE": 12,
       "COMBO": 4,
       "FIGHT_ASSIGNED": 3,

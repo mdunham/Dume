@@ -1,5 +1,5 @@
 {
-  "id": "/", "name": "Dume", "short_name": "Dume", "description": "A ragdoll workshop full of people who will not let it go.",
+  "id": "/", "name": "Dume", "short_name": "Dume", "description": "A ragdoll steel plant full of people who will not let it go.",
   "start_url": "/", "scope": "/", "display": "fullscreen", "display_override": ["fullscreen", "standalone", "minimal-ui"], "orientation": "any",
   "background_color": "#0d1012", "theme_color": "#0d1012", "lang": "en", "categories": ["games"],
   "icons": [

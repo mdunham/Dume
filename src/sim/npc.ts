@@ -3,6 +3,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import type { FighterProfile } from '../content/schema.ts';
 import type { ActorId, Influence, Source } from './events.ts';
 import { OPERATOR, WORLD } from './events.ts';
+import { avoidSteel, floorHeight, onStair, RAMP_TILT } from './arena.ts';
 import { add, clamp, dist, flat, len, lerp, mul, norm, qFromTo, qinv, qmirror, qmul, qx, qy, qz, Q_ID, type Q4, rot, smooth, sub, type V3, wrapPi } from './math.ts';
 import { ARMED, type Move, MOVES, PUNCHES } from './moves.ts';
 import { motor, Ragdoll, RAY_GROUND } from './ragdoll.ts';
@@ -28,6 +29,8 @@ export class Npc {
   rival: ActorId | null = null;
   influence: Influence | null = null;
   yaw: number; wantYaw: number;
+  /** Last time they were in the molten steel, and whose fault that was. */
+  scalded = -99; scaldBy: ActorId = WORLD;
   wantVel: V3 = { x: 0, y: 0, z: 0 };
   groundY = 0; supportY = 0; airT = 0; support = 1;
   move: Move | null = null; moveSide: Side = 'R'; moveHit = false; feinting = false;
@@ -223,6 +226,9 @@ export class Npc {
     this.bad = (up < 0.45 || pelvisH < stand * 0.62 || this.airT > 0.35) ? this.bad + dt : 0;
     if (this.bad > 0.12 || !this.canStand) { this.fall(); return; }
     this.think(dt);
+    // Everyone but the player keeps clear of the steel, unless they're already off balance.
+    if (!this.pilot && this.state !== 'stagger') this.wantVel = avoidSteel(this.rag.pos('pelvis'), this.wantVel);
+    if (onStair(this.rag.pos('pelvis').x, this.rag.pos('pelvis').z)) { const l = len(this.wantVel); if (l > 1.6 && this.state !== 'stagger') this.wantVel = mul(this.wantVel, 1.6 / l); }
     this.pose(dt);
     this.checkInjuredStanding();
   }
@@ -247,7 +253,7 @@ export class Npc {
     for (const id of ['pelvis', 'chest', 'head', 'shinL', 'shinR', 'foreArmL', 'foreArmR'] as PartId[]) if (this.rag.has(id) && this.rag.pos(id).y - this.groundY < 0.34) return true;
     return false;
   }
-  private touching(id: PartId, tip: V3, r = 0.13) { return this.rag.has(id) && this.rag.point(id, tip).y - this.groundY < r; }
+  private touching(id: PartId, tip: V3, r = 0.13) { if (!this.rag.has(id)) return false; const p = this.rag.point(id, tip); return p.y - this.under(p.x, p.z) < r; }
 
   /** No muscle: used for KO and death. Assist motors release completely. */
   private relax(tone: number) {
@@ -302,6 +308,15 @@ export class Npc {
       case 'idle': this.set('approach'); break;
       case 'approach': {
         if (!rival) break;
+        // Not on the same bit of floor: go round by the stairs, and save the punches for when they'd land.
+        if (!this.pilot) {
+          const at = rival.rag.pos('pelvis'), next = d > 2 || Math.abs(rival.groundY - this.groundY) > 0.7 ? this.sim.way(me, at) : at, step = flat(sub(next, me)), L = len(step);
+          if (next !== at || Math.abs(rival.groundY - this.groundY) > 0.7) {
+            const lost = next !== at && L < 0.5 && Math.abs(rival.groundY - this.groundY) > 0.7; // as close as feet get
+            if (L > 0.05) { const u = mul(step, 1 / L); const turned = clamp(0.35 + 0.75 * Math.cos(wrapPi(Math.atan2(u.x, u.z) - this.yaw)), 0.15, 1); this.wantVel = mul(u, lost ? 0 : turned * Math.min(st.speed * 1.15, Math.max(0.7, L * 3))); this.wantYaw = lost ? Math.atan2(dir.x, dir.z) : Math.atan2(u.x, u.z); }
+            if (!lost || d > 1.4 || Math.abs(at.y - me.y) > 1.5) break;
+          }
+        }
         const down = !rival.upright;
         const range = down ? Math.max(1.25, st.preferredRange) : st.preferredRange;
         const gap = d - range;
@@ -416,12 +431,19 @@ export class Npc {
     const me = this.rag.pos('pelvis'), gap = flat(sub(me, dog.pos)), d = len(gap);
     if (this.brave && this.legs === 2 && d < 1.5 && this.cooldown <= 0 && !dog.latched) { this.wantYaw = Math.atan2(-gap.x, -gap.z); this.move = MOVES.kick!; this.moveHit = false; this.moveSide = this.moveSide === 'L' ? 'R' : 'L'; this.feinting = false; this.set('windup'); return false; }
     if (d > 6 && this.state !== 'flee') return false;
-    if (this.state !== 'flee') { this.dropGrip(); this.move = null; this.queue = []; this.set('flee'); }
+    if (this.state !== 'flee') { this.dropGrip(); this.move = null; this.queue = []; this.set('flee'); this.lap = me.z < -7 ? 2 : this.sim.rng.next() < 0.45 ? 1 : 0; this.lapSide = me.x < 0 ? -1 : 1; }
+    // Some of them take the stairs: up one side, along the gallery and down the other, with the dog right behind.
+    if (this.lap === 1 && me.z < -7.4) this.lap = 2; if (this.lap === 2 && me.z > -2.6) this.lap = 0;
+    if (!this.brave && (this.lap || onStair(me.x, me.z))) { const step = flat(sub(this.sim.way(me, this.lap === 1 ? { x: 8 * this.lapSide, y: 2.2, z: -8.15 } : this.lap === 2 && me.z < -7 && Math.abs(me.x + 8 * this.lapSide) > 0.7 ? { x: -8 * this.lapSide, y: 2.2, z: -8.15 } : { x: 6 * Math.sign(me.x), y: 0, z: 0.4 }), me)); if (len(step) > 0.05) { this.wantVel = mul(norm(step), this.style.speed * 1.5); this.wantYaw = Math.atan2(step.x, step.z); return true; } }
     // Away from the teeth, sliding round the room instead of into a corner.
-    const out = norm(gap), mid = mul(flat(me), -1), edge = smooth((len(flat(me)) - 2.5) / 3), round = { x: out.z, y: 0, z: -out.x }, s = round.x * mid.x + round.z * mid.z > 0 ? 1 : -1;
+    const out = norm(gap), mid = mul(flat(me), -1), edge = smooth((len(flat(me)) - 3.4) / 2.6), round = { x: out.z, y: 0, z: -out.x }, s = round.x * mid.x + round.z * mid.z > 0 ? 1 : -1;
     const v = this.brave ? mul(out, d < 1.2 ? 0.4 : 0) : norm(add(add(mul(out, 1 - edge * 0.5), mul(round, s * edge)), mul(norm(mid), edge * 0.6)));
     this.wantVel = mul(v, this.style.speed * 1.5); this.wantYaw = this.brave ? Math.atan2(-gap.x, -gap.z) : Math.atan2(v.x, v.z); void dt; return true;
   }
+
+  /** 1: heading up the stairs, 2: along the top and down the far side. */ private lap = 0; private lapSide = 1;
+  /** The floor under one foot. On stairs the two feet stand at different heights. */
+  private under(x: number, z: number) { const h = floorHeight(x, z, this.groundY + 0.45); return Math.abs(h - this.groundY) < 0.45 ? h : this.groundY; }
 
   chooseMove(d: number, targetDown: boolean): Move {
     if (this.grip?.item.kind === 'knife' && this.sim.rng.next() < 0.8) return MOVES.stab!;
@@ -479,7 +501,7 @@ export class Npc {
     const stagger = (s === 'L' ? 1 : -1) * 0.09 * this.style.stanceWidth;
     const p = this.rag.pos('pelvis'), v = this.rag.parts.pelvis.vel;
     const o = rot(qy(this.yaw), { x: w, y: 0, z: stagger });
-    return { x: p.x + o.x + v.x * lead, y: this.groundY, z: p.z + o.z + v.z * lead };
+    const x = p.x + o.x + v.x * lead, z = p.z + o.z + v.z * lead; return { x, y: this.under(x, z), z };
   }
 
   private legs_(dt: number) {
@@ -496,9 +518,9 @@ export class Npc {
         f.t += dt * rate * (1 + speed * 0.35);
         f.to = this.footIdeal(s, 0.2);
         const t = smooth(f.t);
-        f.plant = { x: lerp(f.from.x, f.to.x, t), y: this.groundY + Math.sin(Math.min(1, f.t) * Math.PI) * st.stepLift, z: lerp(f.from.z, f.to.z, t) };
-        if (f.t >= 1) { f.swinging = false; f.plant.y = this.groundY; }
-      } else { f.plant.y = this.groundY; if (err(s) > 0.6) f.plant = this.footIdeal(s, 0); }
+        f.plant = { x: lerp(f.from.x, f.to.x, t), y: lerp(f.from.y, f.to.y, t) + Math.sin(Math.min(1, f.t) * Math.PI) * st.stepLift, z: lerp(f.from.z, f.to.z, t) };
+        if (f.t >= 1) { f.swinging = false; f.plant.y = this.under(f.plant.x, f.plant.z); }
+      } else { f.plant.y = this.under(f.plant.x, f.plant.z); if (err(s) > 0.6) f.plant = this.footIdeal(s, 0); }
       this.legTo(s, { x: f.plant.x, y: f.plant.y + 0.075 * k, z: f.plant.z });
     }
   }
@@ -656,7 +678,7 @@ export class Npc {
     // Hands plant first, then a knee, then the legs drive.
     for (const s of SIDES) this.arm(s, rise < 0.45 ? qx(-0.75) : qmul(qz(0.35), qx(-0.3)), rise < 0.45 ? 0.35 : 0.7, 1.1);
     this.set_('waist', qx(0.25 * (1 - rise))); this.set_('neck', Q_ID);
-    for (const s of SIDES) { const f = this.feet[s]; const i = this.footIdeal(s, 0); f.swinging = false; f.plant = { x: lerp(f.plant.x, i.x, 0.12), y: this.groundY, z: lerp(f.plant.z, i.z, 0.12) }; if (dist(f.plant, i) > 0.7) f.plant = i; this.legTo(s, { ...f.plant, y: this.groundY + 0.075 }, 1.2); }
+    for (const s of SIDES) { const f = this.feet[s]; const i = this.footIdeal(s, 0); f.swinging = false; f.plant = { x: lerp(f.plant.x, i.x, 0.12), y: i.y, z: lerp(f.plant.z, i.z, 0.12) }; if (dist(f.plant, i) > 0.7) f.plant = i; this.legTo(s, { ...f.plant, y: f.plant.y + 0.075 }, 1.2); }
     this.assist(lerp(Math.max(0.2, stand * 0.35), stand * 0.98, rise), 0.4 + 0.6 * rise, 0.7, 0.25 + 0.75 * torso, 0.55 * (1 - rise));
     this.rag.drive(this.tone, 15);
     const up = rot(this.rag.quat('chest'), { x: 0, y: 1, z: 0 }).y;
@@ -670,8 +692,8 @@ export class Npc {
     if (this.support === 0) { this.relax(0.2); if (this.airT > 0.3) { this.set('down'); this.downTime = 0.5; } return; }
     const rival = this.foe(), P = this.pilot, steer = P && Math.hypot(P.x, P.z) > 0.15 ? P : null;
     const me = this.rag.pos('pelvis');
-    const goal = steer ? add(me, { x: steer.x * 2, y: 0, z: steer.z * 2 }) : P ? null : rival && rival.alive ? rival.rag.pos('pelvis') : null;
-    const gap = steer || P ? (rival ? len(flat(sub(rival.rag.pos('pelvis'), me))) : 9) : goal ? len(flat(sub(goal, me))) : 9;
+    const goal = steer ? add(me, { x: steer.x * 2, y: 0, z: steer.z * 2 }) : P ? null : rival && rival.alive ? this.sim.way(me, rival.rag.pos('pelvis')) : null;
+    const gap = steer || P ? (rival ? len(flat(sub(rival.rag.pos('pelvis'), me))) : 9) : rival && goal ? len(sub(rival.rag.pos('pelvis'), me)) : 9;
     if (goal) this.face(goal);
     this.yaw += clamp(wrapPi(this.wantYaw - this.yaw), -1.3 * dt, 1.3 * dt);
     // Count what is really bearing on the floor; the pull is only as strong as those contacts.
@@ -688,7 +710,9 @@ export class Npc {
     this.set_('waist', qx(-0.25)); this.set_('neck', qx(-0.5));
     const wants = steer ? true : P ? false : goal ? gap > 0.75 : this.stateT < 2.2;
     const f = rot(qy(this.yaw), { x: 0, y: 0, z: 1 });
-    this.wantVel = mul(f, wants ? (this.arms > 0 ? 0.55 : 0.2) * (0.6 + 0.4 * Math.sin(this.crawlPhase * 2)) : 0);
+    this.wantVel = mul(f, wants ? (this.arms > 0 ? 0.55 : 0.2) * (0.6 + 0.4 * Math.sin(this.crawlPhase * 2)) : 0); if (!P) this.wantVel = avoidSteel(me, this.wantVel);
+    // Uphill takes more pull, and the body has to lie along the steps instead of into them.
+    const hill = onStair(me.x, me.z) || onStair(f.x * 0.3 + me.x, f.z * 0.3 + me.z) ? -f.z * RAMP_TILT : 0; if (hill > 0.05) this.wantVel = mul(this.wantVel, 1 + hill * 5);
     if (rival && rival.conscious && gap < 1.15 && this.arms > 0 && this.cooldown <= 0 && !this.move && (!P || P.queue.length)) { if (P) P.queue = []; this.move = MOVES.crawlSwipe!; this.moveSide = this.armOk('R') ? 'R' : 'L'; this.moveHit = false; this.stateT = 0; }
     if (this.move && rival) {
       const swipe = this.stateT < this.move.windup + this.move.active;
@@ -696,7 +720,7 @@ export class Npc {
       if (!swipe) { if (!this.moveHit) this.sim.emit('ATTACK_WHIFF', this.id, this.id, 'fist', { target: rival.id }); this.move = null; this.cooldown = this.sim.rng.range(1.2, 2.4); }
     } else if (this.move) this.move = null;
     this.tone = 0.75;
-    this.assist(0.17, contacts > 0 ? 0.3 : 0, Math.min(1, contacts * 0.55), contacts > 0 ? 0.45 : 0.15, 0, 1.38);
+    const up = Math.max(0, hill); this.assist(0.17 + up * 0.3, contacts > 0 ? 0.3 + up : 0, Math.min(1, contacts * 0.55) * (1 + up * 3), contacts > 0 ? 0.45 : 0.15, 0, 1.38 - hill);
     this.rag.drive(this.tone, 14);
     const pi = this.pendingInjury;
     if (pi) {

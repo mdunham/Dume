@@ -3,9 +3,9 @@ export const OPERATOR: ActorId = 'operator';
 export const WORLD: ActorId = 'world';
 export const EVENT_TYPES = ['FIGHT_ASSIGNED', 'GRAB_REPEATED', 'PROP_HIT', 'LEDGE_FALL', 'ATTACK_WHIFF', 'TAUNT_HEARD', 'LIMB_LOST', 'INJURED_RECOVERY', 'FIGHT_WON', 'KO', 'DEATH',
   // Supporting events beyond the required set.
-  'GRABBED', 'HIT', 'KNOCKDOWN', 'FIGHT_INTERRUPTED', 'BODY_HIT', 'RECOVERED', 'SPAWNED', 'COMBO', 'GRAPPLED', 'STABBED', 'KNIFE_PULLED', 'DOG_LOOSE', 'DOG_BITE'] as const;
+  'GRABBED', 'HIT', 'KNOCKDOWN', 'FIGHT_INTERRUPTED', 'BODY_HIT', 'RECOVERED', 'SPAWNED', 'COMBO', 'GRAPPLED', 'STABBED', 'KNIFE_PULLED', 'DOG_LOOSE', 'DOG_BITE', 'STEEL_SPLASH'] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
-export type Source = 'crate' | 'can' | 'limb' | 'knife' | 'rip' | 'dog' | 'fist' | 'foot' | 'head' | 'body' | 'hand' | 'saw' | 'ledge' | 'tool' | 'voice' | 'none';
+export type Source = 'crate' | 'can' | 'limb' | 'knife' | 'rip' | 'dog' | 'steel' | 'fist' | 'foot' | 'head' | 'body' | 'hand' | 'saw' | 'ledge' | 'tool' | 'voice' | 'none';
 
 export interface SimEvent {
   seq: number; t: number; type: EventType;

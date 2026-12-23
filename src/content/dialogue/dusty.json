@@ -1,5 +1,113 @@
 [
  {
+  "id": "dusty_steel_splash_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Hot. That’s hot. Okay. Noted.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_steel_splash_operator_02",
+  "speakerProfileId": "dusty",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Who the fuck puts a lava pit next to load-in?",
+  "weight": 1
+ },
+ {
+  "id": "dusty_steel_splash_operator_03",
+  "speakerProfileId": "dusty",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Back in the lava. Sure. It’s that kind of tour.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_steel_splash_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Did you just push me in the pyro? Not cool, dickhead.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_steel_splash_room_01",
+  "speakerProfileId": "dusty",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "My hair’s on fire. Somebody hold my hair.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_limb_lost_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "There goes the {{limb}}. It’s heavy metal now.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_limb_lost_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "You melted my {{limb}}, man. What the actual fuck.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_limb_lost_room_01",
+  "speakerProfileId": "dusty",
+  "trigger": "LIMB_LOST",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "That {{limb}} was a rental. All of this is a rental.",
+  "weight": 2
+ },
+ {
   "id": "dusty_combo_rival_01",
   "speakerProfileId": "dusty",
   "trigger": "COMBO",
@@ -275,7 +383,7 @@
   "weight": 1
  },
  {
-  "id": "dusty_limb_lost_rival_01",
+  "id": "dusty_limb_lost_rival_02",
   "speakerProfileId": "dusty",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -289,7 +397,7 @@
   "weight": 2
  },
  {
-  "id": "dusty_limb_lost_rival_02",
+  "id": "dusty_limb_lost_rival_03",
   "speakerProfileId": "dusty",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -303,7 +411,7 @@
   "weight": 2
  },
  {
-  "id": "dusty_limb_lost_rival_03",
+  "id": "dusty_limb_lost_rival_04",
   "speakerProfileId": "dusty",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -317,7 +425,7 @@
   "weight": 2
  },
  {
-  "id": "dusty_limb_lost_rival_04",
+  "id": "dusty_limb_lost_rival_05",
   "speakerProfileId": "dusty",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -330,7 +438,7 @@
   "weight": 1
  },
  {
-  "id": "dusty_limb_lost_operator_01",
+  "id": "dusty_limb_lost_operator_02",
   "speakerProfileId": "dusty",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -344,7 +452,7 @@
   "weight": 2
  },
  {
-  "id": "dusty_limb_lost_operator_02",
+  "id": "dusty_limb_lost_operator_03",
   "speakerProfileId": "dusty",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -358,7 +466,7 @@
   "weight": 2
  },
  {
-  "id": "dusty_limb_lost_operator_03",
+  "id": "dusty_limb_lost_operator_04",
   "speakerProfileId": "dusty",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -372,7 +480,7 @@
   "weight": 2
  },
  {
-  "id": "dusty_limb_lost_operator_04",
+  "id": "dusty_limb_lost_operator_05",
   "speakerProfileId": "dusty",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -387,7 +495,7 @@
   "weight": 2
  },
  {
-  "id": "dusty_limb_lost_operator_05",
+  "id": "dusty_limb_lost_operator_06",
   "speakerProfileId": "dusty",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -402,7 +510,7 @@
   "weight": 2
  },
  {
-  "id": "dusty_limb_lost_operator_06",
+  "id": "dusty_limb_lost_operator_07",
   "speakerProfileId": "dusty",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -416,7 +524,7 @@
   "weight": 2
  },
  {
-  "id": "dusty_limb_lost_operator_07",
+  "id": "dusty_limb_lost_operator_08",
   "speakerProfileId": "dusty",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -430,7 +538,7 @@
   "weight": 2
  },
  {
-  "id": "dusty_limb_lost_operator_08",
+  "id": "dusty_limb_lost_operator_09",
   "speakerProfileId": "dusty",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",

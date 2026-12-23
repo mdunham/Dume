@@ -2,10 +2,10 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { Collider, ImpulseJoint, RigidBody, World } from '@dimforge/rapier3d-compat';
 import type { FighterProfile } from '../content/schema.ts';
-import { ARENA, BOXES, RAMP_TILT, SPAWNS } from './arena.ts';
+import { ARENA, BOXES, inSteel, RAMP_TILT, route, SPAWNS, STEEL } from './arena.ts';
 import { Dog } from './dog.ts';
 import { type ActorId, type EventType, type Influence, OPERATOR, type SimEvent, type Source, WORLD } from './events.ts';
-import { add, clamp, dist, flat, len, mul, norm, qFromTo, qinv, qmul, qy, qz, type Q4, Rng, rot, sub, type V3 } from './math.ts';
+import { add, clamp, dist, flat, len, mul, norm, qFromTo, qinv, qmul, qx, qy, type Q4, Rng, rot, sub, type V3 } from './math.ts';
 import type { Move } from './moves.ts';
 import { Npc, type Press } from './npc.ts';
 import { MAX_SLOTS, motor, PROP_GROUPS, STATIC_GROUPS } from './ragdoll.ts';
@@ -27,12 +27,13 @@ export interface Loose {
   vel: V3; prev: { p: V3; q: Q4 };
   /** For limbs: whose it was, and which piece. */
   owner?: ActorId; root?: PartId; parts?: PartId[]; /** When it came off. */ cut?: number;
+  /** When it went into the molten steel. */ hot?: number;
   /** For knives: who it is stuck in, and where. */
   stuck?: { npc: ActorId; part: PartId; joint: ImpulseJoint } | null;
 }
 export type Owner = { kind: 'static'; id: string } | { kind: 'npc'; npc: Npc; part: PartId } | { kind: 'loose'; item: Loose; body?: { vel: V3 }; part?: PartId } | { kind: 'dog'; dog: Dog };
 export interface Fight { id: number; a: ActorId; b: ActorId; by: ActorId; over: boolean }
-export interface Fx { kind: 'blood' | 'spark' | 'dust' | 'spurt' | 'stab' | 'bark' | 'chew' | 'yelp'; at: V3; dir: V3; power: number; npc?: ActorId; part?: PartId }
+export interface Fx { kind: 'blood' | 'spark' | 'dust' | 'spurt' | 'stab' | 'bark' | 'chew' | 'yelp' | 'steel'; at: V3; dir: V3; power: number; npc?: ActorId; part?: PartId }
 interface Grab { anchor: RigidBody; body: RigidBody; joint: ImpulseJoint; target: V3; local: V3; npc: Npc | null; item: Loose | null; part: PartId | null; dog?: Dog | null }
 
 const PART_RADIUS: Partial<Record<PartId, number>> = { head: 0.17, chest: 0.27, pelvis: 0.22 };
@@ -76,7 +77,7 @@ export class Sim {
     box('wall', { x: 0, y: W / 2, z: -H - 0.5 }, { x: H + 1, y: W / 2, z: 0.5 }); box('wall', { x: 0, y: W / 2, z: H + 0.5 }, { x: H + 1, y: W / 2, z: 0.5 });
     box('wall', { x: -H - 0.5, y: W / 2, z: 0 }, { x: 0.5, y: W / 2, z: H + 1 }); box('wall', { x: H + 0.5, y: W / 2, z: 0 }, { x: 0.5, y: W / 2, z: H + 1 });
     box('ceiling', { x: 0, y: W + 0.5, z: 0 }, { x: H + 1, y: 0.5, z: H + 1 });
-    for (const b of BOXES) box(b.id, b.at, b.half, b.look === 'ramp' ? qz(RAMP_TILT) : qy(b.yaw ?? 0));
+    for (const b of BOXES) box(b.id, b.at, b.half, b.look === 'ramp' ? qx(b.pitch ?? RAMP_TILT) : qy(b.yaw ?? 0));
   }
 
   /** Throw the whole world away and rebuild it. Nothing from the old run survives. */
@@ -184,8 +185,8 @@ export class Sim {
     for (let i = 0; i < 3; i++) { RAPIER.SphericalImpulseJoint.prototype.configureMotorModel.call(j as never, i, RAPIER.MotorModel.ForceBased); motor(j, i, 0, 0, k, c, max); }
     return j;
   }
-  /** Where to head next to get somewhere. The floor is open, so for now that's straight there. */
-  way(_from: V3, to: V3): V3 { return to; }
+  /** Where to head next to get somewhere, stairs included. */
+  way(from: V3, to: V3): V3 { return route(from, to); }
 
   // ---- knives ---------------------------------------------------------------------------------------------------------
 
@@ -449,7 +450,7 @@ export class Sim {
       if (this.grab && handFrom && handTo) this.grab.anchor.setNextKinematicTranslation(add(handFrom, mul(sub(handTo, handFrom), i / SOLVER.substeps)));
       this.world.step(this.events);
     }
-    this.contacts();
+    this.contacts(); this.steel();
     for (const f of this.later.splice(0)) f();
     this.guard();
   }
@@ -520,6 +521,34 @@ export class Sim {
     this.fx.push({ kind: 'dust', at: npc.rag.pos(n.part), dir: { x: 0, y: 1, z: 0 }, power: speed / 6 });
     if (n.part === 'head' && speed > 4.5) this.fx.push({ kind: 'blood', at: npc.rag.pos('head'), dir: { x: 0, y: 1, z: 0 }, power: 0.7, npc: npc.id, part: 'head' });
     if (npc.alive) { const d = (speed - 2.5) * 2.2; if (npc.conscious) { npc.stamina -= d; npc.hitT = 0; if (npc.stamina <= 0) this.knockOut(npc, by, 'ledge'); } }
+  }
+
+  /** Molten steel throws everything back out, a bit worse than it went in. */
+  private steel() {
+    const T = this.time;
+    for (const n of [...this.npcs]) {
+      const p = n.rag.pos('pelvis'); if (p.z < STEEL.minZ - 1.2 || p.y > 2 || Math.abs(p.x) > STEEL.maxX + 1.2) continue;
+      let part: PartId | null = null; for (const id of PART_IDS) { if (!n.rag.has(id)) continue; const q = /shin|foreArm/.test(id) ? n.rag.point(id, { x: 0, y: -0.2, z: 0 }) : n.rag.pos(id); if (inSteel(q.x, q.z) && Math.min(q.y, n.rag.pos(id).y) - 0.1 < STEEL.surface) { part = id; break; } }
+      if (!part || T - n.scalded < 0.9) continue;
+      const again = T - n.scalded < 6; if (!again) n.scaldBy = n.conscious && !n.influence ? WORLD : n.blame(); n.scalded = T; const by = n.scaldBy;
+      const at = n.rag.pos(part), d = sub({ x: p.x * 0.6, y: 0, z: 5 }, p), out = norm(flat(d)), side = this.rng.range(-0.8, 0.8);
+      this.fx.push({ kind: 'steel', at: { x: at.x, y: STEEL.surface, z: at.z }, dir: out, power: again ? 1 : 1.5, npc: n.id, part });
+      this.emit('STEEL_SPLASH', by, n.id, 'steel', { strength: again ? 20 : 35, part, count: again ? 2 : 1, pos: at });
+      n.dropGrip(); n.letGo(); if (this.grab?.npc !== n) for (const id of PART_IDS) if (n.rag.has(id)) { const b = n.rag.parts[id].body; b.setLinvel({ x: out.x * 4.2 + side, y: 4.6 + this.rng.range(-0.4, 0.6), z: out.z * 4.2 }, true); }
+      // Whatever went in deepest doesn't always come back out with them.
+      const s = part.slice(-1) as Side, seam: SeamId | null = part.startsWith('shin') ? `knee${s}` : part.startsWith('foreArm') ? `elbow${s}` : null; if (seam && this.rng.next() < (again ? 0.6 : 0.3)) this.detach(n, seam, by, 'steel');
+      if (n.alive) n.impact('pelvis', { x: 0, y: 0, z: 0 }, again ? 20 : 35, 2, by, 'steel');
+    }
+    for (const l of [...this.loose]) {
+      const p = l.body.translation(); if (l.hot === undefined) {
+        if (p.z < STEEL.minZ || l.heldBy || l.stuck || this.grab?.item === l || !l.body.isEnabled() || !inSteel(p.x, p.z) || p.y - l.radius > STEEL.surface) continue;
+        l.hot = T; this.fx.push({ kind: 'steel', at: { x: p.x, y: STEEL.surface, z: p.z }, dir: { x: 0, y: 1, z: 0 }, power: l.kind === 'crate' ? 1.2 : 0.7 });
+        // Crates and cans get spat out smoking. Meat and knives just go.
+        if (l.kind === 'can' || l.kind === 'crate') { l.body.setLinvel({ x: this.rng.range(-1, 1), y: l.kind === 'can' ? 6 : 3.5, z: -3 }, true); l.body.setAngvel({ x: this.rng.range(-9, 9), y: 3, z: this.rng.range(-9, 9) }, true); }
+      } else if (this.grab?.item === l || l.heldBy) l.hot = undefined;
+      else if (T - l.hot > (l.kind === 'crate' || l.kind === 'can' ? 1.6 : 0.65)) { if (inSteel(p.x, p.z, 0.2) && p.y < 0.8) this.dropLoose(l); else l.hot = undefined; }
+    }
+    const d = this.dog; if (d && T - d.scalded > 2 && d.state !== 'held') { const p = d.pos; if (inSteel(p.x, p.z) && p.y < 0.75) { d.scalded = T; this.fx.push({ kind: 'steel', at: { x: p.x, y: STEEL.surface, z: p.z }, dir: { x: 0, y: 1, z: 0 }, power: 1 }); d.hurt(WORLD, { x: 0, y: 0, z: 0 }); for (const b of [d.torso, d.head]) b.setLinvel({ x: 0, y: 4.6, z: -5 }, true); } }
   }
 
   /** Last-resort guards: cap runaway speeds and bring back anything that escapes the room. */

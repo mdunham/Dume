@@ -1,6 +1,7 @@
 // The dog. Two bodies and a bad attitude: legs are drawn, not simulated. It can be stunned, thrown and called off, never killed.
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { Collider, ImpulseJoint, RigidBody } from '@dimforge/rapier3d-compat';
+import { avoidSteel, DOG_DOOR, onStair } from './arena.ts';
 import { type ActorId, OPERATOR } from './events.ts';
 import { add, clamp, dist, flat, len, mul, norm, qinv, type Q4, qmul, qx, qy, rot, sub, type V3, wrapPi } from './math.ts';
 import type { Npc } from './npc.ts';
@@ -10,11 +11,11 @@ import type { Loose, Sim } from './sim.ts';
 
 export type DogState = 'chase' | 'leap' | 'latch' | 'back' | 'stun' | 'held' | 'thrown' | 'parade' | 'sit' | 'leave';
 const HEIGHT = 0.47, DOWN: V3 = { x: 0, y: -1, z: 0 }, NECK: V3 = { x: 0, y: 0.09, z: 0.3 }, NAPE: V3 = { x: 0, y: -0.02, z: -0.1 }, MOUTH: V3 = { x: 0, y: -0.03, z: 0.19 };
-export const DOG_DOOR: V3 = { x: -5.9, y: HEIGHT, z: 5.6 };
 
 export class Dog {
   torso: RigidBody; head: RigidBody; colliders: Collider[]; by: ActorId;
   state: DogState = 'chase'; stateT = 0; target: ActorId | null; prevT: { p: V3; q: Q4 }; prevH: { p: V3; q: Q4 }; vel: V3 = { x: 0, y: 0, z: 0 };
+  /** Last time it was in the steel. Offended, never hurt. */ scalded = -9;
   yaw: number; speed = 0; groundY = 0; bites = 0; gone = false; /** How bloody the muzzle is, 0..1. */ gore = 0; barkT = 0;
   private neck: ImpulseJoint; private bite: { joint: ImpulseJoint; npc: ActorId; part: PartId; next: number; until: number } | null = null;
   private limb: { joint: ImpulseJoint; item: Loose } | null = null; private downT = 0; private bearing = 0; private sim: Sim;
@@ -78,11 +79,11 @@ export class Dog {
   private downAt = 0;
 
   update(dt: number) {
-    this.stateT += dt; this.barkT -= dt; if (this.off && (this.offT += dt) > 11 && this.state !== 'held') { this.gone = true; return; } const sim = this.sim, p = this.pos;
+    this.stateT += dt; this.barkT -= dt; if (this.off && (this.offT += dt) > 16 && this.state !== 'held') { this.gone = true; return; } const sim = this.sim, p = this.pos;
     const hit = sim.world.castRay(new RAPIER.Ray(p, DOWN), 6, true, undefined, RAY_GROUND, undefined, undefined, (c) => sim.owners.get(c.handle)?.kind === 'static'); this.groundY = hit ? p.y - hit.timeOfImpact : 0; const low = p.y - this.groundY < 0.75;
     if (this.wantLatch) { const n = sim.npc(this.wantLatch.npc); if (n && !this.bite) this.latch(n, n.rag.has(this.wantLatch.part) && this.wantLatch.part !== 'head' ? this.wantLatch.part : this.pickPart(n)); this.wantLatch = null; }
     let go: V3 = { x: 0, y: 0, z: 0 }, want = this.yaw, pitch = 0;
-    const toward = (to: V3, speed: number) => { const step = flat(sub(sim.way(p, to), p)); want = Math.atan2(step.x, step.z); go = mul(norm(step), speed); };
+    const toward = (to: V3, speed: number) => { const step = flat(sub(sim.way(p, to), p)); want = Math.atan2(step.x, step.z); go = avoidSteel(p, mul(norm(step), Math.min(speed, onStair(p.x, p.z) ? 2.6 : 9))); };
     switch (this.state) {
       case 'held': return;
       case 'thrown': if (this.stateT > 0.35 && len(this.torso.linvel()) < 1.2 && low) this.set('stun'), (this.downT = 0.4); return;
@@ -113,7 +114,7 @@ export class Dog {
       // A lap of honour with whatever came off.
       case 'parade': { const r = Math.atan2(p.x, p.z) + 0.7 + this.bearing * 0.2, R = 3.6; toward({ x: Math.sin(r) * R, y: p.y, z: Math.cos(r) * R }, 3.6); pitch = -0.25; if (this.stateT > 3.4 || !this.limb) { this.drop(); this.set('chase'); } break; }
       case 'sit': { const n = this.nextTarget(); if (n?.conscious) { this.set('chase'); break; } const f = flat(sub(sim.operatorAt, p)); want = Math.atan2(f.x, f.z); pitch = -0.35; break; }
-      case 'leave': if (dist(flat(p), flat(DOG_DOOR)) < 0.7 || this.stateT > 9) { this.gone = true; return; } toward(DOG_DOOR, 4); break;
+      case 'leave': if (dist(flat(p), flat(DOG_DOOR)) < 0.7 || this.stateT > 14) { this.gone = true; return; } toward(DOG_DOOR, 4); break;
     }
     this.turn(want, pitch, this.state === 'latch' ? 0.4 : 0.22);
     // Bounded pushes toward the wanted speed and ride height, so hits, walls and heavy victims still win.

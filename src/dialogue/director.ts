@@ -21,7 +21,7 @@ interface Request { trigger: Trigger; speaker: ActorId; targetKind: TargetKind; 
 
 const BAND: Record<Band, number> = { any: 0, irritated: 20, angry: 45, furious: 70 };
 export const bandOf = (v: number): Band => (v >= 70 ? 'furious' : v >= 45 ? 'angry' : v >= 20 ? 'irritated' : 'any');
-const PRIORITY: Partial<Record<Trigger, number>> = { LIMB_LOST: 10, DEATH: 9, INJURED_RECOVERY: 8, GRAB_REPEATED: 8, KO: 8, LEDGE_FALL: 7, PROP_HIT: 7, FIGHT_WON: 7, FIGHT_INTERRUPTED: 6, TAUNT_HEARD: 6, STABBED: 7, DOG_LOOSE: 7, DOG_BITE: 6, GRAPPLED: 6, KNIFE_PULLED: 6, COMBO: 5, FIGHT_ASSIGNED: 5, BODY_HIT: 4, ATTACK_WHIFF: 3, KNOCKDOWN: 3, GRABBED: 2, CHATTER: 2, NEUTRAL: 1, IDLE: 0 };
+const PRIORITY: Partial<Record<Trigger, number>> = { LIMB_LOST: 10, DEATH: 9, STEEL_SPLASH: 8, INJURED_RECOVERY: 8, GRAB_REPEATED: 8, KO: 8, LEDGE_FALL: 7, PROP_HIT: 7, FIGHT_WON: 7, FIGHT_INTERRUPTED: 6, TAUNT_HEARD: 6, STABBED: 7, DOG_LOOSE: 7, DOG_BITE: 6, GRAPPLED: 6, KNIFE_PULLED: 6, COMBO: 5, FIGHT_ASSIGNED: 5, BODY_HIT: 4, ATTACK_WHIFF: 3, KNOCKDOWN: 3, GRABBED: 2, CHATTER: 2, NEUTRAL: 1, IDLE: 0 };
 export const TUNING = { globalGap: 2, speakerGap: 5, urgentSpeakerGap: 2.5, urgentGap: 0.3, expiry: 3, urgentExpiry: 4.5, memory: 45, replyCooldown: 14, coalesce: 0.8, lineRest: 150, lineRestMin: 40, chatter: 3.2 };
 
 export class Director {
@@ -107,6 +107,7 @@ export class Director {
       case 'COMBO': this.feel(v, by, e.type); if (this.sim.npc(by)?.conscious && this.rng.next() < 0.6) this.ask(e.type, by, v.id, e); return;
       case 'GRAPPLED': this.feel(v, by, e.type); if (this.rng.next() < 0.8) this.ask(e.type, v.id, by, e); return;
       case 'STABBED': this.interrupt(v.id); this.feel(v, by, e.type); this.ask(e.type, v.id, by, e, this.remember(v, e.type, by)); return;
+      case 'STEEL_SPLASH': { const rep = this.remember(v, e.type, by); this.interrupt(v.id, true); this.feel(v, by, e.type); if (e.data.count === 1 || this.rng.next() < 0.5) this.ask(e.type, v.id, by, e, rep); return; }
       case 'KNIFE_PULLED': this.ask(e.type, v.id, e.data.target ?? v.id, e); return;
       case 'DOG_LOOSE': { const all = this.sim.npcs.filter((n) => n.conscious && n.id !== by); for (const n of all) this.feel(n, by, e.type); if (all.length) this.ask(e.type, this.rng.pick(all).id, by, e); return; }
       case 'DOG_BITE': { const rep = this.remember(v, e.type, by); this.feel(v, by, e.type); this.interrupt(v.id); if (!rep || this.rng.next() < 0.5) this.ask(e.type, v.id, by, e, rep); return; }
@@ -196,7 +197,7 @@ export class Director {
   }
   private say(q: Request, line: Line, text: string, clip: string) {
     // A scream comes first. The caption stays up for as long as the line takes to say.
-    const n = this.sim.npc(q.speaker)!, t = this.sim.time, lead = line.trigger === 'LIMB_LOST' ? 0.6 : line.trigger === 'STABBED' || line.trigger === 'DOG_BITE' ? 0.45 : 0, len = this.voices[n.profile.id]?.[clip]?.[2] ?? 0;
+    const n = this.sim.npc(q.speaker)!, t = this.sim.time, lead = line.trigger === 'LIMB_LOST' || line.trigger === 'STEEL_SPLASH' ? 0.6 : line.trigger === 'STABBED' || line.trigger === 'DOG_BITE' ? 0.45 : 0, len = this.voices[n.profile.id]?.[clip]?.[2] ?? 0;
     const c: Caption = { key: ++this.keys, speaker: n.id, name: n.name, profileId: n.profile.id, text, targetKind: line.targetKind, target: q.target, lineId: line.id, trigger: line.trigger, start: t, until: t + lead + Math.max(1.3 + text.length * 0.042, len + 0.2), priority: q.priority, cut: false, clip, lead };
     this.current = c; this.history.push(c); if (this.history.length > 60) this.history.shift();
     this.lastBy.set(n.id, t); this.used.set(`${n.id}:${line.id}`, t);

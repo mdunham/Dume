@@ -1,5 +1,113 @@
 [
  {
+  "id": "roz_steel_splash_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "WOO! That’s the good stuff! OW! That’s the good stuff!",
+  "weight": 1
+ },
+ {
+  "id": "roz_steel_splash_operator_02",
+  "speakerProfileId": "roz",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You call that a melt? I’ve had hotter shit in a thermos!",
+  "weight": 1
+ },
+ {
+  "id": "roz_steel_splash_operator_03",
+  "speakerProfileId": "roz",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "AGAIN! Do it AGAIN! No! Don’t! Fuck!",
+  "weight": 2
+ },
+ {
+  "id": "roz_steel_splash_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You threw me in MY steel? I’ll weld your ass to a truck!",
+  "weight": 1
+ },
+ {
+  "id": "roz_steel_splash_room_01",
+  "speakerProfileId": "roz",
+  "trigger": "STEEL_SPLASH",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m glowing! Look at me! I’m finally glowing!",
+  "weight": 1
+ },
+ {
+  "id": "roz_limb_lost_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "My {{limb}}’s in the pour! I’m gonna be a BRIDGE!",
+  "weight": 2
+ },
+ {
+  "id": "roz_limb_lost_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "You melted my {{limb}}! I called dibs on melting shit!",
+  "weight": 2
+ },
+ {
+  "id": "roz_limb_lost_room_01",
+  "speakerProfileId": "roz",
+  "trigger": "LIMB_LOST",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "steel"
+  },
+  "text": "Somebody ladle that out! That’s a perfectly good {{limb}}!",
+  "weight": 2
+ },
+ {
   "id": "roz_combo_rival_01",
   "speakerProfileId": "roz",
   "trigger": "COMBO",
@@ -274,7 +382,7 @@
   "weight": 1
  },
  {
-  "id": "roz_limb_lost_rival_01",
+  "id": "roz_limb_lost_rival_02",
   "speakerProfileId": "roz",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -288,7 +396,7 @@
   "weight": 2
  },
  {
-  "id": "roz_limb_lost_rival_02",
+  "id": "roz_limb_lost_rival_03",
   "speakerProfileId": "roz",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -302,7 +410,7 @@
   "weight": 2
  },
  {
-  "id": "roz_limb_lost_rival_03",
+  "id": "roz_limb_lost_rival_04",
   "speakerProfileId": "roz",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -316,7 +424,7 @@
   "weight": 2
  },
  {
-  "id": "roz_limb_lost_rival_04",
+  "id": "roz_limb_lost_rival_05",
   "speakerProfileId": "roz",
   "trigger": "LIMB_LOST",
   "targetKind": "rival",
@@ -329,7 +437,7 @@
   "weight": 1
  },
  {
-  "id": "roz_limb_lost_operator_01",
+  "id": "roz_limb_lost_operator_02",
   "speakerProfileId": "roz",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -343,7 +451,7 @@
   "weight": 2
  },
  {
-  "id": "roz_limb_lost_operator_02",
+  "id": "roz_limb_lost_operator_03",
   "speakerProfileId": "roz",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -357,7 +465,7 @@
   "weight": 2
  },
  {
-  "id": "roz_limb_lost_operator_03",
+  "id": "roz_limb_lost_operator_04",
   "speakerProfileId": "roz",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -371,7 +479,7 @@
   "weight": 2
  },
  {
-  "id": "roz_limb_lost_operator_04",
+  "id": "roz_limb_lost_operator_05",
   "speakerProfileId": "roz",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -386,7 +494,7 @@
   "weight": 2
  },
  {
-  "id": "roz_limb_lost_operator_05",
+  "id": "roz_limb_lost_operator_06",
   "speakerProfileId": "roz",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -401,7 +509,7 @@
   "weight": 2
  },
  {
-  "id": "roz_limb_lost_operator_06",
+  "id": "roz_limb_lost_operator_07",
   "speakerProfileId": "roz",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -415,7 +523,7 @@
   "weight": 2
  },
  {
-  "id": "roz_limb_lost_operator_07",
+  "id": "roz_limb_lost_operator_08",
   "speakerProfileId": "roz",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",
@@ -429,7 +537,7 @@
   "weight": 2
  },
  {
-  "id": "roz_limb_lost_operator_08",
+  "id": "roz_limb_lost_operator_09",
   "speakerProfileId": "roz",
   "trigger": "LIMB_LOST",
   "targetKind": "operator",

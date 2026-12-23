@@ -6,6 +6,14 @@ const arm = (n) => ({ lostPartKind: 'arm', ...(n === undefined ? {} : { remainin
 const leg = (n) => ({ lostPartKind: 'leg', ...(n === undefined ? {} : { remainingLegs: n }) });
 
 export const mara = [
+  ['STEEL_SPLASH', o, 'any', 'm', 'That vat is over my head in every sense, {{operator}}.'],
+  ['STEEL_SPLASH', o, 'any', 'h', 'You put me in the molten steel. There is a goddamn LINE on the floor!'],
+  ['STEEL_SPLASH', o, 'any', 'h', 'Twice. In the steel. Twice! Where’s my fucking clipboard?', { repeat: true }],
+  ['STEEL_SPLASH', r, 'any', 'h', 'You pushed me in the furnace, you son of a bitch. That’s a red form.'],
+  ['STEEL_SPLASH', w, 'any', 'm', 'I smell burning. It’s procedure. No, it’s me.'],
+  ['LIMB_LOST', o, 'any', 'm', 'My {{limb}} is part of the building now. Great.', { source: 'steel' }],
+  ['LIMB_LOST', r, 'any', 'h', 'You melted my {{limb}}. I’ll be sending you the scrap value, asshole.', { source: 'steel' }],
+  ['LIMB_LOST', w, 'any', 'm', 'One {{limb}}, melted. Put it down as shrinkage.', { source: 'steel' }],
   ['COMBO', r, 'any', 'm', 'That’s called a process. It has steps.'],
   ['COMBO', r, 'any', 'm', 'One, two, three. I do like a checklist.'],
   ['COMBO', r, 'any', 'h', 'Bullet points. Every damn one of them was your face.'],
@@ -51,7 +59,7 @@ export const mara = [
   ['PROP_HIT', o, 'any', 'm', 'Write yourself up, {{operator}}. I’m busy picking the floor out of my teeth.'],
   ['PROP_HIT', o, 'any', 'm', 'That {{prop}} was load-bearing. So was my neck.'],
   ['PROP_HIT', o, 'any', 'h', 'You had one shelf and one job, and you dropped the whole shitshow on my head.'],
-  ['PROP_HIT', o, 'any', 'h', 'Another {{prop}}. You’re not running a workshop, you’re running a fucking weather system.', { repeat: true }],
+  ['PROP_HIT', o, 'any', 'h', 'Another {{prop}}. You’re not running a plant, you’re running a fucking weather system.', { repeat: true }],
   ['PROP_HIT', o, 'any', 'm', 'Zero days since our last incident. Go flip the sign yourself.', { repeat: true }],
   ['PROP_HIT', o, 'any', 'h', 'Did you just hit me with my own {{prop}}? That’s not even a category on the form.', { ownLimb: true }],
   ['PROP_HIT', r, 'any', 'm', 'Throwing supplies? That’s coming out of your deposit.', {}, { reply: 'supplies' }],
@@ -60,10 +68,10 @@ export const mara = [
   ['PROP_HIT', s, 'any', 'm', 'I’m not filing that one. Nobody saw that one.'],
   ['PROP_HIT', s, 'any', 'm', 'That was a safety demonstration. It demonstrated.'],
   ['PROP_HIT', w, 'any', 'm', 'Whoever stacked that is fired, hired, and fired again.'],
-  ['LEDGE_FALL', o, 'any', 'm', 'There’s a ramp, {{operator}}. I put a ramp in the budget.'],
+  ['LEDGE_FALL', o, 'any', 'm', 'There are stairs, {{operator}}. I put stairs in the budget.'],
   ['LEDGE_FALL', o, 'any', 'h', 'You threw me off my own damn mezzanine. I signed for that mezzanine.'],
   ['LEDGE_FALL', r, 'any', 'm', 'Pushing a supervisor off a ledge. Bold. Documented, but bold.', {}, { reply: 'ledge' }],
-  ['LEDGE_FALL', s, 'any', 'm', 'I requested a railing in March. Let the record show March.'],
+  ['LEDGE_FALL', s, 'any', 'm', 'I asked for a taller railing in March. Let the record show March.'],
   ['LEDGE_FALL', s, 'any', 'h', 'Watch your step, says the sign. I wrote the goddamn sign.'],
   ['ATTACK_WHIFF', r, 'any', 'm', 'Was that a punch or a request for time off?', {}, { reply: 'whiff' }],
   ['ATTACK_WHIFF', r, 'any', 'm', 'Swing and an incomplete. I’ll need that resubmitted.', {}, { reply: 'whiff' }],
@@ -116,6 +124,14 @@ export const mara = [
 ];
 
 export const vic = [
+  ['STEEL_SPLASH', o, 'any', 'm', 'My moustache! It’s on FIRE! Put out the moustache!'],
+  ['STEEL_SPLASH', o, 'any', 'h', 'I said I wanted to be HOT, you literal-minded bastard!'],
+  ['STEEL_SPLASH', o, 'any', 'h', 'Again?! I’m a man, not a fucking fondue!', { repeat: true }],
+  ['STEEL_SPLASH', r, 'any', 'h', 'You cooked me! I’m the talent! You cooked the goddamn talent!'],
+  ['STEEL_SPLASH', w, 'any', 'm', 'Is it bright in here, or am I on fire? I’m on fire!'],
+  ['LIMB_LOST', o, 'any', 'm', 'My {{limb}}! They’ll make a spoon out of that! A CHEAP spoon!', { source: 'steel' }],
+  ['LIMB_LOST', r, 'any', 'h', 'You melted my {{limb}}, you talentless arsonist shit!', { source: 'steel' }],
+  ['LIMB_LOST', w, 'any', 'm', 'Farewell, sweet {{limb}}. You were my best side.', { source: 'steel' }],
   ['COMBO', r, 'any', 'm', 'That was choreography! You felt the tempo change!'],
   ['COMBO', r, 'any', 'm', 'And THAT is why they put my name above the buffet!'],
   ['COMBO', r, 'any', 'h', 'Five, six, seven, eight, fuck your face, and hold for applause!'],
@@ -227,6 +243,14 @@ export const vic = [
 ];
 
 export const len = [
+  ['STEEL_SPLASH', o, 'any', 'm', 'Fifteen hundred degrees, that is. I can tell by the screaming.'],
+  ['STEEL_SPLASH', o, 'any', 'h', 'That’s for the bloody steel, not for me, you daft bastard!'],
+  ['STEEL_SPLASH', o, 'any', 'm', 'In again. I’m not a teabag, {{operator}}.', { repeat: true }],
+  ['STEEL_SPLASH', r, 'any', 'h', 'Chucked in the melt by a git who can’t work a kettle. Lovely.'],
+  ['STEEL_SPLASH', w, 'any', 'm', 'Warm today.'],
+  ['LIMB_LOST', o, 'any', 'm', 'That {{limb}}’s a girder now. More use than you are.', { source: 'steel' }],
+  ['LIMB_LOST', r, 'any', 'h', 'You’ve melted my {{limb}}, you useless sod. That was original parts.', { source: 'steel' }],
+  ['LIMB_LOST', w, 'any', 'm', 'Well, that {{limb}}’s not going back on.', { source: 'steel' }],
   ['COMBO', r, 'any', 'm', 'Righty tighty. Then a tap to seat it.'],
   ['COMBO', r, 'any', 'm', 'Three hits and it still rattles. That’ll be your head.'],
   ['COMBO', r, 'any', 'h', 'That’s how you shift a stuck bastard.'],
@@ -281,11 +305,11 @@ export const len = [
   ['PROP_HIT', s, 'any', 'm', 'I should’ve tested that with Vic.'],
   ['PROP_HIT', s, 'any', 'm', 'Yep. That’s where I left it.'],
   ['PROP_HIT', w, 'any', 'm', 'Building’s shedding again.'],
-  ['LEDGE_FALL', o, 'any', 'm', 'That’s one way to find out it’s four and a half feet.'],
+  ['LEDGE_FALL', o, 'any', 'm', 'That’s one way to find out it’s seven feet.'],
   ['LEDGE_FALL', o, 'any', 'h', 'I had a bad back before you, {{operator}}. Now I’ve got a bad fucking everything.'],
   ['LEDGE_FALL', r, 'any', 'm', 'Shoved off a shelf. Like clearance stock. Nice.', {}, { reply: 'shelf' }],
   ['LEDGE_FALL', s, 'any', 'm', 'I knew that edge was there. I built that edge.'],
-  ['LEDGE_FALL', s, 'any', 'h', 'Sixty years and I still lose to stairs. And there weren’t even any bloody stairs.'],
+  ['LEDGE_FALL', s, 'any', 'h', 'Sixty years I’ve been on these stairs, and I still take the bloody short cut.'],
   ['ATTACK_WHIFF', r, 'any', 'm', 'Your timing belt’s gone.', {}, { reply: 'whiff' }],
   ['ATTACK_WHIFF', r, 'any', 'm', 'Felt a draught there. Cheers, it’s warm in here.', {}, { reply: 'whiff' }],
   ['ATTACK_WHIFF', r, 'any', 'h', 'I’ve seen ceiling fans with more bloody intent.', {}, { reply: 'whiff' }],
@@ -390,6 +414,14 @@ len.push(
 );
 
 export const boone = [
+  ['STEEL_SPLASH', o, 'any', 'm', 'Too hot! TOO HOT! That is not low and slow!'],
+  ['STEEL_SPLASH', o, 'any', 'h', 'You dropped the host in the goddamn fryer!'],
+  ['STEEL_SPLASH', o, 'any', 'h', 'Double fried! You double fried me, you beautiful son of a bitch!', { repeat: true }],
+  ['STEEL_SPLASH', r, 'any', 'h', 'Nobody bastes ME! I do the basting, asshole!'],
+  ['STEEL_SPLASH', w, 'any', 'm', 'Oh no. Oh no, I smell delicious.'],
+  ['LIMB_LOST', o, 'any', 'm', 'That {{limb}} is well done! I ordered medium!', { source: 'steel' }],
+  ['LIMB_LOST', r, 'any', 'h', 'You burned my {{limb}}! You burned the good cut, dumbass!', { source: 'steel' }],
+  ['LIMB_LOST', w, 'any', 'm', 'Nobody eat that {{limb}}. I mean it this time.', { source: 'steel' }],
   ['COMBO', r, 'any', 'm', 'Appetiser, main course, and there’s your goddamn cobbler!'],
   ['COMBO', r, 'any', 'm', 'Seconds! Thirds! Nobody leaves my yard hungry!'],
   ['COMBO', r, 'any', 'h', 'Chop, chop, flip, fuck you, next!'],
@@ -496,6 +528,14 @@ export const boone = [
 ];
 
 export const dusty = [
+  ['STEEL_SPLASH', o, 'any', 'm', 'Hot. That’s hot. Okay. Noted.'],
+  ['STEEL_SPLASH', o, 'any', 'h', 'Who the fuck puts a lava pit next to load-in?'],
+  ['STEEL_SPLASH', o, 'any', 'm', 'Back in the lava. Sure. It’s that kind of tour.', { repeat: true }],
+  ['STEEL_SPLASH', r, 'any', 'h', 'Did you just push me in the pyro? Not cool, dickhead.'],
+  ['STEEL_SPLASH', w, 'any', 'm', 'My hair’s on fire. Somebody hold my hair.'],
+  ['LIMB_LOST', o, 'any', 'm', 'There goes the {{limb}}. It’s heavy metal now.', { source: 'steel' }],
+  ['LIMB_LOST', r, 'any', 'h', 'You melted my {{limb}}, man. What the actual fuck.', { source: 'steel' }],
+  ['LIMB_LOST', w, 'any', 'm', 'That {{limb}} was a rental. All of this is a rental.', { source: 'steel' }],
   ['COMBO', r, 'any', 'm', 'One two. One two. Check.'],
   ['COMBO', r, 'any', 'm', 'That was the whole set list.'],
   ['COMBO', r, 'any', 'h', 'Verse, chorus, bridge, your fucking teeth.'],
@@ -602,6 +642,14 @@ export const dusty = [
 ];
 
 export const roz = [
+  ['STEEL_SPLASH', o, 'any', 'm', 'WOO! That’s the good stuff! OW! That’s the good stuff!'],
+  ['STEEL_SPLASH', o, 'any', 'h', 'You call that a melt? I’ve had hotter shit in a thermos!'],
+  ['STEEL_SPLASH', o, 'any', 'h', 'AGAIN! Do it AGAIN! No! Don’t! Fuck!', { repeat: true }],
+  ['STEEL_SPLASH', r, 'any', 'h', 'You threw me in MY steel? I’ll weld your ass to a truck!'],
+  ['STEEL_SPLASH', w, 'any', 'm', 'I’m glowing! Look at me! I’m finally glowing!'],
+  ['LIMB_LOST', o, 'any', 'm', 'My {{limb}}’s in the pour! I’m gonna be a BRIDGE!', { source: 'steel' }],
+  ['LIMB_LOST', r, 'any', 'h', 'You melted my {{limb}}! I called dibs on melting shit!', { source: 'steel' }],
+  ['LIMB_LOST', w, 'any', 'm', 'Somebody ladle that out! That’s a perfectly good {{limb}}!', { source: 'steel' }],
   ['COMBO', r, 'any', 'm', 'Tack, tack, tack, and she’s welded!'],
   ['COMBO', r, 'any', 'm', 'Ha! Did you see the sparks? Those were TEETH!'],
   ['COMBO', r, 'any', 'h', 'Bang, bang, bang! I love my fucking job!'],
