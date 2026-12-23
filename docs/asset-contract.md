@@ -1,41 +1,45 @@
 # Fighter asset contract
 
-The placeholders and any later photo-based fighter load through the same importer (`src/render/fighter.ts`). A file that breaks this contract is rejected with a list of what is missing.
+Every fighter loads through the same importer (`src/render/fighter.ts`). A file that breaks this contract is rejected with a list of what is missing. The six in the game are built by `scripts/build-fighters.mjs` from Microsoft Rocketbox avatars (MIT). The sources stay in `private/rocketbox/`, out of the repository.
 
 ## Files, per fighter, in `public/assets/fighters/<id>/`
 
-| File | Budget | Cached offline |
-|---|---|---|
-| `fight.glb` | 8–15k visible triangles, plus an optional `far_` tree of about 5k | Yes, always |
-| `closeup.glb` | 18–30k visible triangles | After launch, optional. If it fails, the fight model stays on screen |
-| `portrait.webp` | 112 px square | Yes |
+| File | Budget |
+|---|---|
+| `fight.glb` | 7–11k triangles, plus a far index of about a quarter of that, 1.5 MB |
+| `portrait.webp` | 112 px square |
 
-Triangle counts printed by `scripts/build-fighters.ts` include sixteen hidden caps, so they read higher than what is drawn.
+Both are cached for offline play. Portraits are renders of the model: `node scripts/browser/models.mjs <dir> --portraits`.
 
 ## Space
 
-Metres, Y up, facing +Z, the fighter's left is +X, feet at Y = 0. Bind pose: arms straight down, no rotation on any part. Every level uses the same bind pose and part names. Part origins sit at the physics body centres that `buildRig(shape)` returns, so the shape numbers in the profile have to match the model.
+Metres, Y up, facing +Z, the fighter's left is +X, feet at Y = 0. Bind pose: arms straight down, no rotation on any bone. Bone origins sit at the physics body centres that `buildRig(shape)` returns, so the shape numbers in the profile have to match the model.
 
-## Nodes
+## Skeleton
 
-- Eleven rigid parts, named in the profile's `assets.rigMapping`: pelvis, chest, head, and left and right upperArm, foreArm, thigh, shin.
-- Sixteen caps, named in `assets.caps`: for each shoulder, elbow, hip and knee, one on the body side and one on the limb side. They are children of the part they close, and hidden until that seam opens. The two sides must overlap enough to cover the joint in every pose.
-- `foot_L` and `foot_R` under the shins, with the pivot at the ankle.
-- Under the head: `face_eyeL/R`, `face_lidL/R` (no rotation is half open), `face_browL/R`, `face_mouth`. All optional.
-- The optional far level repeats every name with a `far_` prefix, under one root called `far_<id>`.
+Fifteen bones. Eleven are named in the profile's `assets.rigMapping`: pelvis, chest, head, and left and right upperArm, foreArm, thigh, shin. Then `footL/R` under the shins with the pivot at the ankle, and `eyeL/R` under the head.
 
-Parts are rigid. There is no skinning across a seam, which is what lets a limb come off without tearing the mesh.
+## Meshes
+
+- `skin_body`, `skin_head` and optionally `skin_hair`, each with a `far_` twin that shares its vertices and has its own shorter index.
+- Every vertex carries `_SEG`, the limb it belongs to (0 is the torso, then one number for each seam in `SEAM_IDS` order). No triangle may span two segments. That is what lets the skin bend like one body and still come apart: when a seam opens, the game moves each side's vertices back onto its own bones.
+- `skin_caps` holds sixteen wound faces, one on each side of each seam. The scene's `caps` extra gives the index range of each, and `stumps` the point and direction blood leaves from.
+- Five morph targets on the head: jaw, blink, angry, pain, smile.
 
 ## Materials
 
-Vertex colours, or textures. Blood is painted into vertex colours, so a textured model still needs a white `COLOR_0`. Compressed KTX2 textures and Meshopt geometry both load, using decoders built into the app. The offline cache adds the KTX2 decoder only when a shipped model uses it. That path has not been exercised by a real asset yet.
+KTX2 textures. Blood, bruises and soot are not in the textures. They are painted into a per-fighter vertex attribute while playing, and the shader breaks up the edges.
+
+Every picture inside a GLB has to be on the list in `docs/approved-textures.json`. `scripts/approve-textures.mjs --write` records them after you have looked at them.
 
 ## Private references
 
-Source photos, working files and their paths stay outside this repository. A profile carries only an opaque `referenceId`. `private/` and `references-private/` are ignored by git, and `npm run audit:build` fails if the build holds anything unexpected.
+Source photos, working files and their paths stay outside this repository. A profile carries only an opaque `referenceId`. `private/` and `references-private/` are ignored by git, and `npm run audit:build` fails if the build holds anything unexpected. Characters based on real people stay loose caricatures with made-up names. No photo is used as a texture or as a guide for a likeness.
 
 ## Adding a fighter
 
 1. Add a profile to `scripts/build-profiles.mjs` and lines to `scripts/dialogue-source.mjs`.
-2. Put the GLBs in place, and leave the fighter out of `scripts/build-fighters.ts` if they aren't generated.
-3. Run `npm run content`, then `npm test`, `npm run test:browser` and look at `scripts/browser/sheet.sh`.
+2. Cast it in `scripts/cast/cast.json`, and add its colours to `scripts/cast/paint.py`.
+3. Run `python -I scripts/cast/paint.py <id>` and `npm run content`, then `npm test`, `npm run test:browser` and look at `scripts/browser/models.mjs`.
+
+The dog (`scripts/build-dog.mjs`) and the plant's surfaces (`scripts/fx/plant.py`, `scripts/build-plant.mjs`) are built the same way.

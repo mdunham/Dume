@@ -1,13 +1,12 @@
 // Owns the WebGL side: scene, camera, lights, per-fighter views, props, effects and resolution. Reads the sim, never writes it.
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { Director } from '../dialogue/director.ts';
 import { AdaptiveScale, autoTier, type QualityId, type Tier, TIERS } from '../app/quality.ts';
 import type { Npc } from '../sim/npc.ts';
 import { isArmSeam, SEAM_CHILD, SEAM_PARENT, type SeamId } from '../sim/rig.ts';
 import type { Loose, Sim } from '../sim/sim.ts';
 import { RAMP_TILT } from '../sim/arena.ts';
-import { buildArena, makeProps, type Plant, propGeometry } from './arena.ts';
+import { buildArena, makeProps, type Plant, propGeometry, type Skins } from './arena.ts';
 import { DogView } from './dog.ts';
 import { FighterLibrary, FighterView } from './fighter.ts';
 import { Gore } from './gore.ts';
@@ -19,8 +18,8 @@ export type Wet = 'drop' | 'pulse' | 'splat' | 'smear' | 'stab' | 'bark' | 'chew
 export class Stage {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(40, 1, 0.08, 60);
   lib: FighterLibrary; views = new Map<string, FighterView>(); gore = new Gore(); adaptive = new AdaptiveScale();
-  private propMeshes = new Map<string, THREE.Mesh>(); private mats: ReturnType<typeof makeProps>; private bleeds: Bleed[] = [];
-  private blobs: THREE.InstancedMesh; private fit = 0; private sun: THREE.DirectionalLight; private ring: THREE.Mesh; private marker: THREE.Mesh; private plant: Plant; private sight = new THREE.Ray(); private lines: THREE.LineSegments | null = null;
+  private propMeshes = new Map<string, THREE.Mesh>(); private mats!: ReturnType<typeof makeProps>; private bleeds: Bleed[] = [];
+  private blobs: THREE.InstancedMesh; private fit = 0; private sun: THREE.DirectionalLight; private ring: THREE.Mesh; private marker: THREE.Mesh; private plant!: Plant; private sight = new THREE.Ray(); private lines: THREE.LineSegments | null = null;
   tier: Tier = TIERS.medium; tierId = 'medium'; yaw = Math.PI - 0.42; pitch = 0.3; dist = 5.3; target = new THREE.Vector3(0, 0.95, 0.6); shake = 0; private t = 0;
   /** Wet things the player should hear: what, where, how hard. */
   onWet: (kind: Wet, at: { x: number; y: number; z: number }, power: number) => void = () => {}; private falls = new Map<string, number>(); private ndc = new THREE.Vector3();
@@ -30,20 +29,24 @@ export class Stage {
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: TIERS[autoTier()].antialias, powerPreference: 'high-performance', stencil: false });
     const r = this.renderer; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = true;
-    this.lib = new FighterLibrary(r); this.scene.background = new THREE.Color('#0d1012'); this.scene.fog = new THREE.Fog('#0d1012', 16, 32);
-    const pm = new THREE.PMREMGenerator(r); this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.05).texture; this.scene.environmentIntensity = 0.38; pm.dispose();
-    this.plant = buildArena(); this.scene.add(this.plant.group); this.mats = makeProps(); this.scene.add(this.gore.group);
-    this.sun = new THREE.DirectionalLight('#ffe2b8', 2.7); this.sun.position.set(-3.4, 8.4, -4.6); this.sun.target.position.set(0, 0, 0); this.sun.castShadow = true;
+    this.lib = new FighterLibrary(r); this.scene.background = new THREE.Color('#0b0d0f'); this.scene.fog = new THREE.Fog('#14161a', 9, 34);
+    this.scene.add(this.gore.group);
+    this.sun = new THREE.DirectionalLight('#ffe9cc', 3); this.sun.position.set(-3.4, 8.4, -4.6); this.sun.target.position.set(0, 0, 0); this.sun.castShadow = true;
     const c = this.sun.shadow.camera; c.left = c.bottom = -6; c.right = c.top = 6; c.near = 1; c.far = 20; this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.018;
-    const rim = new THREE.DirectionalLight('#ff9a52', 1.25); rim.position.set(1.5, 2.6, 9); this.scene.add(this.sun, this.sun.target, rim, new THREE.HemisphereLight('#c8d6df', '#4a3020', 0.7));
+    const rim = new THREE.DirectionalLight('#ff8238', 0.95); rim.position.set(1.5, 2.6, 9); this.scene.add(this.sun, this.sun.target, rim, new THREE.HemisphereLight('#a9c0d0', '#3a2a20', 0.35));
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.455, 40), new THREE.MeshBasicMaterial({ color: '#ffb31f', transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; this.ring.renderOrder = 2;
     this.marker = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.009, 6, 26), new THREE.MeshBasicMaterial({ color: '#ff3b22', depthTest: false, transparent: true })); this.marker.visible = false; this.marker.renderOrder = 9; this.scene.add(this.ring, this.marker);
     const bc = document.createElement('canvas'); bc.width = bc.height = 64; const g = bc.getContext('2d')!, gr = g.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, '#777'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); const pg = new THREE.PlaneGeometry(1, 1); pg.rotateX(-Math.PI / 2);
     this.blobs = new THREE.InstancedMesh(pg, new THREE.MeshBasicMaterial({ color: '#000', alphaMap: new THREE.CanvasTexture(bc), transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 48); this.blobs.frustumCulled = false; this.scene.add(this.blobs);
     this.gore.onLand = (kind, at, power) => this.onWet(kind, at, power); this.setQuality('auto');
   }
+  /** Everything that needs the scanned surfaces. Has to run before the first frame. */
+  dress(k: Skins) {
+    const pm = new THREE.PMREMGenerator(this.renderer); this.scene.environment = pm.fromEquirectangular(k.probe).texture; this.scene.environmentIntensity = 0.5; pm.dispose(); k.probe.dispose();
+    this.plant = buildArena(k); this.scene.add(this.plant.group); this.mats = makeProps(k);
+  }
   setQuality(id: QualityId) {
-    const k = id === 'auto' ? autoTier() : id; this.tierId = k; this.tier = TIERS[k]; this.adaptive.enabled = true; this.adaptive.min = this.tier.minScale; this.adaptive.reset(); this.gore.budget = this.tier.budget; this.plant.glow.visible = k !== 'low';
+    const k = id === 'auto' ? autoTier() : id; this.tierId = k; this.tier = TIERS[k]; this.adaptive.enabled = true; this.adaptive.min = this.tier.minScale; this.adaptive.reset(); this.gore.budget = this.tier.budget; if (this.plant) this.plant.glow.visible = this.plant.haze.visible = k !== 'low';
     this.sun.shadow.mapSize.set(this.tier.shadow, this.tier.shadow); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; this.resize();
   }
   resize(w0 = this.w, h0 = this.h) { this.w = Math.max(1, w0); this.h = Math.max(1, h0); this.applyScale(); this.camera.aspect = this.w / this.h; this.camera.fov = this.camera.aspect < 0.8 ? 56 : 40; this.camera.updateProjectionMatrix(); }

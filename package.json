@@ -10,7 +10,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "spike": "node scripts/spike.ts",
-    "content": "node scripts/build-profiles.mjs && node scripts/build-dialogue.mjs && node scripts/build-fighters.mjs",
+    "content": "node scripts/build-profiles.mjs && node scripts/build-dialogue.mjs && node scripts/build-fighters.mjs && node scripts/build-dog.mjs",
     "audit:build": "node scripts/audit-build.mjs",
     "test:browser": "node tests/browser/mouse.mjs && node tests/browser/touch.mjs && node tests/browser/gore.mjs && node tests/browser/chaos.mjs && node tests/browser/offline.mjs && node tests/browser/update.mjs && node tests/browser/lod.mjs",
     "test:live": "node tests/browser/live.mjs",

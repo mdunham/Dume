@@ -5,7 +5,7 @@ self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => P
 self.addEventListener('message', (e) => {
   // Taking over reloads every open copy of the game, so only do it when the one asking is the only one.
   if (e.data === 'apply') e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((c) => (c.length > 1 ? e.source?.postMessage('busy') : self.skipWaiting())));
-  // Close-up models are a bonus: fetched after the game is up, one at a time, and never required.
+  // Voices and music are a bonus: fetched after the game is up, one at a time, and never required.
   if (e.data === 'extras') e.waitUntil(caches.open(NAME).then(async (c) => { for (const u of EXTRA) if (!(await c.match(u))) await c.add(u).catch(() => {}); }));
 });
 self.addEventListener('fetch', (e) => {

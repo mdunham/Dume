@@ -9,8 +9,10 @@ AddType application/manifest+json .webmanifest
 AddType model/gltf-binary .glb
 AddType application/wasm .wasm
 AddType font/woff2 .woff2
+AddType image/ktx2 .ktx2
+AddType image/vnd.radiance .hdr
 <IfModule mod_deflate.c>
-AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/manifest+json application/wasm model/gltf-binary
+AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/manifest+json application/wasm model/gltf-binary image/ktx2 image/vnd.radiance
 </IfModule>
 <IfModule mod_headers.c>
 Header set X-Content-Type-Options "nosniff"

@@ -3,6 +3,7 @@ import '@fontsource/barlow-condensed/latin-500.css';
 import '@fontsource/barlow-condensed/latin-600.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import './ui/hud.css';
+import { loadSkins } from './render/arena.ts';
 import { loadDog } from './render/dog.ts';
 import { Game, VOICES } from './app/game.ts';
 import { registerPwa } from './app/pwa.ts';
@@ -21,8 +22,8 @@ async function boot() {
   let stage: Stage; const fonts = Promise.all(['500', '600', '700'].map((w) => document.fonts.load(`${w} 40px "Barlow Condensed"`))).catch(() => {});
   await Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]);
   try { stage = new Stage(canvas); } catch { go.textContent = 'This browser has no 3D support'; return; }
-  let done = 0; const tick = () => progress(++done / (ROSTER.length + 4));
-  await Promise.all([RAPIER.init().then(tick), ...ROSTER.map((p) => stage.lib.load(p).then(tick)), loadDog(stage.lib).then(tick)]);
+  let done = 0; const tick = () => progress(++done / (ROSTER.length + 5));
+  await Promise.all([RAPIER.init().then(tick), ...ROSTER.map((p) => stage.lib.load(p).then(tick)), loadDog(stage.lib).then(tick), loadSkins(stage.lib).then((k) => stage.dress(k)).then(tick)]);
   stage.setQuality(s.quality); await paint();
   // Compile the solver's hot paths now rather than during the first punch.
   const w = new Sim(9); const [a, b] = [w.spawn(ROSTER[0]!)!, w.spawn(ROSTER[1]!)!]; w.startFight(a, b); for (let i = 0; i < 90; i++) w.step(); w.detach(a, 'elbowL'); for (let i = 0; i < 10; i++) w.step(); w.dispose(); tick(); await paint();

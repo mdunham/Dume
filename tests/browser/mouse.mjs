@@ -16,7 +16,7 @@ await p.click('#slow'); const s1 = await p.evaluate(() => window.__dume.game.sim
 // Saw, one tap, on an arm and then a leg
 await p.evaluate(() => window.__dume.game.reset(['mara', 'len'], 12)); await p.waitForTimeout(900); await p.click('[data-tool=saw]'); { const s = await at(p, 0, 'foreArmL'); await p.mouse.move(s.x, s.y); await p.waitForTimeout(80); await p.mouse.click(s.x, s.y); }
 const ll = await ev('LIMB_LOST'); check('saw takes a limb off in one click, blamed on the operator', ll.length === 1 && ll[0].instigator === 'operator' && ll[0].data.lostPartKind === 'arm', ll[0]?.data.seam);
-await p.waitForTimeout(150); check('both seam caps show', await p.evaluate((seam) => { const { game, stage } = window.__dume, v = stage.views.get(game.sim.npcs[0].id); let n = 0; v.root.traverse((o) => { if (o.name.startsWith(`cap_${seam}`) && o.visible) n++; }); return n >= 2; }, ll[0]?.data.seam));
+await p.waitForTimeout(150); check('both sides of the cut show', await p.evaluate((seam) => { const { game, stage } = window.__dume, v = stage.views.get(game.sim.npcs[0].id); return v.wounds.visible && v.openCaps.filter((c) => c.includes(seam)).length === 2; }, ll[0]?.data.seam));
 await p.waitForTimeout(500); { const s = await at(p, 0, 'shinR'); await p.mouse.click(s.x, s.y); } await p.waitForTimeout(100); const lost = await ev('LIMB_LOST'); check('a leg too', lost.some((e) => e.data.lostPartKind === 'leg'), lost.map((e) => e.data.seam).join());
 await p.click('[data-tool=grab]'); check('survives both, stays conscious', await p.evaluate(() => window.__dume.game.sim.npcs[0].conscious));
 await p.click('#fight'); check('recovery line only after a recovery event', await wait(() => window.ev.some((e) => e.type === 'INJURED_RECOVERY'), null, 20000));
