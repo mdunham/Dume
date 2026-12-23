@@ -7,10 +7,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "That’s called a process, {{rival}}. It has steps.",
+  "text": "That’s called a process. It has steps.",
   "weight": 1
  },
  {
@@ -34,10 +33,9 @@
   "angerBand": "any",
   "intensity": "high",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Bullet points, {{rival}}. Every damn one of them was your face.",
+  "text": "Bullet points. Every damn one of them was your face.",
   "weight": 1
  },
  {
@@ -49,10 +47,9 @@
   "intensity": "medium",
   "prerequisites": {
    "speakerAlive": true,
-   "rivalKnown": true,
    "lostPartKind": "arm"
   },
-  "text": "That arm is company property, {{rival}}. So is the shoulder.",
+  "text": "That arm is company property. So is the shoulder.",
   "weight": 2
  },
  {
@@ -115,10 +112,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "I’m leaking, {{rival}}. That’s a slip hazard.",
+  "text": "I’m leaking. That’s a slip hazard.",
   "weight": 1
  },
  {
@@ -169,10 +165,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Thanks for the knife, {{rival}}. I’ll see it gets back to you.",
+  "text": "Thanks for the knife. I’ll see it gets back to you.",
   "weight": 1
  },
  {
@@ -235,10 +230,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Call it off, {{rival}}, or I’m writing up the both of you.",
+  "text": "Call it off, or I’m writing up the both of you.",
   "weight": 1
  },
  {
@@ -288,10 +282,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Your dog’s eating me, {{rival}}. I’ll invoice by the pound.",
+  "text": "Your dog’s eating me. I’ll invoice by the pound.",
   "weight": 1
  },
  {
@@ -303,10 +296,9 @@
   "intensity": "medium",
   "prerequisites": {
    "speakerAlive": true,
-   "rivalKnown": true,
    "source": "rip"
   },
-  "text": "You pulled it off? By hand? We have tools for that, {{rival}}.",
+  "text": "You pulled it off? By hand? We have tools for that.",
   "weight": 2
  },
  {
@@ -660,10 +652,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Throwing supplies, {{rival}}? That’s coming out of your deposit.",
+  "text": "Throwing supplies? That’s coming out of your deposit.",
   "weight": 1,
   "replyTag": "supplies"
  },
@@ -808,10 +799,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Was that a punch or a request for time off, {{rival}}?",
+  "text": "Was that a punch or a request for time off?",
   "weight": 1,
   "replyTag": "whiff"
  },
@@ -890,10 +880,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Keep talking, {{rival}}. I’m paid hourly.",
+  "text": "Keep talking. I’m paid hourly.",
   "weight": 1
  },
  {
@@ -1050,10 +1039,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Put that back, {{rival}}. It’s inventoried.",
+  "text": "Put that back. It’s inventoried.",
   "weight": 1
  },
  {
@@ -1339,10 +1327,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Get off me, {{rival}}. This is a personal-space facility.",
+  "text": "Get off me. This is a personal-space facility.",
   "weight": 1
  },
  {

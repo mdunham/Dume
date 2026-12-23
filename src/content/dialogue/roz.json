@@ -1,0 +1,1386 @@
+[
+ {
+  "id": "roz_combo_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Tack, tack, tack, and she’s welded!",
+  "weight": 1
+ },
+ {
+  "id": "roz_combo_rival_02",
+  "speakerProfileId": "roz",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Ha! Did you see the sparks? Those were TEETH!",
+  "weight": 1
+ },
+ {
+  "id": "roz_combo_rival_03",
+  "speakerProfileId": "roz",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Bang, bang, bang! I love my fucking job!",
+  "weight": 1
+ },
+ {
+  "id": "roz_grappled_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Ooh, are we taking things apart? Me next! No, wait!",
+  "weight": 1
+ },
+ {
+  "id": "roz_grappled_rival_02",
+  "speakerProfileId": "roz",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That’s a factory joint, dickhead! It doesn’t bend!",
+  "weight": 1
+ },
+ {
+  "id": "roz_grappled_rival_03",
+  "speakerProfileId": "roz",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Let go, or I bite! I’ve bitten steel!",
+  "weight": 1
+ },
+ {
+  "id": "roz_stabbed_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Ha! Tickles! No, it doesn’t! It’s a KNIFE!",
+  "weight": 1
+ },
+ {
+  "id": "roz_stabbed_rival_02",
+  "speakerProfileId": "roz",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You put a hole in my good jacket, you absolute shitstain!",
+  "weight": 1
+ },
+ {
+  "id": "roz_stabbed_rival_03",
+  "speakerProfileId": "roz",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Stab me again! I’m starting to fucking like you!",
+  "weight": 2
+ },
+ {
+  "id": "roz_stabbed_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "STABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You’re handing out knives? This is the best job I’ve ever had!",
+  "weight": 1
+ },
+ {
+  "id": "roz_stabbed_operator_02",
+  "speakerProfileId": "roz",
+  "trigger": "STABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve sprung a leak! Get the torch!",
+  "weight": 1
+ },
+ {
+  "id": "roz_knife_pulled_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Ooh, for me? You shouldn’t have! No, really, RUN!",
+  "weight": 1
+ },
+ {
+  "id": "roz_knife_pulled_rival_02",
+  "speakerProfileId": "roz",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Free knife, bitch!",
+  "weight": 1
+ },
+ {
+  "id": "roz_knife_pulled_self_01",
+  "speakerProfileId": "roz",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Pop! Ha! Listen to that!",
+  "weight": 1
+ },
+ {
+  "id": "roz_dog_loose_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "PUPPY! Oh. Oh no. Murder puppy.",
+  "weight": 1
+ },
+ {
+  "id": "roz_dog_loose_operator_02",
+  "speakerProfileId": "roz",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Look at the teeth on that beautiful son of a bitch!",
+  "weight": 1
+ },
+ {
+  "id": "roz_dog_loose_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You got a dog?! I wanted a dog!",
+  "weight": 1
+ },
+ {
+  "id": "roz_dog_bite_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "He’s got my ass! He’s got my whole ass!",
+  "weight": 1
+ },
+ {
+  "id": "roz_dog_bite_operator_02",
+  "speakerProfileId": "roz",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Bite me? I’ll bite YOU! Hold still!",
+  "weight": 1
+ },
+ {
+  "id": "roz_dog_bite_operator_03",
+  "speakerProfileId": "roz",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Ow! Good grip! Who’s got good grip? OW!",
+  "weight": 1
+ },
+ {
+  "id": "roz_dog_bite_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "DOG_BITE",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Your dog bites better than you do!",
+  "weight": 1
+ },
+ {
+  "id": "roz_limb_lost_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "rip"
+  },
+  "text": "You took it off by HAND? That’s the coolest thing I ever hated!",
+  "weight": 2
+ },
+ {
+  "id": "roz_limb_lost_rival_02",
+  "speakerProfileId": "roz",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "rip"
+  },
+  "text": "Give it back! I wasn’t finished with it, you greedy fuck!",
+  "weight": 2
+ },
+ {
+  "id": "roz_limb_lost_rival_03",
+  "speakerProfileId": "roz",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "rip"
+  },
+  "text": "Finders keepers does NOT apply to {{limb}}s!",
+  "weight": 2
+ },
+ {
+  "id": "roz_limb_lost_rival_04",
+  "speakerProfileId": "roz",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I can weld that! Nobody touch it! I can weld that!",
+  "weight": 1
+ },
+ {
+  "id": "roz_limb_lost_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "dog"
+  },
+  "text": "Come back with my {{limb}}, you furry little thief!",
+  "weight": 2
+ },
+ {
+  "id": "roz_limb_lost_operator_02",
+  "speakerProfileId": "roz",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "dog"
+  },
+  "text": "He’s burying it! He’s gonna bury my fucking {{limb}}!",
+  "weight": 2
+ },
+ {
+  "id": "roz_limb_lost_operator_03",
+  "speakerProfileId": "roz",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm"
+  },
+  "text": "Woo! Look at it go! Wait, that’s mine!",
+  "weight": 2
+ },
+ {
+  "id": "roz_limb_lost_operator_04",
+  "speakerProfileId": "roz",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm",
+   "source": "saw"
+  },
+  "text": "You call that a cut? That’s shit work! Look at that edge!",
+  "weight": 2
+ },
+ {
+  "id": "roz_limb_lost_operator_05",
+  "speakerProfileId": "roz",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm",
+   "remainingArms": 0
+  },
+  "text": "Fine! I’ll weld with my fucking TEETH!",
+  "weight": 2
+ },
+ {
+  "id": "roz_limb_lost_operator_06",
+  "speakerProfileId": "roz",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg"
+  },
+  "text": "My leg! That one knew all the dances!",
+  "weight": 2
+ },
+ {
+  "id": "roz_limb_lost_operator_07",
+  "speakerProfileId": "roz",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg"
+  },
+  "text": "I’m gonna beat you to death with that leg, {{operator}}!",
+  "weight": 2
+ },
+ {
+  "id": "roz_limb_lost_operator_08",
+  "speakerProfileId": "roz",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg",
+   "remainingLegs": 0
+  },
+  "text": "No legs! Put wheels on me! Do it! DO IT!",
+  "weight": 2
+ },
+ {
+  "id": "roz_injured_recovery_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Ha! Still got parts left!",
+  "weight": 1
+ },
+ {
+  "id": "roz_injured_recovery_operator_02",
+  "speakerProfileId": "roz",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m not hurt, I’m fucking customised!",
+  "weight": 1
+ },
+ {
+  "id": "roz_injured_recovery_operator_03",
+  "speakerProfileId": "roz",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "how": "crawl"
+  },
+  "text": "I’m coming for your ankles, {{operator}}!",
+  "weight": 2
+ },
+ {
+  "id": "roz_injured_recovery_operator_04",
+  "speakerProfileId": "roz",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Somebody hand me a torch and look away!",
+  "weight": 1
+ },
+ {
+  "id": "roz_fight_assigned_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Yes! Finally! I’ve been so GOOD all day!",
+  "weight": 1
+ },
+ {
+  "id": "roz_fight_assigned_operator_02",
+  "speakerProfileId": "roz",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Do I get goggles? I don’t want goggles!",
+  "weight": 1
+ },
+ {
+  "id": "roz_fight_assigned_operator_03",
+  "speakerProfileId": "roz",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "irritated",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Took you long enough! I was about to fight the goddamn wall!",
+  "weight": 1
+ },
+ {
+  "id": "roz_fight_assigned_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "{{rival}}! I’m going to turn you into a chair!",
+  "weight": 1,
+  "replyTag": "chair"
+ },
+ {
+  "id": "roz_fight_assigned_rival_02",
+  "speakerProfileId": "roz",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Hold still, I just want to see how you’re put together!",
+  "weight": 1,
+  "replyTag": "together"
+ },
+ {
+  "id": "roz_fight_assigned_rival_03",
+  "speakerProfileId": "roz",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I hope your insurance is as big as your stupid fucking head!",
+  "weight": 1,
+  "replyTag": "insurance"
+ },
+ {
+  "id": "roz_fight_assigned_rival_04",
+  "speakerProfileId": "roz",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "sameProfile": true
+  },
+  "text": "There’s two of me? Oh, this town is SCREWED!",
+  "weight": 2
+ },
+ {
+  "id": "roz_fight_assigned_rival_05",
+  "speakerProfileId": "roz",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "angry",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "selfStarted": true
+  },
+  "text": "Nobody rang the bell! I AM the fucking bell!",
+  "weight": 2
+ },
+ {
+  "id": "roz_grab_repeated_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Again! Again! No, wait, I’m gonna puke!",
+  "weight": 1
+ },
+ {
+  "id": "roz_grab_repeated_operator_02",
+  "speakerProfileId": "roz",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Put me down or I’ll weld your damn doors shut!",
+  "weight": 1
+ },
+ {
+  "id": "roz_grab_repeated_operator_03",
+  "speakerProfileId": "roz",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Do the spin! You never do the spin!",
+  "weight": 1
+ },
+ {
+  "id": "roz_grab_repeated_operator_04",
+  "speakerProfileId": "roz",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "I will bite the hand, {{operator}}! I will bite the whole fucking hand!",
+  "weight": 2
+ },
+ {
+  "id": "roz_grabbed_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "GRABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Wheee! Hey! HEY!",
+  "weight": 1
+ },
+ {
+  "id": "roz_grabbed_operator_02",
+  "speakerProfileId": "roz",
+  "trigger": "GRABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Is this the crane? I love the crane!",
+  "weight": 1
+ },
+ {
+  "id": "roz_prop_hit_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Ha! My ears are ringing in stereo!",
+  "weight": 1
+ },
+ {
+  "id": "roz_prop_hit_operator_02",
+  "speakerProfileId": "roz",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "A {{prop}}! Right in the thinker!",
+  "weight": 1
+ },
+ {
+  "id": "roz_prop_hit_operator_03",
+  "speakerProfileId": "roz",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You broke my glasses, asshole! No, you didn’t! But you TRIED!",
+  "weight": 1
+ },
+ {
+  "id": "roz_prop_hit_operator_04",
+  "speakerProfileId": "roz",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Throw one more! See what the hell happens!",
+  "weight": 2
+ },
+ {
+  "id": "roz_prop_hit_operator_05",
+  "speakerProfileId": "roz",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ownLimb": true
+  },
+  "text": "That’s my own {{prop}}! I made that! Sort of!",
+  "weight": 2
+ },
+ {
+  "id": "roz_prop_hit_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "PROP_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Ooh, catch! I didn’t catch!",
+  "weight": 1,
+  "replyTag": "catch"
+ },
+ {
+  "id": "roz_prop_hit_rival_02",
+  "speakerProfileId": "roz",
+  "trigger": "PROP_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Is that all you’ve got? I’ve got a whole shitload of that at home!",
+  "weight": 1,
+  "replyTag": "home"
+ },
+ {
+  "id": "roz_prop_hit_self_01",
+  "speakerProfileId": "roz",
+  "trigger": "PROP_HIT",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I was testing my skull. It passed.",
+  "weight": 1
+ },
+ {
+  "id": "roz_prop_hit_room_01",
+  "speakerProfileId": "roz",
+  "trigger": "PROP_HIT",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "This place is falling apart! I love it!",
+  "weight": 1
+ },
+ {
+  "id": "roz_ledge_fall_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I flew! Did you see? I flew badly!",
+  "weight": 1
+ },
+ {
+  "id": "roz_ledge_fall_operator_02",
+  "speakerProfileId": "roz",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Shit! Ow! Do it again, but softer!",
+  "weight": 1
+ },
+ {
+  "id": "roz_ledge_fall_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You pushed me! That’s my move!",
+  "weight": 1,
+  "replyTag": "move"
+ },
+ {
+  "id": "roz_ledge_fall_self_01",
+  "speakerProfileId": "roz",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "The floor and I need to talk.",
+  "weight": 1
+ },
+ {
+  "id": "roz_attack_whiff_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Missed me! I’m basically smoke!",
+  "weight": 1,
+  "replyTag": "whiff"
+ },
+ {
+  "id": "roz_attack_whiff_rival_02",
+  "speakerProfileId": "roz",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You punch like you’re swatting a fart!",
+  "weight": 1,
+  "replyTag": "whiff"
+ },
+ {
+  "id": "roz_attack_whiff_self_01",
+  "speakerProfileId": "roz",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Warm-up swing! Totally a warm-up swing!",
+  "weight": 1
+ },
+ {
+  "id": "roz_taunt_heard_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Blah, blah, blah! Less mouth, more bleeding!",
+  "weight": 1
+ },
+ {
+  "id": "roz_taunt_heard_rival_02",
+  "speakerProfileId": "roz",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That’s adorable! I’m going to engrave it on your forehead!",
+  "weight": 1
+ },
+ {
+  "id": "roz_taunt_heard_rival_03",
+  "speakerProfileId": "roz",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve inhaled so many fumes I can’t even hear your bullshit!",
+  "weight": 1
+ },
+ {
+  "id": "roz_taunt_heard_rival_04",
+  "speakerProfileId": "roz",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Nyeh! That’s my whole answer! Nyeh!",
+  "weight": 1
+ },
+ {
+  "id": "roz_fight_won_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Ha! {{rival}} has been discontinued!",
+  "weight": 1
+ },
+ {
+  "id": "roz_fight_won_rival_02",
+  "speakerProfileId": "roz",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I made art! It’s bleeding, but it’s art!",
+  "weight": 1
+ },
+ {
+  "id": "roz_fight_won_rival_03",
+  "speakerProfileId": "roz",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Scrap metal, bitch! Next!",
+  "weight": 1
+ },
+ {
+  "id": "roz_fight_won_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "FIGHT_WON",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Another! Get me another one!",
+  "weight": 1
+ },
+ {
+  "id": "roz_ko_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "KO",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "Hey! I wasn’t done with that one!",
+  "weight": 2
+ },
+ {
+  "id": "roz_ko_operator_02",
+  "speakerProfileId": "roz",
+  "trigger": "KO",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "You broke my toy, {{operator}}! What the hell!",
+  "weight": 2
+ },
+ {
+  "id": "roz_ko_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "KO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Shhh. The idiot’s sleeping.",
+  "weight": 1
+ },
+ {
+  "id": "roz_death_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "DEATH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "Whoa. Can I have the boots?",
+  "weight": 2
+ },
+ {
+  "id": "roz_death_operator_02",
+  "speakerProfileId": "roz",
+  "trigger": "DEATH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "Holy shit! They’re really off! Like, off off!",
+  "weight": 2
+ },
+ {
+  "id": "roz_death_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "DEATH",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Can’t weld that. I’ll try, though.",
+  "weight": 1
+ },
+ {
+  "id": "roz_fight_interrupted_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "FIGHT_INTERRUPTED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "No! I was winning! I was being FUN!",
+  "weight": 1
+ },
+ {
+  "id": "roz_fight_interrupted_operator_02",
+  "speakerProfileId": "roz",
+  "trigger": "FIGHT_INTERRUPTED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You can’t turn me off, there’s no damn switch!",
+  "weight": 1
+ },
+ {
+  "id": "roz_body_hit_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "BODY_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "You threw a person! Throw another!",
+  "weight": 2
+ },
+ {
+  "id": "roz_body_hit_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "BODY_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Get off! You’re heavy and you smell like lunch!",
+  "weight": 1
+ },
+ {
+  "id": "roz_knockdown_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "KNOCKDOWN",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Ha! Good one! I’m going to end you!",
+  "weight": 1
+ },
+ {
+  "id": "roz_knockdown_self_01",
+  "speakerProfileId": "roz",
+  "trigger": "KNOCKDOWN",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Everything’s sideways. I like it.",
+  "weight": 1
+ },
+ {
+  "id": "roz_idle_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "IDLE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m bored! Bored, bored, bored! Hit something!",
+  "weight": 1
+ },
+ {
+  "id": "roz_idle_operator_02",
+  "speakerProfileId": "roz",
+  "trigger": "IDLE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Give me a torch and five minutes, {{operator}}. Oh, come on, you coward shit!",
+  "weight": 1
+ },
+ {
+  "id": "roz_idle_room_01",
+  "speakerProfileId": "roz",
+  "trigger": "IDLE",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You smell that? Hot metal. That’s breakfast.",
+  "weight": 1
+ },
+ {
+  "id": "roz_neutral_room_01",
+  "speakerProfileId": "roz",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Ha! What was THAT?",
+  "weight": 1
+ },
+ {
+  "id": "roz_neutral_room_02",
+  "speakerProfileId": "roz",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Ooh, that’s going to leave a dent!",
+  "weight": 1
+ },
+ {
+  "id": "roz_neutral_room_03",
+  "speakerProfileId": "roz",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Do that again! Somebody do that again!",
+  "weight": 1
+ },
+ {
+  "id": "roz_chatter_rival_01",
+  "speakerProfileId": "roz",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Come on, hit me in the OTHER eye!",
+  "weight": 1,
+  "replyTag": "eye"
+ },
+ {
+  "id": "roz_chatter_rival_02",
+  "speakerProfileId": "roz",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve got bolts tighter than you, and they’re in my fucking knee!",
+  "weight": 1,
+  "replyTag": "bolts"
+ },
+ {
+  "id": "roz_chatter_rival_03",
+  "speakerProfileId": "roz",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ahead": true
+  },
+  "text": "Aw, are you tired? I’m not! I’m never tired!",
+  "weight": 2,
+  "replyTag": "tired"
+ },
+ {
+  "id": "roz_chatter_rival_04",
+  "speakerProfileId": "roz",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ahead": true
+  },
+  "text": "You’re coming apart like cheap shit! I love it!",
+  "weight": 2
+ },
+ {
+  "id": "roz_chatter_rival_05",
+  "speakerProfileId": "roz",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "behind": true
+  },
+  "text": "Ow! Ha! Ow! Okay, now I’m awake!",
+  "weight": 2
+ },
+ {
+  "id": "roz_chatter_rival_06",
+  "speakerProfileId": "roz",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "irritated",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "behind": true
+  },
+  "text": "I’m gonna rivet your ass to the ceiling!",
+  "weight": 2
+ },
+ {
+  "id": "roz_chatter_rival_07",
+  "speakerProfileId": "roz",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "What’s this bit do? Ooh, it bleeds!",
+  "weight": 1
+ },
+ {
+  "id": "roz_chatter_rival_08",
+  "speakerProfileId": "roz",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "mara"
+  },
+  "text": "Mara! I didn’t fill out the form! I ATE the form!",
+  "weight": 2
+ },
+ {
+  "id": "roz_chatter_rival_09",
+  "speakerProfileId": "roz",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "boone"
+  },
+  "text": "Boone! I put your grill back together! It explodes now!",
+  "weight": 2
+ },
+ {
+  "id": "roz_chatter_operator_01",
+  "speakerProfileId": "roz",
+  "trigger": "CHATTER",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Are you watching? Watch this! WATCH!",
+  "weight": 1
+ }
+]

@@ -15,7 +15,7 @@ export interface FighterProfile {
   schemaVersion: number; id: string; displayName: string; alias: string; ageBand: '25-34' | '35-44' | '45-54' | '55-64';
   biography: string; visualDescription: string; motivators: string[]; tells: string[];
   relationships: Record<string, string>;
-  voice: { direction: string; vocabulary: string[]; pitch: number; rate: number };
+  voice: { direction: string; vocabulary: string[]; pitch: number; rate: number; scream: 'low' | 'high' };
   shape: BodyShape; style: FightStyle;
   anger: { weights: Partial<Record<EventType, number>>; decayPerSecond: number; triggers: [string, string, string] };
   recovery: { armLost: string; legLost: string };
@@ -24,7 +24,9 @@ export interface FighterProfile {
     rigMapping: Record<string, string>; caps: Record<SeamId, [string, string]>;
     placeholder: boolean; referenceId: string | null;
   };
-  look: { skin: string; hair: string; hairStyle: 'bun' | 'pompadour' | 'cap'; shirt: string; vest: string | null; pants: string; boots: string; accent: string; facialHair: 'none' | 'moustache' | 'beard' };
+  look: { skin: string; hair: string; hairStyle: 'bun' | 'pompadour' | 'cap' | 'ballcap' | 'long' | 'topknot'; shirt: string; vest: string | null; pants: string; boots: string; accent: string; facialHair: 'none' | 'moustache' | 'beard' | 'full' | 'scruff';
+    /** Optional extras. Anything left out keeps the plain version. */
+    iris?: string; sleeves?: 'short'; gloves?: string | null; jacket?: string; band?: string; beard?: string; glasses?: boolean; soft?: boolean; belly?: number; jaw?: number; nose?: number };
   dialogueBank: string;
   provenance: { model: string; portrait: string; dialogue: string; audio: string };
 }

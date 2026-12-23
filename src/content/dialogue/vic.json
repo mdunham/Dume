@@ -7,10 +7,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "That was choreography, {{rival}}! You felt the tempo change!",
+  "text": "That was choreography! You felt the tempo change!",
   "weight": 1
  },
  {
@@ -47,10 +46,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Unhand the merchandise, {{rival}}!",
+  "text": "Unhand the merchandise!",
   "weight": 1
  },
  {
@@ -168,10 +166,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "And for my next trick, {{rival}}, I’ll need a volunteer.",
+  "text": "And for my next trick, I’ll need a volunteer.",
   "weight": 1
  },
  {
@@ -234,10 +231,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "You brought an animal act, {{rival}}? How desperate is your billing?",
+  "text": "You brought an animal act? How desperate is your billing?",
   "weight": 1
  },
  {
@@ -287,10 +283,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Heel your co-star, {{rival}}! It’s going off script!",
+  "text": "Heel your co-star! It’s going off script!",
   "weight": 1
  },
  {
@@ -316,10 +311,9 @@
   "intensity": "high",
   "prerequisites": {
    "speakerAlive": true,
-   "rivalKnown": true,
    "source": "rip"
   },
-  "text": "That’s my {{limb}}! You can’t just HAVE people’s shit, {{rival}}!",
+  "text": "That’s my {{limb}}! You can’t just HAVE people’s shit!",
   "weight": 2
  },
  {
@@ -659,10 +653,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Props, {{rival}}? The last refuge of the untalented.",
+  "text": "Props? The last refuge of the untalented.",
   "weight": 1,
   "replyTag": "props"
  },
@@ -766,10 +759,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Upstaged and then de-staged. That’s low, {{rival}}. Literally.",
+  "text": "Upstaged and then de-staged. That’s low. Literally.",
   "weight": 1,
   "replyTag": "stage"
  },
@@ -901,10 +893,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Heckle me again, {{rival}}. I’ll bill you for the lesson.",
+  "text": "Heckle me again. I’ll bill you for the lesson.",
   "weight": 1
  },
  {
@@ -1059,10 +1050,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Give it back, {{rival}}. That was the original cast.",
+  "text": "Give it back. That was the original cast.",
   "weight": 1
  },
  {
@@ -1347,10 +1337,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Crowd surfing requires a crowd, {{rival}}!",
+  "text": "Crowd surfing requires a crowd!",
   "weight": 1
  },
  {
@@ -1374,10 +1363,9 @@
   "angerBand": "any",
   "intensity": "high",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Lucky shot, {{rival}}! Even my damn knees were surprised!",
+  "text": "Lucky shot! Even my damn knees were surprised!",
   "weight": 1
  },
  {

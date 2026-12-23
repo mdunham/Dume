@@ -85,18 +85,28 @@ function build(p: FighterProfile, q: Quality) {
 
   // --- trunk
   const pe = (y: number) => loc('pelvis', y), ch = (y: number) => loc('chest', y);
-  const beltC = p.id === 'mara' ? shade(boots, 0.9) : accent;
+  const beltC = p.id === 'mara' || L.band ? shade(boots, 0.9) : accent;
   parts.pelvis.push(loft([R(pe(waist + 0.05 * k), 0.128, 0.092), R(pe(waist - 0.01 * k), 0.14, 0.1), R(pe(waist - 0.06 * k), 0.158, 0.112), R(pe(hip), 0.17, 0.12, { z: -0.006 }), R(pe(hip - 0.07 * k), 0.15, 0.115, { z: -0.008 }), R(pe(hip - 0.12 * k), 0.07, 0.08), R(pe(hip - 0.128 * k), 0.004)], q, pants, 0.0025, 1));
   parts.pelvis.push(loft([R(pe(waist + 0.012 * k), 0.141, 0.103), R(pe(waist + 0.01 * k), 0.15, 0.11), R(pe(waist - 0.024 * k), 0.158, 0.116), R(pe(waist - 0.026 * k), 0.148, 0.108)], q, beltC));
   if (!far) parts.pelvis.push(boxy([0, pe(waist - 0.007 * k), 0.113 * b * k], [0.024, 0.017, 0.006], [0.72, 0.66, 0.5]));
   const sw = p.shape.shoulders, openShirt = p.id === 'vic';
   const torso: Ring[] = [R(ch(neckY + 0.012 * k), 0.052, 0.054, { z: -0.008 }), R(ch(neckY - 0.02 * k), 0.078, 0.066, { z: -0.01 }), R(ch(shY + 0.03 * k), 0.158 * sw, 0.082, { z: -0.012 }), R(ch(shY - 0.01 * k), 0.2 * sw, 0.1, { z: -0.004, e: 2.3 }), R(ch(shY - 0.08 * k), 0.192 * sw, 0.122, { z: 0.006, e: 2.4 }), R(ch(shY - 0.16 * k), 0.174, 0.122, { z: 0.008, e: 2.3 }), R(ch(shY - 0.25 * k), 0.15, 0.108, { z: 0.004 }), R(ch(waist), 0.138, 0.102), R(ch(waist - 0.03 * k), 0.132, 0.098)];
+  if (L.belly) { torso[5]!.rz *= 1 + (L.belly - 1) * 0.6; torso[6]!.rz *= L.belly; torso[7]!.rz *= L.belly * 1.04; torso[8]!.rz *= 1 + (L.belly - 1) * 0.7; torso[6]!.rx *= 1.12; torso[7]!.rx *= 1.14; torso[8]!.rx *= 1.08; torso[5]!.z = 0.02; torso[6]!.z = 0.046; torso[7]!.z = 0.05; torso[8]!.z = 0.03; }
+  if (L.sleeves === 'short') { torso[0]!.c = skin; torso[1]!.c = skin; torso[1]!.rx *= 0.86; torso[1]!.rz *= 0.9; }
   if (p.id === 'len') { torso[6]!.rz *= 1.18; torso[7]!.rz *= 1.2; torso[6]!.z = 0.016; torso[7]!.z = 0.014; }
   parts.chest.push(loft(torso, q, shirt, 0.003, 3));
   if (openShirt && !far) { // open collar with a chain
     parts.chest.push(surface(q.seg, 4 * q.ring, (u, v) => { const a = u * 2 * Math.PI, w = 0.042 * (1 - v) + 0.004; return [Math.cos(a) * w * k, ch(neckY - 0.012 * k) - v * 0.2 * k, 0.05 * k + (0.058 + 0.012 * Math.sin(v * 3)) * b * k + Math.sin(a) * 0.012]; }, (pt) => shade(skin, 0.94 + 0.05 * noise(pt[0] * 90, pt[1] * 90, 1))));
     for (let i = 0; i < 9; i++) { const t = (i - 4) / 4; parts.chest.push(ell([t * 0.045 * k, ch(neckY - 0.07 * k) + t * t * 0.045 * k, 0.121 * b * k - t * t * 0.02], [0.006, 0.006, 0.005], Q.far, accent)); }
     for (const s of [-1, 1]) parts.chest.push(boxy([s * 0.047 * k, ch(neckY - 0.045 * k), 0.095 * b * k], [0.019, 0.05, 0.006], shade(shirt, 1.35), s * 0.35, -0.35));
+  }
+  if (!far && L.sleeves === 'short') parts.chest.push(loft([R(ch(neckY - 0.024 * k), 0.074, 0.062, { z: -0.008 }), R(ch(neckY - 0.025 * k), 0.084, 0.071, { z: -0.008 }), R(ch(neckY - 0.036 * k), 0.1, 0.077, { z: -0.01 }), R(ch(neckY - 0.046 * k), 0.1, 0.066, { z: -0.01 })], q, shade(shirt, 0.8)));
+  if (L.jacket) { // open work jacket: shell, hood lump, brass zip and the shirt collar underneath
+    const coat = col(L.jacket), shell = torso.slice(2, 9).map((r) => ({ ...r, rx: r.rx + 0.01, rz: r.rz + 0.011 })); shell[0] = { ...shell[0]!, rx: 0.115 * b * k };
+    parts.chest.push(loft([{ ...shell[0]!, rx: shell[0]!.rx * 0.95, y: shell[0]!.y + 0.005 }, ...shell, { ...shell[6]!, rx: shell[6]!.rx - 0.014, rz: shell[6]!.rz - 0.014 }], q, coat, 0.0034, 9));
+    parts.chest.push(ell([0, ch(neckY - 0.03 * k), -0.098 * b * k], [0.1 * k, 0.055 * k, 0.045 * k], q, shade(coat, 1.12), 1, 0.35));
+    if (!far) { for (const s of [-1, 1]) { parts.chest.push(boxy([s * 0.034 * k, ch(neckY - 0.03 * k), 0.066 * b * k], [0.026, 0.02, 0.006], shade(shirt, 1.1), s * 0.55, -0.6)); parts.chest.push(boxy([s * 0.08 * k, ch(shY - 0.15 * k), 0.136 * b * k], [0.034, 0.026, 0.005], shade(coat, 1.3))); }
+      parts.chest.push(boxy([0, ch(shY - 0.17 * k), 0.139 * b * k], [0.006, 0.165 * k, 0.005], accent)); parts.chest.push(boxy([0, ch(shY - 0.07 * k), 0.147 * b * k], [0.004, 0.014, 0.003], shade(accent, 1.3))); }
   }
   if (L.vest) {
     const vest = col(L.vest), grow = (r: Ring, d: number): Ring => ({ ...r, rx: r.rx + d, rz: r.rz + d });
@@ -112,17 +122,18 @@ function build(p: FighterProfile, q: Quality) {
   }
 
   // --- arms and legs
-  const sleeveRolled = p.id !== 'len';
+  const bare = L.sleeves === 'short', sleeveRolled = p.id !== 'len' && !L.jacket, top = L.jacket ? col(L.jacket) : shirt;
   for (const side of ['L', 'R'] as Side[]) {
     const s = side === 'L' ? 1 : -1, ua: PartId = `upperArm${side}`, fa: PartId = `foreArm${side}`, th: PartId = `thigh${side}`, si: PartId = `shin${side}`;
     const el = J.elbowL!.y, kn = J.kneeL!.y, arm = b * k * (p.id === 'vic' ? 0.94 : 1.04);
     const A = (y: number, r: number, r2 = r, o: Partial<Ring> = {}): Ring => ({ y, rx: r * arm, rz: r2 * arm, ...o });
-    parts[ua].push(loft([A(loc(ua, shY + 0.047 * k), 0.004, 0.004, { x: -0.03 * s }), A(loc(ua, shY + 0.037 * k), 0.04, 0.038, { x: -0.02 * s }), A(loc(ua, shY + 0.004 * k), 0.064, 0.063, { x: -0.006 * s }), A(loc(ua, shY - 0.09 * k), 0.057, 0.06), A(loc(ua, shY - 0.18 * k), 0.052, 0.054), A(loc(ua, el + 0.03 * k), 0.046, 0.047), A(loc(ua, el - 0.01 * k), 0.045, 0.045), A(loc(ua, el - 0.045 * k), 0.026), A(loc(ua, el - 0.05 * k), 0.003)], q, shirt, 0.0028, 7 + s));
-    const wr = el - 0.25 * k, fore = sleeveRolled ? skin : shirt;
+    parts[ua].push(loft([A(loc(ua, shY + 0.047 * k), 0.004, 0.004, { x: -0.03 * s }), A(loc(ua, shY + 0.037 * k), 0.04, 0.038, { x: -0.02 * s }), A(loc(ua, shY + 0.004 * k), 0.064, 0.063, { x: -0.006 * s }), A(loc(ua, shY - 0.09 * k), 0.057, 0.06), ...[A(loc(ua, shY - 0.18 * k), 0.052, 0.054), A(loc(ua, el + 0.03 * k), 0.046, 0.047), A(loc(ua, el - 0.01 * k), 0.045, 0.045), A(loc(ua, el - 0.045 * k), 0.026), A(loc(ua, el - 0.05 * k), 0.003)].map((r) => (bare ? { ...r, c: skin } : r))], q, top, bare ? 0.0008 : 0.0028, 7 + s));
+    if (bare) parts[ua].push(loft([A(loc(ua, shY - 0.02 * k), 0.06), A(loc(ua, shY - 0.03 * k), 0.066, 0.067), A(loc(ua, shY - 0.1 * k), 0.066, 0.069), A(loc(ua, shY - 0.17 * k), 0.063, 0.066), A(loc(ua, shY - 0.174 * k), 0.05, 0.052)], q, shirt, 0.0022, 31 + s));
+    const wr = el - 0.25 * k, fore = sleeveRolled ? skin : top;
     parts[fa].push(loft([A(loc(fa, el + 0.045 * k), 0.004), A(loc(fa, el + 0.035 * k), 0.03), A(loc(fa, el), 0.044, 0.045), A(loc(fa, el - 0.07 * k), 0.045, 0.047), A(loc(fa, el - 0.16 * k), 0.036, 0.037), A(loc(fa, wr), 0.027, 0.032), A(loc(fa, wr - 0.02 * k), 0.026, 0.032)], q, fore, sleeveRolled ? 0.0004 : 0.0028, 11 + s));
-    if (sleeveRolled) parts[fa].push(loft([A(loc(fa, el + 0.02 * k), 0.044), A(loc(fa, el + 0.018 * k), 0.05, 0.051), A(loc(fa, el - 0.03 * k), 0.0515, 0.053), A(loc(fa, el - 0.034 * k), 0.044)], q, shade(shirt, 0.88), 0.0015, 13));
+    if (sleeveRolled && !bare) parts[fa].push(loft([A(loc(fa, el + 0.02 * k), 0.044), A(loc(fa, el + 0.018 * k), 0.05, 0.051), A(loc(fa, el - 0.03 * k), 0.0515, 0.053), A(loc(fa, el - 0.034 * k), 0.044)], q, shade(shirt, 0.88), 0.0015, 13));
     // fist: palm block, curled fingers, thumb
-    const hy = loc(fa, wr) - 0.05 * k, glove = p.id === 'len' ? col('#6b4a2c') : p.id === 'vic' ? shade(skin, 1) : col('#3a3d42');
+    const hy = loc(fa, wr) - 0.05 * k, glove = L.gloves ? col(L.gloves) : L.gloves === null ? shade(skin, 1) : p.id === 'len' ? col('#6b4a2c') : p.id === 'vic' ? shade(skin, 1) : col('#3a3d42');
     parts[fa].push(ell([0, hy, 0.002], [0.027 * arm, 0.046 * k, 0.044 * arm], q, glove));
     if (!far) for (let i = 0; i < 4; i++) { const z = (i - 1.5) * 0.0195 * arm; parts[fa].push(ell([-0.012 * s * arm, hy - 0.036 * k + Math.abs(i - 1.2) * 0.003, z], [0.022 * arm, 0.0155 * k, 0.0105 * arm], high ? Q.fight : Q.far, shade(glove, 1.04))); }
     parts[fa].push(ell([-0.024 * s * arm, hy - 0.008 * k, 0.03 * arm], [0.012 * arm, 0.027 * k, 0.012 * arm], far ? Q.far : Q.fight, shade(glove, 0.97)));
@@ -142,7 +153,7 @@ function build(p: FighterProfile, q: Quality) {
 
   // --- head
   const H = 'head' as const, hy = (y: number) => loc(H, y) , hk = k * 1.02;
-  const fem = p.id === 'mara', jaw = p.id === 'len' ? 1.08 : fem ? 1.0 : 0.96, nose = p.id === 'vic' ? 1.25 : p.id === 'len' ? 1.2 : 0.92;
+  const fem = p.id === 'mara' || !!L.soft, jaw = L.jaw ?? (p.id === 'len' ? 1.08 : fem ? 1.0 : 0.96), nose = L.nose ?? (p.id === 'vic' ? 1.25 : p.id === 'len' ? 1.2 : 0.92);
   const warp = (u: number) => { const t = u * 2 - 1; return (t * 0.52 + 0.48 * t * t * t) * Math.PI; }; // more columns on the face
   const headAt = (u: number, v: number, grow = 0): P3 => {
     const th = warp(u), ph = v * Math.PI, X = Math.sin(ph) * Math.sin(th), Y = Math.cos(ph), Z = Math.sin(ph) * Math.cos(th);
@@ -170,7 +181,7 @@ function build(p: FighterProfile, q: Quality) {
       c = mixc(c, lip, Math.min(1, 1.2 * (g(y + 0.047, 0.004) + g(y + 0.058, 0.0052)) * g(x, 0.017)));
       c = mixc(c, shade(lip, 0.3), 0.9 * g(y + 0.0522, 0.0017) * (x < 0.024 ? 1 : 0));
       c = mixc(c, shade(skin, 0.6), 0.55 * g(y - 0.012, 0.012) * g(x - 0.031, 0.014)); // socket shade
-      if (!fem) c = mixc(c, shade(hair, 0.9), (p.id === 'len' ? 0.55 : 0.22) * (y < -0.03 ? Math.min(1, (-0.03 - y) * 40) : 0) * (1 - g(y + 0.052, 0.009) * g(x, 0.02)));
+      if (!fem) c = mixc(c, shade(L.beard ? col(L.beard) : hair, 0.9), (p.id === 'len' || L.facialHair === 'full' || L.facialHair === 'scruff' ? 0.55 : 0.22) * (y < -0.03 ? Math.min(1, (-0.03 - y) * 40) : 0) * (1 - g(y + 0.052, 0.009) * g(x, 0.02)));
     }
     return c;
   };
@@ -195,11 +206,37 @@ function build(p: FighterProfile, q: Quality) {
     const capC = col('#4c463c'); parts.head.push(surface(q.seg, 5 * q.ring, (u, v) => { const a = u * 2 * Math.PI, w = v < 0.12 ? 0.82 + v * 1.8 : Math.cos(((v - 0.12) / 0.88) * Math.PI / 2) ** 0.45; return [Math.cos(a) * 0.09 * w * hk, (0.05 + v * 0.082 + 0.008 * Math.sin(a)) * hk, (Math.sin(a) * 0.112 * w - 0.004) * hk]; }, (pt) => shade(capC, 0.85 + 0.35 * Math.abs(noise(pt[0] * 90, pt[1] * 90, pt[2] * 90)))));
     parts.head.push(ell([0, 0.054 * hk, 0.103 * hk], [0.062 * hk, 0.0075 * hk, 0.042 * hk], q, shade(capC, 0.8), 1, 0.22));
   }
-  if (L.facialHair === 'moustache') for (const s of [-1, 1]) parts.head.push((() => { const e = ell([0, 0, 0], [0.021 * hk, 0.0065 * hk, 0.0075 * hk], far ? Q.far : q, shade(hair, 0.85)); e.rotateZ(-s * 0.28); e.translate(s * 0.0165 * hk, -0.0425 * hk, 0.1035 * hk); return e; })());
-  if (L.facialHair === 'beard') parts.head.push(surface(q.headU, q.headV, (u, v) => { const p0 = headAt(u, Math.max(0.001, Math.min(0.999, v))), y = p0[1] / hk, z = p0[2] / hk, x = Math.abs(p0[0] / hk); const mouth = y > -0.064 && y < -0.041 && x < 0.021, on = y < -0.026 - (z > 0.06 ? 0.008 * (1 - x / 0.05) : 0) && z > -0.02 && !mouth && !(y > -0.036 && x < 0.012); const t = on ? 0.14 + 0.13 * Math.max(0, (-0.06 - y) * 12) + 0.05 * noise(p0[0] * 130, p0[1] * 50, p0[2] * 130) : -0.12; return [p0[0] * (1 + t), p0[1] * (1 + t * 0.9), p0[2] * (1 + t * 0.85)]; }, (pt) => shade(hair, 0.75 + 0.55 * Math.abs(noise(pt[0] * 150, pt[1] * 30, pt[2] * 150)))));
+  if (L.hairStyle === 'ballcap') {
+    hairShell((y, z, x) => z < 0.02 && y > -0.045 && y < 0.06 && !(x > 0.06 && y < 0.018 && z > -0.03), 0.05, 3);
+    const capC = col('#1a1b1f'); parts.head.push(surface(q.seg, 6 * q.ring, (u, v) => { const a = u * 2 * Math.PI, w = v < 0.08 ? 0.94 + v * 0.75 : Math.cos(((v - 0.08) / 0.92) * Math.PI / 2) ** 0.55; return [Math.cos(a) * 0.087 * w * hk, (0.047 + v * 0.092) * hk, (Math.sin(a) * 0.111 * w - 0.003) * hk]; }, (pt) => shade(capC, 0.9 + 0.3 * Math.abs(noise(pt[0] * 90, pt[1] * 90, pt[2] * 90)))));
+    parts.head.push(ell([0, 0.05 * hk, 0.125 * hk], [0.066 * hk, 0.006 * hk, 0.066 * hk], q, shade(capC, 1.25), 1, 0.16)); parts.head.push(ell([0, 0.139 * hk, -0.003 * hk], [0.008 * hk, 0.005 * hk, 0.008 * hk], Q.far, shade(capC, 1.6)));
+    if (!far) { parts.head.push(boxy([0, 0.083 * hk, 0.103 * hk], [0.026 * hk, 0.015 * hk, 0.004 * hk], accent, 0, -0.3)); for (const s of [-1, 0, 1]) parts.head.push(boxy([s * 0.014 * hk, 0.083 * hk, 0.1065 * hk], [0.0035 * hk, 0.0095 * hk, 0.003 * hk], [0.86, 0.8, 0.68], 0, -0.3)); } // a leather patch with three ribs on it
+  }
+  if (L.hairStyle === 'long') {
+    hairShell((y, z, x) => y > 0.05 + z * 0.1 || (z < 0.03 && y > -0.05 && !(x > 0.066 && y < 0.02 && z > -0.012)), 0.1, 4);
+    // One wavy curtain wrapped round the back, from the crown to below the shoulders.
+    parts.head.push(surface(q.headU, 7 * q.ring, (u, v) => { const out = u < 0.5, t = out ? u * 2 : 2 - u * 2, a = (t - 0.5) * (4.1 - v * 0.5), y = 0.045 - v * 0.27, wave = 0.006 * Math.sin(v * 15 + a * 7) * v, r = (out ? 1 : 0.84) * (1 + v * 0.16) + wave * 8, tip = v > 0.9 ? 1 - (v - 0.9) * 2.4 : 1; return [Math.sin(a) * 0.094 * r * tip * hk, (y + (v > 0.85 ? 0.022 * noise(a * 6, 2, 7) : 0)) * hk, (-0.012 - v * 0.022 - Math.cos(a) * 0.1 * r) * hk]; }, (pt) => shade(hair, 0.72 + 0.62 * Math.abs(noise(pt[0] * 120, pt[1] * 12, pt[2] * 120)))));
+  }
+  if (L.hairStyle === 'topknot') {
+    hairShell((y, z, x) => y > 0.052 + z * 0.12 || (z < 0.012 && y > -0.045 && !(x > 0.06 && y < 0.02 && z > -0.03)), 0.085, 6);
+    for (const [x, y, z, r] of [[0, 0.142, -0.028, 0.04], [0.03, 0.15, -0.04, 0.026], [-0.028, 0.155, -0.02, 0.027], [0.008, 0.172, -0.032, 0.024], [-0.018, 0.14, -0.055, 0.028]] as const) parts.head.push(ell([x * hk, y * hk, z * hk], [r * hk, r * 0.85 * hk, r * hk], far ? Q.far : Q.fight, shade(hair, 0.9 + r * 6)));
+    if (!far) for (let i = 0; i < 7; i++) { const a = i * 2.4, e = ell([0, 0, 0], [0.004 * hk, 0.019 * hk, 0.006 * hk], Q.far, shade(hair, 0.85 + (i % 3) * 0.15)); e.rotateZ(Math.sin(a) * 1.1); e.rotateX(Math.cos(a) * 0.9); e.translate(Math.sin(a) * -0.045 * hk, (0.157 + 0.012 * Math.cos(i)) * hk, (Math.cos(a) * 0.04 - 0.03) * hk); parts.head.push(e); }
+    if (!far) for (const s of [-1, 1]) { const e = ell([0, 0, 0], [0.004 * hk, 0.042 * hk, 0.006 * hk], Q.fight, hair); e.rotateZ(s * 0.12); e.translate(s * 0.08 * hk, 0.012 * hk, 0.026 * hk); parts.head.push(e); }
+  }
+  if (L.band) { // cloth band tied at the back, over the hair and off the brows
+    const band = col(L.band), n = 4; parts.head.push(surface(q.headU, n, (u, v) => { const lift = [0.02, 0.135, 0.15, 0.135, 0.02][Math.round(v * n)]!, p0 = headAt(u, 0.255 + v * 0.09, lift), back = p0[2] < 0 ? -p0[2] / (0.1 * hk) : 0; return [p0[0], p0[1] * 0.94 - back * 0.02 * hk, p0[2]]; }, (pt) => { const m = noise(pt[0] * 210, pt[1] * 210, pt[2] * 210); return m > 0.32 ? mixc(band, [0.95, 0.9, 0.86], 0.75) : m < -0.42 ? shade(band, 0.35) : shade(band, 0.95); }));
+    for (const s of [-1, 1]) { const e = ell([0, 0, 0], [0.011 * hk, 0.034 * hk, 0.006 * hk], far ? Q.far : Q.fight, shade(band, 0.9)); e.rotateZ(s * 0.5); e.translate(s * 0.018 * hk, 0.02 * hk, -0.128 * hk); parts.head.push(e); } parts.head.push(ell([0, 0.045 * hk, -0.126 * hk], [0.016 * hk, 0.013 * hk, 0.012 * hk], Q.far, band));
+  }
+  if (L.glasses) { const rim: RGB = [0.025, 0.025, 0.03], z = 0.1015, t = far ? 0.0032 : 0.0024;
+    for (const s of [-1, 1]) { const cx = s * 0.0325, w = 0.0235, h = 0.0165, y = 0.011; for (const [dx, dy, hw, hh] of [[0, h, w + t, t * 1.3], [0, -h, w + t, t], [w, 0, t, h], [-w, 0, t, h]] as const) parts.head.push(boxy([(cx + dx) * hk, (y + dy) * hk, z * hk], [hw * hk, hh * hk, 0.0028 * hk], rim)); parts.head.push(boxy([s * 0.0705 * hk, 0.017 * hk, 0.045 * hk], [0.0022 * hk, 0.0036 * hk, 0.058 * hk], rim)); if (!far) parts.head.push(boxy([s * 0.0635 * hk, 0.017 * hk, 0.1 * hk], [0.0085 * hk, 0.0036 * hk, 0.0028 * hk], rim)); if (!far) parts.head.push(ell([s * 0.085 * hk, -0.026 * hk, -0.004 * hk], [0.0055 * hk, 0.0085 * hk, 0.0085 * hk], Q.far, rim)); }
+    parts.head.push(boxy([0, 0.017 * hk, 0.1035 * hk], [0.0095 * hk, 0.0026 * hk, 0.0028 * hk], rim)); if (!far) parts.head.push(ell([0, -0.0695 * hk, 0.1035 * hk], [0.0028 * hk, 0.0028 * hk, 0.0028 * hk], Q.far, [0.75, 0.76, 0.8]));
+  }
+  if (L.facialHair === 'moustache' || L.facialHair === 'full' || L.facialHair === 'scruff') for (const s of [-1, 1]) parts.head.push((() => { const e = ell([0, 0, 0], [0.021 * hk, 0.0065 * hk, 0.0075 * hk], far ? Q.far : q, shade(L.beard ? col(L.beard) : hair, 0.85)); e.rotateZ(-s * 0.28); e.translate(s * 0.0165 * hk, -0.0425 * hk, 0.1035 * hk); return e; })());
+  const fuzz = L.beard ? col(L.beard) : hair, bushy = L.facialHair === 'full' ? 1.5 : L.facialHair === 'scruff' ? 0.45 : 1;
+  if (L.facialHair === 'beard' || L.facialHair === 'full' || L.facialHair === 'scruff') parts.head.push(surface(q.headU, q.headV, (u, v) => { const p0 = headAt(u, Math.max(0.001, Math.min(0.999, v))), y = p0[1] / hk, z = p0[2] / hk, x = Math.abs(p0[0] / hk); const mouth = y > -0.064 && y < -0.041 && x < 0.021, on = y < -0.026 - (z > 0.06 ? 0.008 * (1 - x / 0.05) : 0) && z > -0.02 && !mouth && !(y > -0.036 && x < 0.012); const t = on ? (0.14 + 0.13 * Math.max(0, (-0.06 - y) * 12)) * bushy + 0.05 * noise(p0[0] * 130, p0[1] * 50, p0[2] * 130) : -0.12; return [p0[0] * (1 + t), p0[1] * (1 + t * 0.9), p0[2] * (1 + t * 0.85)]; }, (pt) => mixc(shade(fuzz, 0.75 + 0.55 * Math.abs(noise(pt[0] * 150, pt[1] * 30, pt[2] * 150))), [0.6, 0.58, 0.55], L.facialHair === 'full' && pt[1] < -0.085 * hk ? 0.3 * Math.max(0, noise(pt[0] * 190, pt[1] * 20, 4)) : 0)));
 
   // movable face pieces
-  const iris = p.id === 'vic' ? col('#4b7f9a') : p.id === 'len' ? col('#6a7f55') : col('#4a2f1c');
+  const iris = L.iris ? col(L.iris) : p.id === 'vic' ? col('#4b7f9a') : p.id === 'len' ? col('#6a7f55') : col('#4a2f1c');
   for (const [side, s] of [['L', 1], ['R', -1]] as const) {
     const ex = 0.031 * s * hk, ey = 0.0125 * hk, ez = 0.0755 * hk, r = 0.0135 * hk, n = far ? 8 : high ? 24 : 16;
     const eye = surface(n, far ? 5 : high ? 18 : 12, (u, v) => { const a = u * 2 * Math.PI, bb = v * Math.PI * 0.995 + 0.004; return [Math.sin(bb) * Math.cos(a) * r, Math.sin(bb) * Math.sin(a) * r, Math.cos(bb) * r]; }, (_p, _u, v) => (v < 0.09 ? [0.01, 0.01, 0.012] : v < 0.21 ? shade(iris, v > 0.185 ? 0.5 : 1) : [0.86, 0.83, 0.8]));

@@ -1,0 +1,1389 @@
+[
+ {
+  "id": "boone_combo_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Appetiser, main course, and there’s your goddamn cobbler!",
+  "weight": 1
+ },
+ {
+  "id": "boone_combo_rival_02",
+  "speakerProfileId": "boone",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Seconds! Thirds! Nobody leaves my yard hungry!",
+  "weight": 1
+ },
+ {
+  "id": "boone_combo_rival_03",
+  "speakerProfileId": "boone",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Chop, chop, flip, fuck you, next!",
+  "weight": 1
+ },
+ {
+  "id": "boone_grappled_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Easy! That drumstick’s still attached!",
+  "weight": 1
+ },
+ {
+  "id": "boone_grappled_rival_02",
+  "speakerProfileId": "boone",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm"
+  },
+  "text": "You wanna hold hands? Buy me a damn beer first!",
+  "weight": 2
+ },
+ {
+  "id": "boone_grappled_rival_03",
+  "speakerProfileId": "boone",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Quit twisting! I’m not a chicken wing!",
+  "weight": 1
+ },
+ {
+  "id": "boone_stabbed_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You don’t poke the meat! You let the juices OUT!",
+  "weight": 1
+ },
+ {
+  "id": "boone_stabbed_rival_02",
+  "speakerProfileId": "boone",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Son of a bitch! I’m not done resting!",
+  "weight": 1
+ },
+ {
+  "id": "boone_stabbed_rival_03",
+  "speakerProfileId": "boone",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Stabbed me twice! What am I, a baked fucking potato?!",
+  "weight": 2
+ },
+ {
+  "id": "boone_stabbed_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "STABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Who’s handing out steak knives before the steak?!",
+  "weight": 1
+ },
+ {
+  "id": "boone_stabbed_operator_02",
+  "speakerProfileId": "boone",
+  "trigger": "STABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Well, I’m seasoned now. Bleeding, but seasoned.",
+  "weight": 1
+ },
+ {
+  "id": "boone_knife_pulled_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Oh good, you brought the carving set!",
+  "weight": 1
+ },
+ {
+  "id": "boone_knife_pulled_rival_02",
+  "speakerProfileId": "boone",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Who wants a slice, asshole?",
+  "weight": 1
+ },
+ {
+  "id": "boone_knife_pulled_self_01",
+  "speakerProfileId": "boone",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Thermometer says medium rare.",
+  "weight": 1
+ },
+ {
+  "id": "boone_dog_loose_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Who invited the dog?! Guard the ribs! MY ribs!",
+  "weight": 1
+ },
+ {
+  "id": "boone_dog_loose_operator_02",
+  "speakerProfileId": "boone",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "He smells brisket! I’m eighty percent brisket! Oh, shit!",
+  "weight": 1
+ },
+ {
+  "id": "boone_dog_loose_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You can’t bring a plus one with teeth!",
+  "weight": 1
+ },
+ {
+  "id": "boone_dog_bite_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "He’s eating the host! That’s the HOST, you hairy bastard!",
+  "weight": 1
+ },
+ {
+  "id": "boone_dog_bite_operator_02",
+  "speakerProfileId": "boone",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "No! No people food! I’m people food!",
+  "weight": 1
+ },
+ {
+  "id": "boone_dog_bite_operator_03",
+  "speakerProfileId": "boone",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Good boy! Bad boy! Oh God, strong boy!",
+  "weight": 1
+ },
+ {
+  "id": "boone_dog_bite_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "DOG_BITE",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Your dog’s at the buffet again!",
+  "weight": 1
+ },
+ {
+  "id": "boone_limb_lost_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "rip"
+  },
+  "text": "Fell right off the bone! Tender! OW!",
+  "weight": 2
+ },
+ {
+  "id": "boone_limb_lost_rival_02",
+  "speakerProfileId": "boone",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "rip"
+  },
+  "text": "You ripped it off like a goddamn turkey leg!",
+  "weight": 2
+ },
+ {
+  "id": "boone_limb_lost_rival_03",
+  "speakerProfileId": "boone",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "rip"
+  },
+  "text": "No takeout! There is NO takeout!",
+  "weight": 2
+ },
+ {
+  "id": "boone_limb_lost_rival_04",
+  "speakerProfileId": "boone",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That was my good one! I had plans for that one!",
+  "weight": 1
+ },
+ {
+  "id": "boone_limb_lost_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "dog"
+  },
+  "text": "Drop it! That’s not a chew toy, that’s my {{limb}}!",
+  "weight": 2
+ },
+ {
+  "id": "boone_limb_lost_operator_02",
+  "speakerProfileId": "boone",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "dog"
+  },
+  "text": "He took it to go! The little shit took it to go!",
+  "weight": 2
+ },
+ {
+  "id": "boone_limb_lost_operator_03",
+  "speakerProfileId": "boone",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm"
+  },
+  "text": "That’s my flipping arm! My literal flipping arm!",
+  "weight": 2
+ },
+ {
+  "id": "boone_limb_lost_operator_04",
+  "speakerProfileId": "boone",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm",
+   "source": "saw"
+  },
+  "text": "You cut the brisket AGAINST the grain, you animal!",
+  "weight": 2
+ },
+ {
+  "id": "boone_limb_lost_operator_05",
+  "speakerProfileId": "boone",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm",
+   "remainingArms": 0
+  },
+  "text": "No arms! How the hell do I hold a beer?!",
+  "weight": 2
+ },
+ {
+  "id": "boone_limb_lost_operator_06",
+  "speakerProfileId": "boone",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg"
+  },
+  "text": "A leg! You served a leg! Whose leg? MINE!",
+  "weight": 2
+ },
+ {
+  "id": "boone_limb_lost_operator_07",
+  "speakerProfileId": "boone",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg"
+  },
+  "text": "I was standing on that, you gristly son of a bitch!",
+  "weight": 2
+ },
+ {
+  "id": "boone_limb_lost_operator_08",
+  "speakerProfileId": "boone",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg",
+   "remainingLegs": 0
+  },
+  "text": "Both legs. I’m a tabletop grill now.",
+  "weight": 2
+ },
+ {
+  "id": "boone_injured_recovery_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg"
+  },
+  "text": "Party’s not over! The host is just shorter!",
+  "weight": 2
+ },
+ {
+  "id": "boone_injured_recovery_operator_02",
+  "speakerProfileId": "boone",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You think a little blood closes this kitchen? Hell no!",
+  "weight": 1
+ },
+ {
+  "id": "boone_injured_recovery_operator_03",
+  "speakerProfileId": "boone",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "how": "crawl"
+  },
+  "text": "Slow and low, {{operator}}. That’s how you cook, and that’s how I’m coming.",
+  "weight": 2
+ },
+ {
+  "id": "boone_injured_recovery_operator_04",
+  "speakerProfileId": "boone",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm"
+  },
+  "text": "One hand on the tongs! That’s all I ever needed!",
+  "weight": 2
+ },
+ {
+  "id": "boone_fight_assigned_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Is this a fight or a cookout? Say both!",
+  "weight": 1
+ },
+ {
+  "id": "boone_fight_assigned_operator_02",
+  "speakerProfileId": "boone",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Oh, I LOVE company!",
+  "weight": 1
+ },
+ {
+  "id": "boone_fight_assigned_operator_03",
+  "speakerProfileId": "boone",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "irritated",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You want dinner and a show? Fine, but you’re doing the damn dishes!",
+  "weight": 1
+ },
+ {
+  "id": "boone_fight_assigned_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Welcome, {{rival}}! Tonight’s special is you!",
+  "weight": 1,
+  "replyTag": "special"
+ },
+ {
+  "id": "boone_fight_assigned_rival_02",
+  "speakerProfileId": "boone",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Come on in! Shoes off, teeth out!",
+  "weight": 1,
+  "replyTag": "teeth"
+ },
+ {
+  "id": "boone_fight_assigned_rival_03",
+  "speakerProfileId": "boone",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m gonna baste you in your own bullshit!",
+  "weight": 1,
+  "replyTag": "baste"
+ },
+ {
+  "id": "boone_fight_assigned_rival_04",
+  "speakerProfileId": "boone",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "sameProfile": true
+  },
+  "text": "Hey! Who let another me near the grill?",
+  "weight": 2
+ },
+ {
+  "id": "boone_fight_assigned_rival_05",
+  "speakerProfileId": "boone",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "angry",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "selfStarted": true
+  },
+  "text": "That’s it! You are off the goddamn guest list!",
+  "weight": 2
+ },
+ {
+  "id": "boone_grab_repeated_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Quit flipping me! You flip it ONCE!",
+  "weight": 1
+ },
+ {
+  "id": "boone_grab_repeated_operator_02",
+  "speakerProfileId": "boone",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Put the big man down, you’ll throw your damn back out!",
+  "weight": 1
+ },
+ {
+  "id": "boone_grab_repeated_operator_03",
+  "speakerProfileId": "boone",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Three times now, {{operator}}! I’m not a side dish!",
+  "weight": 1
+ },
+ {
+  "id": "boone_grab_repeated_operator_04",
+  "speakerProfileId": "boone",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Again?! Get a hobby! Get a smoker! Get off me!",
+  "weight": 2
+ },
+ {
+  "id": "boone_grabbed_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "GRABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Whoa, whoa! Lift with your knees!",
+  "weight": 1
+ },
+ {
+  "id": "boone_grabbed_operator_02",
+  "speakerProfileId": "boone",
+  "trigger": "GRABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I just ate! I am always just ate!",
+  "weight": 1
+ },
+ {
+  "id": "boone_prop_hit_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "If that’s the cooler, you’d better have saved the beer!",
+  "weight": 1
+ },
+ {
+  "id": "boone_prop_hit_operator_02",
+  "speakerProfileId": "boone",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Who throws a {{prop}} at a barbecue?! Besides me!",
+  "weight": 1
+ },
+ {
+  "id": "boone_prop_hit_operator_03",
+  "speakerProfileId": "boone",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Tenderising! I get it! Ow!",
+  "weight": 1
+ },
+ {
+  "id": "boone_prop_hit_operator_04",
+  "speakerProfileId": "boone",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Another one?! What is this, a goddamn potluck?",
+  "weight": 2
+ },
+ {
+  "id": "boone_prop_hit_operator_05",
+  "speakerProfileId": "boone",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ownLimb": true
+  },
+  "text": "You hit me with my own leftovers!",
+  "weight": 2
+ },
+ {
+  "id": "boone_prop_hit_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "PROP_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "No throwing food! I mean, that wasn’t food, but still!",
+  "weight": 1,
+  "replyTag": "food"
+ },
+ {
+  "id": "boone_prop_hit_rival_02",
+  "speakerProfileId": "boone",
+  "trigger": "PROP_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "My mama throws harder than that, and she throws lasagne!",
+  "weight": 1,
+  "replyTag": "mama"
+ },
+ {
+  "id": "boone_prop_hit_self_01",
+  "speakerProfileId": "boone",
+  "trigger": "PROP_HIT",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I meant to catch that with my face.",
+  "weight": 1
+ },
+ {
+  "id": "boone_prop_hit_room_01",
+  "speakerProfileId": "boone",
+  "trigger": "PROP_HIT",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "This whole yard is a lawsuit with a roof.",
+  "weight": 1
+ },
+ {
+  "id": "boone_ledge_fall_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That is not how you bring the meat downstairs!",
+  "weight": 1
+ },
+ {
+  "id": "boone_ledge_fall_operator_02",
+  "speakerProfileId": "boone",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Shit! I dented the patio!",
+  "weight": 1
+ },
+ {
+  "id": "boone_ledge_fall_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You pushed the HOST off his own deck!",
+  "weight": 1,
+  "replyTag": "deck"
+ },
+ {
+  "id": "boone_ledge_fall_self_01",
+  "speakerProfileId": "boone",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Big man coming down! Big man down.",
+  "weight": 1
+ },
+ {
+  "id": "boone_attack_whiff_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Swing and a miss! You want sauce with that?",
+  "weight": 1,
+  "replyTag": "whiff"
+ },
+ {
+  "id": "boone_attack_whiff_rival_02",
+  "speakerProfileId": "boone",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m the size of a goddamn shed! How’d you miss?!",
+  "weight": 1,
+  "replyTag": "whiff"
+ },
+ {
+  "id": "boone_attack_whiff_self_01",
+  "speakerProfileId": "boone",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Fly. There was a fly.",
+  "weight": 1
+ },
+ {
+  "id": "boone_taunt_heard_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That’s cute. You want that burnt or extra burnt?",
+  "weight": 1
+ },
+ {
+  "id": "boone_taunt_heard_rival_02",
+  "speakerProfileId": "boone",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Big talk from somebody who brings store-bought potato salad!",
+  "weight": 1
+ },
+ {
+  "id": "boone_taunt_heard_rival_03",
+  "speakerProfileId": "boone",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve scraped better comebacks off a grill, dipshit!",
+  "weight": 1
+ },
+ {
+  "id": "boone_taunt_heard_rival_04",
+  "speakerProfileId": "boone",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Funny! I’ll carve that on your ribs!",
+  "weight": 1
+ },
+ {
+  "id": "boone_fight_won_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "And THAT is pulled {{rival}}!",
+  "weight": 1
+ },
+ {
+  "id": "boone_fight_won_rival_02",
+  "speakerProfileId": "boone",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Stick a fork in ’em! Seriously, somebody check.",
+  "weight": 1
+ },
+ {
+  "id": "boone_fight_won_rival_03",
+  "speakerProfileId": "boone",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Well done, bitch! Charred, even!",
+  "weight": 1
+ },
+ {
+  "id": "boone_fight_won_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "FIGHT_WON",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Order up! Who’s hungry?",
+  "weight": 1
+ },
+ {
+  "id": "boone_ko_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "KO",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "Hey! I was still cooking that one!",
+  "weight": 2
+ },
+ {
+  "id": "boone_ko_operator_02",
+  "speakerProfileId": "boone",
+  "trigger": "KO",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "You put my guest to sleep! Rude as hell!",
+  "weight": 2
+ },
+ {
+  "id": "boone_ko_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "KO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Food coma. Classic.",
+  "weight": 1
+ },
+ {
+  "id": "boone_death_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "DEATH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "Well, that’s one less burger.",
+  "weight": 2
+ },
+ {
+  "id": "boone_death_operator_02",
+  "speakerProfileId": "boone",
+  "trigger": "DEATH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "Holy shit, {{operator}}, this was a family event!",
+  "weight": 2
+ },
+ {
+  "id": "boone_death_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "DEATH",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Somebody call it! Time of death, dinner time!",
+  "weight": 1
+ },
+ {
+  "id": "boone_fight_interrupted_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "FIGHT_INTERRUPTED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You don’t open the lid mid-cook!",
+  "weight": 1
+ },
+ {
+  "id": "boone_fight_interrupted_operator_02",
+  "speakerProfileId": "boone",
+  "trigger": "FIGHT_INTERRUPTED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I was just getting a crust on that asshole!",
+  "weight": 1
+ },
+ {
+  "id": "boone_body_hit_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "BODY_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "Incoming guest! Ow! Bad guest!",
+  "weight": 2
+ },
+ {
+  "id": "boone_body_hit_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "BODY_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Personal space! There’s a lot of it, but it’s MINE!",
+  "weight": 1
+ },
+ {
+  "id": "boone_knockdown_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "KNOCKDOWN",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Good hit! Gravy came out!",
+  "weight": 1
+ },
+ {
+  "id": "boone_knockdown_self_01",
+  "speakerProfileId": "boone",
+  "trigger": "KNOCKDOWN",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Five second rule! I’m still good!",
+  "weight": 1
+ },
+ {
+  "id": "boone_idle_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "IDLE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "So are we eating, or are we bleeding?",
+  "weight": 1
+ },
+ {
+  "id": "boone_idle_operator_02",
+  "speakerProfileId": "boone",
+  "trigger": "IDLE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Nice place, {{operator}}. Smells like shit. Got any charcoal?",
+  "weight": 1
+ },
+ {
+  "id": "boone_idle_room_01",
+  "speakerProfileId": "boone",
+  "trigger": "IDLE",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You could fit SUCH a smoker in here.",
+  "weight": 1
+ },
+ {
+  "id": "boone_neutral_room_01",
+  "speakerProfileId": "boone",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Woo! That woke up my supper!",
+  "weight": 1
+ },
+ {
+  "id": "boone_neutral_room_02",
+  "speakerProfileId": "boone",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Everybody saw that, right?",
+  "weight": 1
+ },
+ {
+  "id": "boone_neutral_room_03",
+  "speakerProfileId": "boone",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Oh, that’s gonna need ice. And beer.",
+  "weight": 1
+ },
+ {
+  "id": "boone_chatter_rival_01",
+  "speakerProfileId": "boone",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You hit like a wet napkin!",
+  "weight": 1,
+  "replyTag": "napkin"
+ },
+ {
+  "id": "boone_chatter_rival_02",
+  "speakerProfileId": "boone",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve had gas that hit harder than you!",
+  "weight": 1,
+  "replyTag": "gas"
+ },
+ {
+  "id": "boone_chatter_rival_03",
+  "speakerProfileId": "boone",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ahead": true
+  },
+  "text": "Smell that? That’s you, burning.",
+  "weight": 2,
+  "replyTag": "burning"
+ },
+ {
+  "id": "boone_chatter_rival_04",
+  "speakerProfileId": "boone",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ahead": true
+  },
+  "text": "Lie down, dipshit, you’re ready to flip!",
+  "weight": 2
+ },
+ {
+  "id": "boone_chatter_rival_05",
+  "speakerProfileId": "boone",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "behind": true
+  },
+  "text": "Okay! Okay! That one had some pepper on it!",
+  "weight": 2
+ },
+ {
+  "id": "boone_chatter_rival_06",
+  "speakerProfileId": "boone",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "irritated",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "behind": true
+  },
+  "text": "I’m gonna wear your ass like an oven mitt!",
+  "weight": 2
+ },
+ {
+  "id": "boone_chatter_rival_07",
+  "speakerProfileId": "boone",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I got a rub for that bruise. It’s mostly paprika.",
+  "weight": 1
+ },
+ {
+  "id": "boone_chatter_rival_08",
+  "speakerProfileId": "boone",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "mara"
+  },
+  "text": "Mara, sweetheart, the grill doesn’t need a permit!",
+  "weight": 2
+ },
+ {
+  "id": "boone_chatter_rival_09",
+  "speakerProfileId": "boone",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "vic"
+  },
+  "text": "Vic, that hair is a grease fire waiting to happen!",
+  "weight": 2
+ },
+ {
+  "id": "boone_chatter_operator_01",
+  "speakerProfileId": "boone",
+  "trigger": "CHATTER",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You just gonna stand there, or you gonna grab a plate?",
+  "weight": 1
+ }
+]

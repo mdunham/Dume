@@ -20,7 +20,7 @@ async function boot() {
   let stage: Stage; const fonts = Promise.all(['500', '600', '700'].map((w) => document.fonts.load(`${w} 40px "Barlow Condensed"`))).catch(() => {});
   await Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]);
   try { stage = new Stage(canvas); } catch { go.textContent = 'This browser has no 3D support'; return; }
-  let done = 0; const tick = () => progress(++done / 6);
+  let done = 0; const tick = () => progress(++done / (ROSTER.length + 3));
   await Promise.all([RAPIER.init().then(tick), ...ROSTER.map((p) => stage.lib.load(p).then(tick))]);
   stage.setQuality(s.quality); await paint();
   // Compile the solver's hot paths now rather than during the first punch.

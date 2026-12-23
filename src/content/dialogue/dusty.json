@@ -1,0 +1,1387 @@
+[
+ {
+  "id": "dusty_combo_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "One two. One two. Check.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_combo_rival_02",
+  "speakerProfileId": "dusty",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That was the whole set list.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_combo_rival_03",
+  "speakerProfileId": "dusty",
+  "trigger": "COMBO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Verse, chorus, bridge, your fucking teeth.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_grappled_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm"
+  },
+  "text": "Hey. That’s my load-in arm.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_grappled_rival_02",
+  "speakerProfileId": "dusty",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Dude. Do not unplug that. Shit.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_grappled_rival_03",
+  "speakerProfileId": "dusty",
+  "trigger": "GRAPPLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You’re over-tightening it, man.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_stabbed_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Huh. That’s a knife. In me. Cool.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_stabbed_rival_02",
+  "speakerProfileId": "dusty",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Did you just stab me? What the shit.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_stabbed_rival_03",
+  "speakerProfileId": "dusty",
+  "trigger": "STABBED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Yeah, no, go ahead, stab me again. I had no fucking plans.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_stabbed_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "STABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "There wasn’t a knife on the rider.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_stabbed_operator_02",
+  "speakerProfileId": "dusty",
+  "trigger": "STABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m losing a lot of low end here.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_knife_pulled_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You dropped this. In my body.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_knife_pulled_rival_02",
+  "speakerProfileId": "dusty",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Encore, motherfucker.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_knife_pulled_self_01",
+  "speakerProfileId": "dusty",
+  "trigger": "KNIFE_PULLED",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Somebody hold this. Actually, no. I’ll hold it.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_dog_loose_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Who gave the dog backstage access?",
+  "weight": 1
+ },
+ {
+  "id": "dusty_dog_loose_operator_02",
+  "speakerProfileId": "dusty",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Oh, good. A dog. A big fucking dog.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_dog_loose_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "DOG_LOOSE",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Is he with you? He’s not on the list.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_dog_bite_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "He’s biting me. He’s, yep, he’s still biting me. Fuck.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_dog_bite_operator_02",
+  "speakerProfileId": "dusty",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Sit. Stay. Stop. None of those? Okay.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_dog_bite_operator_03",
+  "speakerProfileId": "dusty",
+  "trigger": "DOG_BITE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m being chewed, {{operator}}. Just flagging it.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_dog_bite_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "DOG_BITE",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Your dog has my pants. And my leg’s in them.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_limb_lost_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "rip"
+  },
+  "text": "You can’t just take gear that isn’t yours.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_limb_lost_rival_02",
+  "speakerProfileId": "dusty",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "rip"
+  },
+  "text": "You pulled my {{limb}} off. Who raised you? Fucking hell.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_limb_lost_rival_03",
+  "speakerProfileId": "dusty",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "rip"
+  },
+  "text": "That comes apart? News to me.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_limb_lost_rival_04",
+  "speakerProfileId": "dusty",
+  "trigger": "LIMB_LOST",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Okay. That’s coming out of your deposit.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_limb_lost_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "dog"
+  },
+  "text": "And there goes my {{limb}}. Fetch, I guess.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_limb_lost_operator_02",
+  "speakerProfileId": "dusty",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "source": "dog"
+  },
+  "text": "The dog’s got merch now. Great. Fucking great.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_limb_lost_operator_03",
+  "speakerProfileId": "dusty",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm"
+  },
+  "text": "That was my bass arm.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_limb_lost_operator_04",
+  "speakerProfileId": "dusty",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm",
+   "remainingArms": 1
+  },
+  "text": "So I’m a one-handed roadie. That’s just a fucking guy watching.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_limb_lost_operator_05",
+  "speakerProfileId": "dusty",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "arm",
+   "remainingArms": 0
+  },
+  "text": "No arms. Now I’m the singer. Shit.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_limb_lost_operator_06",
+  "speakerProfileId": "dusty",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg"
+  },
+  "text": "Right. Well. That’s the end of the walking part.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_limb_lost_operator_07",
+  "speakerProfileId": "dusty",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg"
+  },
+  "text": "Did you just take my leg? I was using that, you dick.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_limb_lost_operator_08",
+  "speakerProfileId": "dusty",
+  "trigger": "LIMB_LOST",
+  "targetKind": "operator",
+  "angerBand": "furious",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "lostPartKind": "leg",
+   "remainingLegs": 0
+  },
+  "text": "Good news. I can finally ride in the case.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_injured_recovery_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve done load-outs in worse shape than this.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_injured_recovery_operator_02",
+  "speakerProfileId": "dusty",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Still here. Still pissed. Mostly still here.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_injured_recovery_operator_03",
+  "speakerProfileId": "dusty",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "how": "crawl"
+  },
+  "text": "I’m coming over there. Give me, like, twenty minutes.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_injured_recovery_operator_04",
+  "speakerProfileId": "dusty",
+  "trigger": "INJURED_RECOVERY",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "It’s fine. I’ll just gaffer tape it.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_fight_assigned_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Is this paid?",
+  "weight": 1
+ },
+ {
+  "id": "dusty_fight_assigned_operator_02",
+  "speakerProfileId": "dusty",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Doors at eight, blood at eight-oh-five. Got it.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_fight_assigned_operator_03",
+  "speakerProfileId": "dusty",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "operator",
+  "angerBand": "irritated",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You couldn’t book a band, so you booked an ass-kicking. Sure.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_fight_assigned_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Hey, {{rival}}. Nothing personal. Bit personal.",
+  "weight": 1,
+  "replyTag": "personal"
+ },
+ {
+  "id": "dusty_fight_assigned_rival_02",
+  "speakerProfileId": "dusty",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m gonna need you to be on the floor by soundcheck.",
+  "weight": 1,
+  "replyTag": "soundcheck"
+ },
+ {
+  "id": "dusty_fight_assigned_rival_03",
+  "speakerProfileId": "dusty",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve carried amps with more fight in them. And better fucking breath.",
+  "weight": 1,
+  "replyTag": "amps"
+ },
+ {
+  "id": "dusty_fight_assigned_rival_04",
+  "speakerProfileId": "dusty",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "sameProfile": true
+  },
+  "text": "Oh. It’s me. I look tired.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_fight_assigned_rival_05",
+  "speakerProfileId": "dusty",
+  "trigger": "FIGHT_ASSIGNED",
+  "targetKind": "rival",
+  "angerBand": "angry",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "selfStarted": true
+  },
+  "text": "Okay. I’m putting down my coffee. You’re fucked.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_grab_repeated_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’m usually the one who does the lifting.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_grab_repeated_operator_02",
+  "speakerProfileId": "dusty",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "This side up, dumbass.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_grab_repeated_operator_03",
+  "speakerProfileId": "dusty",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Third time, {{operator}}. Get a hand truck.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_grab_repeated_operator_04",
+  "speakerProfileId": "dusty",
+  "trigger": "GRAB_REPEATED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "Oh, look, I’m in the air again. What a fucking treat.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_grabbed_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "GRABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Fragile. Says so on the case.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_grabbed_operator_02",
+  "speakerProfileId": "dusty",
+  "trigger": "GRABBED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Okay. Up we go, apparently.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_prop_hit_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "That was a {{prop}}. You know that was a {{prop}}, right?",
+  "weight": 1
+ },
+ {
+  "id": "dusty_prop_hit_operator_02",
+  "speakerProfileId": "dusty",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Heads up is a thing people say.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_prop_hit_operator_03",
+  "speakerProfileId": "dusty",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Nice. Right in the face. Great fucking rigging.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_prop_hit_operator_04",
+  "speakerProfileId": "dusty",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "repeat": true
+  },
+  "text": "You dropped another one. On me. Again. Asshole.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_prop_hit_operator_05",
+  "speakerProfileId": "dusty",
+  "trigger": "PROP_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ownLimb": true
+  },
+  "text": "Was that my own {{prop}}? That’s kind of metal.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_prop_hit_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "PROP_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "We don’t throw gear.",
+  "weight": 1,
+  "replyTag": "gear"
+ },
+ {
+  "id": "dusty_prop_hit_rival_02",
+  "speakerProfileId": "dusty",
+  "trigger": "PROP_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve been hit by whole drum kits, you lightweight fuck.",
+  "weight": 1,
+  "replyTag": "drums"
+ },
+ {
+  "id": "dusty_prop_hit_self_01",
+  "speakerProfileId": "dusty",
+  "trigger": "PROP_HIT",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I walked into that. Literally.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_prop_hit_room_01",
+  "speakerProfileId": "dusty",
+  "trigger": "PROP_HIT",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Nobody secured anything in here. Amateur hour.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_ledge_fall_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "And that’s why we tape the edge of the stage.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_ledge_fall_operator_02",
+  "speakerProfileId": "dusty",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Ow. Fuck. Nobody caught me. Typical crowd.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_ledge_fall_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You just pushed crew off a riser. Union’s gonna love that.",
+  "weight": 1,
+  "replyTag": "union"
+ },
+ {
+  "id": "dusty_ledge_fall_self_01",
+  "speakerProfileId": "dusty",
+  "trigger": "LEDGE_FALL",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Trust fall. Didn’t work.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_attack_whiff_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You’re early. Wait for the beat.",
+  "weight": 1,
+  "replyTag": "whiff"
+ },
+ {
+  "id": "dusty_attack_whiff_rival_02",
+  "speakerProfileId": "dusty",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Was that at me? Shit, I’d have ducked.",
+  "weight": 1,
+  "replyTag": "whiff"
+ },
+ {
+  "id": "dusty_attack_whiff_self_01",
+  "speakerProfileId": "dusty",
+  "trigger": "ATTACK_WHIFF",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Line check. Just a line check.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_taunt_heard_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Cool story. Needs a drummer.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_taunt_heard_rival_02",
+  "speakerProfileId": "dusty",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Can we turn that down in the monitors?",
+  "weight": 1
+ },
+ {
+  "id": "dusty_taunt_heard_rival_03",
+  "speakerProfileId": "dusty",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve heard feedback with more to say, dickhead.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_taunt_heard_rival_04",
+  "speakerProfileId": "dusty",
+  "trigger": "TAUNT_HEARD",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Yeah, I’m gonna mute that channel.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_fight_won_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalKnown": true
+  },
+  "text": "Thank you. {{rival}} will not be back.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_fight_won_rival_02",
+  "speakerProfileId": "dusty",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "And that’s load-out.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_fight_won_rival_03",
+  "speakerProfileId": "dusty",
+  "trigger": "FIGHT_WON",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Lights out. Get some fucking rest.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_fight_won_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "FIGHT_WON",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Done. Where’s catering?",
+  "weight": 1
+ },
+ {
+  "id": "dusty_ko_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "KO",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "You cut the power mid-song. Rude.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_ko_operator_02",
+  "speakerProfileId": "dusty",
+  "trigger": "KO",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "I had that, {{operator}}. I fucking had that.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_ko_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "KO",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "And now they’re a speed bump.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_death_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "DEATH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "Yeah, that one’s not getting up. I’ll get the big case.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_death_operator_02",
+  "speakerProfileId": "dusty",
+  "trigger": "DEATH",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "You killed somebody. That is so much fucking paperwork.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_death_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "DEATH",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Final tour. No refunds.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_fight_interrupted_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "FIGHT_INTERRUPTED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Oh, we’re stopping? I just warmed up.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_fight_interrupted_operator_02",
+  "speakerProfileId": "dusty",
+  "trigger": "FIGHT_INTERRUPTED",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Is there a schedule, or are you just fucking around?",
+  "weight": 1
+ },
+ {
+  "id": "dusty_body_hit_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "BODY_HIT",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "byOperator": true
+  },
+  "text": "I’m not a crash mat, {{operator}}.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_body_hit_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "BODY_HIT",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Crowd surfing goes the other way.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_knockdown_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "KNOCKDOWN",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Good one. I’ll be down here.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_knockdown_self_01",
+  "speakerProfileId": "dusty",
+  "trigger": "KNOCKDOWN",
+  "targetKind": "self",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Taking five.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_idle_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "IDLE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "So what are we waiting for? Not complaining.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_idle_operator_02",
+  "speakerProfileId": "dusty",
+  "trigger": "IDLE",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I once waited nine hours for a tambourine. This is worse, dude. Shit.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_idle_room_01",
+  "speakerProfileId": "dusty",
+  "trigger": "IDLE",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Acoustics in here are terrible. Good for screaming, though.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_neutral_room_01",
+  "speakerProfileId": "dusty",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Huh.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_neutral_room_02",
+  "speakerProfileId": "dusty",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Well, that happened.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_neutral_room_03",
+  "speakerProfileId": "dusty",
+  "trigger": "NEUTRAL",
+  "targetKind": "room",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve seen worse. In Cleveland.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_chatter_rival_01",
+  "speakerProfileId": "dusty",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You’re hitting a little flat.",
+  "weight": 1,
+  "replyTag": "flat"
+ },
+ {
+  "id": "dusty_chatter_rival_02",
+  "speakerProfileId": "dusty",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "I’ve been hurt worse by a folding chair. On purpose. By a friend.",
+  "weight": 1,
+  "replyTag": "chair"
+ },
+ {
+  "id": "dusty_chatter_rival_03",
+  "speakerProfileId": "dusty",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ahead": true
+  },
+  "text": "Wanna sit down? You look like you wanna sit down.",
+  "weight": 2,
+  "replyTag": "sit"
+ },
+ {
+  "id": "dusty_chatter_rival_04",
+  "speakerProfileId": "dusty",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "ahead": true
+  },
+  "text": "This is the slow part, where I kick your ass.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_chatter_rival_05",
+  "speakerProfileId": "dusty",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "behind": true
+  },
+  "text": "Okay, that one I felt.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_chatter_rival_06",
+  "speakerProfileId": "dusty",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "irritated",
+  "intensity": "high",
+  "prerequisites": {
+   "speakerAlive": true,
+   "behind": true
+  },
+  "text": "Keep that up and I’ll coil you like a fucking cable.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_chatter_rival_07",
+  "speakerProfileId": "dusty",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "Foul. That’s a foul. I’m also the referee.",
+  "weight": 1
+ },
+ {
+  "id": "dusty_chatter_rival_08",
+  "speakerProfileId": "dusty",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "vic"
+  },
+  "text": "Vic. I’ve worked your shows. I’m so sorry for both of us.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_chatter_rival_09",
+  "speakerProfileId": "dusty",
+  "trigger": "CHATTER",
+  "targetKind": "rival",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true,
+   "rivalProfile": "len"
+  },
+  "text": "Len, you still owe me a socket set.",
+  "weight": 2
+ },
+ {
+  "id": "dusty_chatter_operator_01",
+  "speakerProfileId": "dusty",
+  "trigger": "CHATTER",
+  "targetKind": "operator",
+  "angerBand": "any",
+  "intensity": "medium",
+  "prerequisites": {
+   "speakerAlive": true
+  },
+  "text": "You could turn the lights down. Set a mood.",
+  "weight": 1
+ }
+]

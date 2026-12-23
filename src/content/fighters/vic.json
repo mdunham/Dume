@@ -29,7 +29,8 @@
       "residency"
     ],
     "pitch": 1.12,
-    "rate": 1.1
+    "rate": 1.1,
+    "scream": "low"
   },
   "shape": {
     "height": 1.86,

@@ -1,5 +1,5 @@
 // Cuts the gore sounds out of the original recordings and packs them into one file. Usage: node scripts/build-audio.mjs <folder of originals named by Freesound id>
-// Every original is Creative Commons Zero. Sources are listed in docs/audio-sources.md.
+// Everything is Creative Commons Zero except the men screaming (900000 to 900007, the eight files of the "Aargh! Male Screams" pack), which is CC BY 3.0. Sources are listed in docs/audio-sources.md.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -20,6 +20,8 @@ const CUTS = {
   bark: [-11, [424947, 19.46, 0.18], [424947, 30.86, 0.16], [424947, 35.36, 0.2], [424947, 36.04, 0.16], [479633, 8.8, 0.46], [479633, 27.94, 0.5]],
   growl: [-15, [424947, 14.82, 0.78], [424947, 17.32, 0.78], [341090, 4.02, 0.66]],
   yelp: [-12, [452180, 0.76, 0.36], [825629, 7.05, 0.28], [825629, 31.0, 0.2]],
+  screamLow: [-10, [900000, 0, 0.8], [900001, 0, 0.6], [900002, 0, 0.68], [900003, 0, 0.8], [900004, 0, 0.88], [900005, 0, 1.03], [900006, 0, 1.2], [900007, 0, 0.8]],
+  screamHigh: [-12, [384213, 0.67, 0.5], [384213, 1.93, 1.2], [384213, 3.93, 0.68], [384213, 10.93, 1.2], [384213, 17.53, 0.56], [384213, 26.68, 0.85]],
   gush: [-14, [654101, 0.08, 0.28], [654101, 1.53, 0.55], [654101, 3.25, 0.4], [654101, 4.97, 0.42]],
 };
 const cache = new Map(), pcm = (id) => { if (!cache.has(id)) { const b = execFileSync('ffmpeg', ['-v', 'fatal', '-i', join(raw, `${id}.mp3`), '-af', 'highpass=f=38', '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], { maxBuffer: 1e9 }); cache.set(id, new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length))); } return cache.get(id); };

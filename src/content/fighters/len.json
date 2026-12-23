@@ -29,7 +29,8 @@
       "scrap"
     ],
     "pitch": 0.78,
-    "rate": 0.85
+    "rate": 0.85,
+    "scream": "low"
   },
   "shape": {
     "height": 1.7,

@@ -69,6 +69,41 @@ export class Sound {
     }
   }
   click() { if (this.ctx?.state === 'running' && this.on) this.tone(700, 480, 0.06, 0.04, 'triangle'); }
+  private howl: { who: string; g: GainNode; until: number } | null = null;
+  /** A real scream. One at a time each, and it gives way when they find the words. */
+  scream(who: string, kind: 'low' | 'high', vol: number, pan: number, pitch = 1) {
+    const c = this.ctx; if (!c || !this.wet || c.state !== 'running' || !this.on || (this.howl && this.howl.until > c.currentTime + (this.howl.who === who ? -1.5 : 0.3))) return;
+    const name: Sfx = kind === 'high' ? 'screamHigh' : 'screamLow', all = SFX[name]; let i = Math.floor(Math.random() * all.length); if (i === this.lastTake[name]) i = (i + 1) % all.length; this.lastTake[name] = i; const [at, len] = all[i]!;
+    const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), r = this.rate * pitch * (0.95 + Math.random() * 0.1); s.buffer = this.wet; s.playbackRate.value = r; g.gain.value = vol; p.pan.value = Math.max(-1, Math.min(1, pan)); s.connect(g).connect(p).connect(this.out); s.start(c.currentTime + 0.04, Math.max(0, at + this.shift), len); s.onended = () => { s.disconnect(); g.disconnect(); p.disconnect(); };
+    this.howl = { who, g, until: c.currentTime + len / r }; this.played[name] = (this.played[name] ?? 0) + 1;
+  }
+  private tapes = new Map<string, ArrayBuffer | 'loading'>(); private takes = new Map<string, Promise<AudioBuffer | null>>(); private turn = 0; spoke = 0;
+  /** Fetch a fighter's recordings. Safe to call as often as you like. */
+  async cast(id: string, url: string) {
+    if (this.tapes.has(id)) return; this.tapes.set(id, 'loading');
+    try { const r = await fetch(url); if (!r.ok) throw new Error(String(r.status)); this.tapes.set(id, await r.arrayBuffer()); } catch { this.tapes.delete(id); }
+  }
+  hasTape(id: string) { return this.tapes.get(id) instanceof ArrayBuffer; }
+  /** Unpack one line. Kept for a while, because the same few lines tend to come round again. */
+  private take(id: string, clip: string, at: [number, number, number]): Promise<AudioBuffer | null> {
+    const k = `${id}:${clip}`, old = this.takes.get(k); if (old) return old; const t = this.tapes.get(id); if (!(t instanceof ArrayBuffer)) return Promise.resolve(null);
+    const p = new Promise<AudioBuffer | null>((ok) => { const d = this.ctx!.decodeAudioData(t.slice(at[0], at[0] + at[1]), ok, () => ok(null)) as Promise<AudioBuffer> | undefined; d?.catch(() => ok(null)); });
+    this.takes.set(k, p); if (this.takes.size > 40) this.takes.delete(this.takes.keys().next().value!); return p;
+  }
+  /** Say a caption out loud: the recording if it's here, a mumble if it isn't. */
+  voice(c: Caption, at: [number, number, number] | undefined, pan: number, pitch: number, rate: number) {
+    const turn = ++this.turn; this.babble?.stop(); this.babble = null; if (!this.ctx || this.ctx.state !== 'running' || !this.on || c.cut) return;
+    if (!at || !this.hasTape(c.profileId)) { this.speak(c, pitch, rate); return; }
+    const x = this.ctx, t0 = x.currentTime;
+    void this.take(c.profileId, c.clip, at).then((b) => {
+      if (turn !== this.turn || !this.on) return; if (!b) { this.speak(c, pitch, rate); return; }
+      const s = x.createBufferSource(), g = x.createGain(), p = x.createStereoPanner(), r = this.rate < 1 ? 0.72 : 1; s.buffer = b; s.playbackRate.value = r; g.gain.value = c.priority >= 7 ? 1.55 : 1.3; p.pan.value = Math.max(-0.6, Math.min(0.6, pan * 0.6)); s.connect(g).connect(p).connect(this.out);
+      const from = Math.max(x.currentTime, t0 + c.lead); if (this.howl?.who === c.speaker && this.howl.until > from) this.howl.g.gain.setTargetAtTime(0, from, 0.04);
+      // The decoder leaves a few hundredths of silence in front. Start past most of it.
+      s.start(from, 0.03); this.last = from + b.duration / r; this.spoke++;
+      const stop = () => { try { g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(0, x.currentTime, 0.012); s.stop(x.currentTime + 0.06); } catch { /* ended */ } }; this.babble = { stop }; s.onended = () => { s.disconnect(); g.disconnect(); p.disconnect(); };
+    });
+  }
   /** Mumbled speech: pitched syllables in time with the caption, cut dead when the line is cut. */
   speak(c: Caption, pitch: number, rate: number) {
     this.babble?.stop(); this.babble = null; if (!this.ctx || this.ctx.state !== 'running' || !this.on || c.cut) return;
@@ -78,6 +113,6 @@ export class Sound {
     for (let i = 0; i < syl; i++) { const f = base * shout * (0.88 + r() * 0.34) * (i === syl - 1 ? 0.8 : 1), d = (0.075 + r() * 0.075) / rate; o.frequency.setTargetAtTime(f, t, 0.012); o2.frequency.setTargetAtTime(f * 0.5, t, 0.012); f1.frequency.setTargetAtTime(420 + r() * 1300, t, 0.02); g.gain.setTargetAtTime(0.19 * shout, t, 0.01); g.gain.setTargetAtTime(0.015, t + d * 0.7, 0.014); t += d + (r() > 0.84 ? 0.09 : 0); }
     g.gain.setTargetAtTime(0, t, 0.02); o.start(); o2.start(); o.stop(t + 0.2); o2.stop(t + 0.2); this.last = t; const stop = () => { try { g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(0, x.currentTime, 0.01); o.stop(x.currentTime + 0.06); o2.stop(x.currentTime + 0.06); } catch { /* ended */ } }; this.babble = { stop };
   }
-  hush() { this.babble?.stop(); this.babble = null; }
+  hush() { this.turn++; this.babble?.stop(); this.babble = null; }
   get speakingUntil() { return this.last; }
 }

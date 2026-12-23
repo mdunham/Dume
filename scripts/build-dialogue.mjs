@@ -3,7 +3,7 @@ import * as src from './dialogue-source.mjs';
 const REQUIRED = ['FIGHT_ASSIGNED', 'GRAB_REPEATED', 'PROP_HIT', 'LEDGE_FALL', 'ATTACK_WHIFF', 'TAUNT_HEARD', 'LIMB_LOST', 'INJURED_RECOVERY', 'FIGHT_WON', 'KO', 'DEATH'];
 const errors = [], seen = new Map();
 mkdirSync('src/content/dialogue', { recursive: true });
-for (const speaker of ['mara', 'vic', 'len']) {
+for (const speaker of ['mara', 'vic', 'len', 'boone', 'dusty', 'roz']) {
   const count = {}, out = src[speaker].map(([trigger, targetKind, angerBand, i, text, pre = {}, x = {}]) => {
     const key = `${speaker}_${trigger.toLowerCase()}_${targetKind}`; count[key] = (count[key] ?? 0) + 1;
     const need = {}; // placeholders are only legal when the record guarantees the binding

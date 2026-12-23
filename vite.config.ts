@@ -10,7 +10,7 @@ function offline(): Plugin {
     // The texture transcoder is built from our own origin; players only need it cached if an asset is actually compressed that way.
     const ktx = walk(out).some((f) => f.endsWith('.glb') && readFileSync(f).includes('KHR_texture_basisu')), skip = (u: string) => u.endsWith('.map') || u.endsWith('.woff') || (!ktx && /basis_transcoder|KTX2Loader/.test(u));
     const files = walk(out).map((f) => ({ url: '/' + relative(out, f).replaceAll('\\', '/'), f })).filter((x) => !/^\/(sw\.js|\.htaccess|third-party-notices\.txt)$/.test(x.url) && !skip(x.url));
-    const extra = files.filter((x) => /closeup/.test(x.url)), core = files.filter((x) => !extra.includes(x)), hash = createHash('sha256'); for (const x of files) hash.update(x.url).update(readFileSync(x.f)); const src = readFileSync('src/app/sw.js', 'utf8'); hash.update(src);
+    const extra = files.filter((x) => /closeup|voice-/.test(x.url)).sort((a, b) => Number(/closeup/.test(a.url)) - Number(/closeup/.test(b.url))), core = files.filter((x) => !extra.includes(x)), hash = createHash('sha256'); for (const x of files) hash.update(x.url).update(readFileSync(x.f)); const src = readFileSync('src/app/sw.js', 'utf8'); hash.update(src);
     writeFileSync(join(out, 'sw.js'), src.replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__CORE__', JSON.stringify(core.map((x) => (x.url === '/index.html' ? '/' : x.url)))).replace('__EXTRA__', JSON.stringify(extra.map((x) => x.url))));
   } };
 }

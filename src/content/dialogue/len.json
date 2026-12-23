@@ -7,10 +7,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Righty tighty, {{rival}}. Then a tap to seat it.",
+  "text": "Righty tighty. Then a tap to seat it.",
   "weight": 1
  },
  {
@@ -74,10 +73,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "That doesn’t come off, {{rival}}. Well. It’s not meant to.",
+  "text": "That doesn’t come off. Well. It’s not meant to.",
   "weight": 1
  },
  {
@@ -114,10 +112,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Wrong tool, {{rival}}. You want a bradawl for that.",
+  "text": "Wrong tool. You want a bradawl for that.",
   "weight": 1
  },
  {
@@ -168,10 +165,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Ta, {{rival}}. I’d been looking for this.",
+  "text": "Ta. I’d been looking for this.",
   "weight": 1
  },
  {
@@ -234,10 +230,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Yours, is it, {{rival}}? It’s got your eyes. And your breath.",
+  "text": "Yours, is it? It’s got your eyes. And your breath.",
   "weight": 1
  },
  {
@@ -287,10 +282,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Your dog’s got a loose jaw, {{rival}}. Not loose enough.",
+  "text": "Your dog’s got a loose jaw. Not loose enough.",
   "weight": 1
  },
  {
@@ -316,10 +310,9 @@
   "intensity": "high",
   "prerequisites": {
    "speakerAlive": true,
-   "rivalKnown": true,
    "source": "rip"
   },
-  "text": "You’ve had my {{limb}} off, {{rival}}. Clean off, you thieving git.",
+  "text": "You’ve had my {{limb}} off. Clean off, you thieving git.",
   "weight": 2
  },
  {
@@ -659,10 +652,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "You throw like you’re returning it to the shop, {{rival}}.",
+  "text": "You throw like you’re returning it to the shop.",
   "weight": 1,
   "replyTag": "throw"
  },
@@ -766,10 +758,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Shoved off a shelf. Like clearance stock. Nice, {{rival}}.",
+  "text": "Shoved off a shelf. Like clearance stock. Nice.",
   "weight": 1,
   "replyTag": "shelf"
  },
@@ -807,10 +798,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "Your timing belt’s gone, {{rival}}.",
+  "text": "Your timing belt’s gone.",
   "weight": 1,
   "replyTag": "whiff"
  },
@@ -876,10 +866,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "I’ve got seized bolts that talk less than you, {{rival}}.",
+  "text": "I’ve got seized bolts that talk less than you.",
   "weight": 1
  },
  {
@@ -1047,10 +1036,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "I’ll want that back, {{rival}}. With the bolts.",
+  "text": "I’ll want that back. With the bolts.",
   "weight": 1
  },
  {
@@ -1333,10 +1321,9 @@
   "angerBand": "any",
   "intensity": "medium",
   "prerequisites": {
-   "speakerAlive": true,
-   "rivalKnown": true
+   "speakerAlive": true
   },
-  "text": "You’re heavier than you look, {{rival}}. And you look heavy.",
+  "text": "You’re heavier than you look. And you look heavy.",
   "weight": 1
  },
  {

@@ -1,8 +1,9 @@
 // The match loop and everything the operator can do. The HUD, keyboard and pointer all go through here.
 import { BANKS } from '../content/banks.ts';
 import { ROSTER, profileById } from '../content/profiles.ts';
+import voices from '../content/voices.json' with { type: 'json' };
 import type { FighterProfile } from '../content/schema.ts';
-import { Director } from '../dialogue/director.ts';
+import { Director, type VoiceTable } from '../dialogue/director.ts';
 import type { Stage } from '../render/stage.ts';
 import { OPERATOR, type SimEvent, WORLD } from '../sim/events.ts';
 import type { Npc, Press } from '../sim/npc.ts';
@@ -13,6 +14,7 @@ import { Hud } from '../ui/hud.ts';
 import { type Hit, Input, type Tool } from '../ui/input.ts';
 import { saveSettings, type Settings } from './settings.ts';
 
+const VOICES = voices as unknown as VoiceTable, voiceUrl = (id: string) => `${import.meta.env.BASE_URL}assets/audio/voice-${id}.mp3`;
 const MOVE_KEYS = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']);
 const HINTS = ['Press Fight', 'Now drag one of them away', 'Do it again. They keep count', 'Drop a crate on someone who can see it coming'];
 /** Saw travel, in screen pixels, for one stroke and for a whole joint. */
@@ -25,9 +27,9 @@ export class Game {
   perf = { step: [] as number[], frame: [] as number[], cpu: [] as number[], ticks: 0, dropped: 0 };
 
   constructor(canvas: HTMLElement, hudEl: HTMLElement, tags: HTMLElement, stage: Stage, sound: Sound, s: Settings) {
-    this.stage = stage; this.sound = sound; this.s = s; this.sim = new Sim(this.seed()); this.dir = new Director(this.sim, BANKS, { nickname: s.nickname, intensity: s.roast });
+    this.stage = stage; this.sound = sound; this.s = s; this.sim = new Sim(this.seed()); this.dir = new Director(this.sim, BANKS, { nickname: s.nickname, intensity: s.roast }, VOICES);
     const hear = this.sim.onEvent!; this.sim.onEvent = (e) => { hear(e); this.heard(e); };
-    this.dir.onCaption = (c) => { const v = profileById(c.profileId).voice; this.sound.speak(c, v.pitch, v.rate); };
+    this.dir.onCaption = (c) => { const v = profileById(c.profileId).voice; const at = this.sim.npc(c.speaker)?.rag.pos('head'); this.sound.voice(c, VOICES[c.profileId]?.[c.clip], at ? this.pan(at) : 0, v.pitch, v.rate); };
     this.input = new Input(canvas, stage, this.sim, { punch: (b) => this.press(b === 2 ? 'heavy' : 'punch'), tap: this.tap, grabbed: (n) => { if (n) { this.pick(n.id); this.next(1); } }, released: () => {}, sawed: this.sawed });
     stage.onWet = (k, at, power) => { const pan = this.pan(at), v = Math.min(1, power); if (k === 'drop') sound.play('drip', { vol: 0.2 + v * 0.35, pan, gap: 0.075, rate: 0.72 + Math.random() * 0.3 }); else if (k === 'pulse') sound.play('gush', { vol: 0.18 + v * 0.4, pan, gap: 0.12 }); else if (k === 'splat') sound.play('squelch', { vol: 0.25 + v * 0.65, pan, gap: 0.05 }); else if (k === 'bark') sound.dog(Math.random() < 0.35 ? 'snarl' : Math.random() < 0.25 ? 'growl' : 'bark', v, pan); else if (k === 'yelp') sound.dog('yelp', v, pan); else if (k === 'chew') { sound.dog('snarl', 0.9, pan); sound.play('squeeze', { vol: 0.7, pan, gap: 0.1 }); sound.play('tear', { vol: 0.45, pan, gap: 0.5, delay: 0.08 }); } else if (k === 'stab') { sound.play('squelch', { vol: 1, pan, rate: 1.25 }); sound.play('tear', { vol: 0.5, pan, rate: 1.3 }); sound.play('gush', { vol: 0.7, pan, delay: 0.16 }); } else sound.play('squeeze', { vol: 0.25 + v * 0.5, pan, gap: 0.17, wide: v > 0.7 }); };
     this.hud = new Hud(hudEl, tags, { spawn: this.spawn, fight: this.fight, drop: this.drop, dog: this.dog, drive: () => this.drive(), next: this.nextFighter, release: () => this.drive(null), press: this.press, stick: (x, y) => { this.stick.x = x; this.stick.y = y; }, tool: this.setTool, pause: this.togglePause, slow: this.toggleSlow, step: this.stepOnce, reset: () => this.reset(), sound: this.toggleSound, fullscreen: this.fullscreen, ko: () => this.act((n) => this.sim.knockOut(n)), kill: () => this.act((n) => this.sim.kill(n)), remove: () => this.act((n) => { this.input.cancelAll(); this.sim.remove(n); this.picked = this.picked.filter((x) => x !== n.id); }), setting: this.setting, any: () => { this.sound.unlock(); this.sound.click(); } }, s);
@@ -58,12 +60,19 @@ export class Game {
     if (c.px >= c.strokes * SAW_STROKE) { c.strokes++; const at = n.rag.point(j.spec.parent, j.a1), pan = this.pan(at), deep = c.px / SAW_CUT; this.stage.sawStroke(n, seam, at, deep); this.sound.play('saw', { vol: 0.75, pan, rate: 1.25 - deep * 0.3 }); this.sound.play(c.strokes % 2 ? 'squelch' : 'squeeze', { vol: 0.35 + deep * 0.4, pan: -pan * 0.5, delay: 0.05 }); if (deep > 0.35) this.sound.play('crunch', { vol: 0.25 + deep * 0.4, pan, delay: 0.1, rate: 0.8 }); }
     if (c.px < SAW_CUT) return false; this.cuts.delete(k); this.sim.detach(n, seam); return true;
   };
-  private heard(e: SimEvent) { if (e.type === 'COMBO') this.hud.combo(e.data.name || 'Combo', e.data.count ?? 3); const at = e.data.pos ?? this.sim.npc(e.victim)?.rag.pos('chest'); this.sound.event(e, at ? this.pan(at) : 0); if (e.type === 'KO' || e.type === 'DEATH') { if (this.dir.current === null) this.sound.hush(); } if (e.type === 'PROP_HIT' && e.instigator === OPERATOR) this.next(3); if (e.type === 'GRAB_REPEATED') this.next(2); }
+  private heard(e: SimEvent) { if (e.type === 'COMBO') this.hud.combo(e.data.name || 'Combo', e.data.count ?? 3); const at = e.data.pos ?? this.sim.npc(e.victim)?.rag.pos('chest'); const side = at ? this.pan(at) : 0; this.sound.event(e, side); this.howl(e, side); if (e.type === 'KO' || e.type === 'DEATH') { if (this.dir.current === null) this.sound.hush(); } if (e.type === 'PROP_HIT' && e.instigator === OPERATOR) this.next(3); if (e.type === 'GRAB_REPEATED') this.next(2); }
+  /** Losing a limb, dying awake, getting stabbed, bitten or thrown off something is worth a scream. */
+  private howl(e: SimEvent, pan: number) {
+    const vol = ({ LIMB_LOST: 0.95, DEATH: 0.85, STABBED: 0.75, DOG_BITE: 0.7, LEDGE_FALL: 0.6 } as Record<string, number>)[e.type], n = vol && this.sim.npc(e.victim); if (!n || n.state === 'ko' || (e.type !== 'DEATH' && !n.conscious)) return;
+    const v = n.profile.voice; this.sound.scream(n.id, v.scream, vol, pan, v.scream === 'high' ? 1 : 0.7 + v.pitch * 0.32);
+  }
+  /** Whoever is on the floor first, then everyone else, one file at a time so play stays smooth. */
+  private async cast() { for (const id of new Set([...this.sim.npcs.map((n) => n.profile.id), ...ROSTER.map((p) => p.id)])) await this.sound.cast(id, voiceUrl(id)); }
   /** First-run hints move on when the player has done the thing. */
   private next(done: number) { if (this.hint < 0 || done < this.hint) return; this.hint = done + 1; this.hintT = 0; if (this.hint >= HINTS.length) { this.hint = -1; this.s.seenHints = true; saveSettings(this.s); } }
 
-  begin() { this.running = true; this.input.enabled = true; if (!this.s.seenHints) this.hint = 0; }
-  spawn = (p: FighterProfile) => { const n = this.sim.spawn(p); if (n) this.pick(n.id); };
+  begin() { this.running = true; this.input.enabled = true; void this.cast(); if (!this.s.seenHints) this.hint = 0; }
+  spawn = (p: FighterProfile) => { const n = this.sim.spawn(p); void this.sound.cast(p.id, voiceUrl(p.id)); if (n) this.pick(n.id); };
   /** What the big button will do right now. It always does something. */
   plan(): { label: string; sub: string; stop: boolean; run: () => void } {
     const [a0, b0] = this.picked.map((id) => this.sim.npc(id)), up = this.sim.npcs.filter((n) => n.conscious), names = (x: Npc, y: Npc) => `${x.name} v ${y.name}`;
@@ -108,7 +117,7 @@ export class Game {
       if (!this.running || this.hud.modal || e.ctrlKey || e.metaKey || e.altKey || e.repeat || (e.target as HTMLElement)?.matches?.('input,select')) return;
       if (this.input.driving) { const k = e.key.toLowerCase(), hit: Record<string, () => void> = { j: () => this.press('punch'), k: () => this.press('heavy'), q: () => this.press('kick'), e: () => this.press('grab'), tab: this.nextFighter, escape: () => this.drive(null), t: () => this.drive(null) }; if (MOVE_KEYS.has(k)) { this.held.add(k); e.preventDefault(); return; } if (hit[k]) { e.preventDefault(); hit[k]!(); return; } }
       const onBtn = (e.target as HTMLElement)?.matches?.('button'); const k = e.key.toLowerCase();
-      if (k === ' ' && onBtn) return; const m: Record<string, () => void> = { ' ': this.togglePause, f: this.fight, s: this.toggleSlow, '.': this.stepOnce, r: () => this.reset(), g: () => this.setTool('grab'), l: () => this.setTool('look'), x: () => this.setTool('saw'), c: () => this.drop('crate'), v: () => this.drop('can'), n: () => this.drop('knife'), b: this.dog, t: () => this.drive(this.picked[0] ?? this.sim.npcs.find((n) => n.conscious)?.id ?? null), m: this.toggleSound, escape: () => (this.picked = []), 1: () => this.spawn(ROSTER[0]!), 2: () => this.spawn(ROSTER[1]!), 3: () => this.spawn(ROSTER[2]!) };
+      if (k === ' ' && onBtn) return; const m: Record<string, () => void> = { ' ': this.togglePause, f: this.fight, s: this.toggleSlow, '.': this.stepOnce, r: () => this.reset(), g: () => this.setTool('grab'), l: () => this.setTool('look'), x: () => this.setTool('saw'), c: () => this.drop('crate'), v: () => this.drop('can'), n: () => this.drop('knife'), b: this.dog, t: () => this.drive(this.picked[0] ?? this.sim.npcs.find((n) => n.conscious)?.id ?? null), m: this.toggleSound, escape: () => (this.picked = []), ...Object.fromEntries(ROSTER.map((p, i) => [String(i + 1), () => this.spawn(p)])) };
       const f = m[k]; if (f) { e.preventDefault(); this.sound.unlock(); f(); }
     });
     addEventListener('keyup', (e) => this.held.delete(e.key.toLowerCase())); addEventListener('blur', () => { this.held.clear(); this.stick.x = this.stick.y = 0; });

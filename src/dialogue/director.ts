@@ -3,6 +3,7 @@ import { type ActorId, type EventType, OPERATOR, type SimEvent, WORLD } from '..
 import { Rng } from '../sim/math.ts';
 import type { Npc } from '../sim/npc.ts';
 import type { Sim } from '../sim/sim.ts';
+import { spoken, voiceKey } from './spoken.ts';
 
 export type Band = 'any' | 'irritated' | 'angry' | 'furious';
 export type TargetKind = 'operator' | 'rival' | 'self' | 'room';
@@ -11,8 +12,10 @@ export interface Line {
   id: string; speakerProfileId: string; trigger: Trigger; targetKind: TargetKind; angerBand: Band; intensity: 'medium' | 'high';
   prerequisites: Record<string, string | number | boolean>; text: string; weight: number; replyTag?: string; replyTo?: string;
 }
-export interface Caption { key: number; speaker: ActorId; name: string; profileId: string; text: string; targetKind: TargetKind; target: ActorId; lineId: string; trigger: Trigger; start: number; until: number; priority: number; cut: boolean }
+export interface Caption { key: number; speaker: ActorId; name: string; profileId: string; text: string; targetKind: TargetKind; target: ActorId; lineId: string; trigger: Trigger; start: number; until: number; priority: number; cut: boolean; /** Which recording goes with it, and how long to wait before it starts. */ clip: string; lead: number }
 export interface DirectorOptions { nickname: string; intensity: 'medium' | 'high' | 'off' }
+/** Recordings by fighter and clip: byte offset, byte length, seconds. */
+export type VoiceTable = Record<string, Record<string, [number, number, number]>>;
 interface Memory { type: EventType; by: ActorId; t: number }
 interface Request { trigger: Trigger; speaker: ActorId; targetKind: TargetKind; target: ActorId; event: SimEvent | null; expires: number; priority: number; replyTo?: string; repeat: boolean }
 
@@ -31,8 +34,9 @@ export class Director {
   private rng: Rng; private nextIdle = 9; private keys = 0; private nextGrudge = 0; private nextChatter = 0;
   onCaption: ((c: Caption) => void) | null = null;
 
-  constructor(sim: Sim, banks: Record<string, Line[]>, opts: DirectorOptions) {
-    this.sim = sim; this.banks = banks; this.opts = opts; this.rng = new Rng(sim.seed ^ 0x51ed);
+  voices: VoiceTable;
+  constructor(sim: Sim, banks: Record<string, Line[]>, opts: DirectorOptions, voices: VoiceTable = {}) {
+    this.voices = voices; this.sim = sim; this.banks = banks; this.opts = opts; this.rng = new Rng(sim.seed ^ 0x51ed);
     sim.onEvent = (e) => this.hear(e);
   }
   reset() {
@@ -132,11 +136,11 @@ export class Director {
   private facts(q: Request, n: Npc): Record<string, string | number | boolean | undefined> {
     const e = q.event, d = e?.data, about = this.sim.npc(q.trigger === 'KO' || q.trigger === 'DEATH' ? e!.victim : q.targetKind === 'rival' ? q.target : null);
     const prop = e?.type === 'PROP_HIT' ? (e.source === 'limb' ? d?.limb : e.source) : undefined;
-    return { speakerAlive: n.alive, remainingArms: n.arms, remainingLegs: n.legs, lostPartKind: d?.lostPartKind, how: d?.how, ownLimb: !!d?.ownLimb, ahead: !!about && n.stamina > about.stamina + 15, behind: !!about && n.stamina < about.stamina - 15, repeat: q.repeat, onFloor: !n.upright, selfStarted: e?.type === 'FIGHT_ASSIGNED' && e.instigator !== OPERATOR, byOperator: e?.instigator === OPERATOR, rivalKnown: !!about, rivalProfile: about?.profile.id, rivalAlive: about?.alive, source: e?.source, rivalName: about?.name, sameProfile: !!about && about.profile.id === n.profile.id, prop };
+    return { speakerAlive: n.alive, remainingArms: n.arms, remainingLegs: n.legs, lostPartKind: d?.lostPartKind, how: d?.how, ownLimb: !!d?.ownLimb, ahead: !!about && n.stamina > about.stamina + 15, behind: !!about && n.stamina < about.stamina - 15, repeat: q.repeat, onFloor: !n.upright, selfStarted: e?.type === 'FIGHT_ASSIGNED' && e.instigator !== OPERATOR, byOperator: e?.instigator === OPERATOR, rivalKnown: !!about, rivalProfile: about?.profile.id, rivalAlive: about?.alive, source: e?.source, rivalName: about?.name, rivalCalled: about?.profile.displayName, sameProfile: !!about && about.profile.id === n.profile.id, prop };
   }
 
   /** Reject contradictions first, then rank what is left. */
-  select(q: Request): { line: Line; text: string } | null {
+  select(q: Request): { line: Line; text: string; clip: string } | null {
     const n = this.sim.npc(q.speaker); if (!n || !n.conscious) return null;
     const facts = this.facts(q, n), anger = this.angerAt(n.id, q.target), band = Math.max(anger, 0);
     const rested = (l: Line, s: number) => this.sim.time - (this.used.get(`${n.id}:${l.id}`) ?? -999) > s;
@@ -158,7 +162,7 @@ export class Director {
     const line = pool[i]!;
     const bind: Record<string, string | undefined> = { operator: this.opts.nickname || 'boss', rival: facts.rivalName as string | undefined, prop: facts.prop as string | undefined, limb: facts.lostPartKind as string | undefined };
     let missing = false; const text = line.text.replace(/\{\{(\w+)\}\}/g, (_, k: string) => { const v = bind[k]; if (!v) missing = true; return v ?? ''; });
-    return missing ? null : { line, text: text.charAt(0).toUpperCase() + text.slice(1) };
+    return missing ? null : { line, text: text.charAt(0).toUpperCase() + text.slice(1), clip: voiceKey(spoken(line.text, { rival: facts.rivalCalled as string | undefined, prop: bind.prop, limb: bind.limb })) };
   }
 
   update(dt: number) {
@@ -187,12 +191,13 @@ export class Director {
       if (q.priority < 8 && !reply && t - (this.lastBy.get(q.speaker) ?? -99) < (urgent ? TUNING.urgentSpeakerGap : TUNING.speakerGap)) continue;
       this.queue.splice(this.queue.indexOf(q), 1);
       const s = this.select(q); if (!s) continue;
-      this.say(q, s.line, s.text); return;
+      this.say(q, s.line, s.text, s.clip); return;
     }
   }
-  private say(q: Request, line: Line, text: string) {
-    const n = this.sim.npc(q.speaker)!, t = this.sim.time;
-    const c: Caption = { key: ++this.keys, speaker: n.id, name: n.name, profileId: n.profile.id, text, targetKind: line.targetKind, target: q.target, lineId: line.id, trigger: line.trigger, start: t, until: t + 1.3 + text.length * 0.042, priority: q.priority, cut: false };
+  private say(q: Request, line: Line, text: string, clip: string) {
+    // A scream comes first. The caption stays up for as long as the line takes to say.
+    const n = this.sim.npc(q.speaker)!, t = this.sim.time, lead = line.trigger === 'LIMB_LOST' ? 0.6 : line.trigger === 'STABBED' || line.trigger === 'DOG_BITE' ? 0.45 : 0, len = this.voices[n.profile.id]?.[clip]?.[2] ?? 0;
+    const c: Caption = { key: ++this.keys, speaker: n.id, name: n.name, profileId: n.profile.id, text, targetKind: line.targetKind, target: q.target, lineId: line.id, trigger: line.trigger, start: t, until: t + lead + Math.max(1.3 + text.length * 0.042, len + 0.2), priority: q.priority, cut: false, clip, lead };
     this.current = c; this.history.push(c); if (this.history.length > 60) this.history.shift();
     this.lastBy.set(n.id, t); this.used.set(`${n.id}:${line.id}`, t);
     this.onCaption?.(c);
