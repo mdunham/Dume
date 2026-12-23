@@ -1,0 +1,58 @@
+solver { outer: 4, inner: 4 }
+
+One fighter standing, 10 s
+  drift mm   p50 0.69  p95 1.28  max 1.41  frames>20mm 0/600
+  joint err° p50 2.2  p95 14.0   hinge overshoot max 0.4°
+  peak speed 1.1 m/s, 6.9 rad/s   step ms p50 0.57 p95 3.31 max 490.49
+  states idle 100% | events {} | rescues 0
+    Mara idle pelvis 0.96 / 0.95 stam 100
+
+Three fighters standing, 10 s
+  drift mm   p50 0.70  p95 1.29  max 2.04  frames>20mm 0/1800
+  joint err° p50 2.7  p95 15.7   hinge overshoot max 0.4°
+  peak speed 2.0 m/s, 7.6 rad/s   step ms p50 1.18 p95 2.98 max 21.76
+  states idle 100% | events {} | rescues 0
+    Mara idle pelvis 0.96 / 0.95 stam 100
+    Vic idle pelvis 1.03 / 1.01 stam 100
+    Len idle pelvis 0.89 / 0.92 stam 100
+
+Shoves: 60 N·s every 3 s
+  drift mm   p50 0.68  p95 1.28  max 1.41  frames>20mm 0/900
+  joint err° p50 3.8  p95 14.3   hinge overshoot max 0.2°
+  peak speed 3.6 m/s, 7.6 rad/s   step ms p50 0.47 p95 0.86 max 52.55
+  states idle 88%, stagger 12% | events {} | rescues 0
+    Mara idle pelvis 0.94 / 0.95 stam 100
+
+Mara v Vic, 40 s
+  drift mm   p50 0.89  p95 2.20  max 50.56  frames>20mm 4/4800
+  joint err° p50 5.9  p95 24.4   hinge overshoot max 20.8°
+  peak speed 12.6 m/s, 45.0 rad/s   step ms p50 0.84 p95 1.48 max 49.05
+  states approach 26%, windup 14%, strike 9%, stagger 10%, recover 13%, down 2%, getup 4%, ko 11%, celebrate 3%, idle 8% | events {"HIT":20,"KNOCKDOWN":2,"BODY_HIT":1,"RECOVERED":2,"ATTACK_WHIFF":6,"KO":1,"FIGHT_WON":1} | rescues 0
+    Mara down pelvis 0.11 / 0.95 stam 42
+    Vic idle pelvis 1.01 / 1.01 stam 56
+solver { outer: 4, inner: 4 }
+
+Two fights with eight prop drops, 40 s
+  drift mm   p50 0.83  p95 2.68  max 60.38  frames>20mm 3/9600
+  joint err° p50 3.6  p95 24.3   hinge overshoot max 22.5°
+  peak speed 15.0 m/s, 45.0 rad/s   step ms p50 1.75 p95 4.18 max 375.08
+  states approach 13%, windup 9%, strike 5%, stagger 9%, recover 7%, down 2%, getup 4%, ko 17%, celebrate 3%, idle 30% | events {"HIT":30,"PROP_HIT":11,"KNOCKDOWN":3,"BODY_HIT":3,"RECOVERED":5,"ATTACK_WHIFF":2,"KO":3,"FIGHT_WON":2} | rescues 0
+    Mara idle pelvis 0.96 / 0.95 stam 56
+    Vic idle pelvis 1.00 / 1.01 stam 58
+    Len idle pelvis 0.89 / 0.92 stam 59
+    Vic 2 idle pelvis 1.03 / 1.01 stam 91
+
+Arm and leg off mid-fight
+  drift mm   p50 1.02  p95 2.05  max 43.14  frames>20mm 2/3000
+  joint err° p50 8.4  p95 34.4   hinge overshoot max 1.9°
+  peak speed 7.6 m/s, 28.8 rad/s   step ms p50 0.80 p95 1.83 max 108.15
+  states approach 33%, windup 9%, strike 7%, stagger 9%, recover 11%, down 2%, crawl 28% | events {"HIT":14,"LIMB_LOST":2,"INJURED_RECOVERY":2,"KNOCKDOWN":1,"ATTACK_WHIFF":6} | rescues 0
+    Len strike pelvis 0.81 / 0.92 stam 60
+    Mara crawl pelvis 0.16 / 0.95 stam 19
+
+Violent grab and throw
+  drift mm   p50 1.09  p95 3.44  max 107.20  frames>20mm 15/900
+  joint err° p50 3.7  p95 16.7   hinge overshoot max 6.0°
+  peak speed 19.6 m/s, 45.0 rad/s   step ms p50 0.33 p95 0.77 max 5.62
+  states idle 9%, held 40%, down 19%, getup 32% | events {"GRABBED":2,"RECOVERED":1,"GRAB_REPEATED":1} | rescues 0
+    Vic getup pelvis 0.47 / 1.01 stam 93
