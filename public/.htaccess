@@ -16,7 +16,10 @@ AddOutputFilterByType DEFLATE text/html text/css text/javascript application/jav
 Header set X-Content-Type-Options "nosniff"
 Header set Referrer-Policy "no-referrer"
 Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
+# In a FilesMatch so that it beats the parent site's rule, which caches every .js for a year. sw.js must never be cached.
+<FilesMatch ".">
 Header set Cache-Control "no-cache"
+</FilesMatch>
 <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css|woff2?|wasm)$">
 Header set Cache-Control "public, max-age=31536000, immutable"
 </FilesMatch>

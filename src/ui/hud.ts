@@ -56,7 +56,9 @@ export class Hud {
     const b = document.createElement('b'); b.textContent = c.name; b.style.color = accent; if (to) { const e = document.createElement('em'); e.textContent = ` to ${to}`; b.append(e); } el.replaceChildren(b, c.text);
   }
   hint(t: string | null) { this.set('hint', t ?? '', () => { const h = this.q('#hint'); h.hidden = !t; h.textContent = t; }); }
-  toast(t: string | null, action = '', f?: () => void) { const el = this.q('#toast'); el.hidden = !t; if (!t) return; el.querySelector('span')!.textContent = t; const b = el.querySelector('button')!; b.hidden = !action; b.textContent = action; b.onclick = () => { el.hidden = true; f?.(); }; }
+  private toastT = 0;
+  /** With no button to press, it clears itself. */
+  toast(t: string | null, action = '', f?: () => void) { const el = this.q('#toast'); el.hidden = !t; clearTimeout(this.toastT); if (t && !action) this.toastT = window.setTimeout(() => (el.hidden = true), 5000); if (!t) return; el.querySelector('span')!.textContent = t; const b = el.querySelector('button')!; b.hidden = !action; b.textContent = action; b.onclick = () => { el.hidden = true; f?.(); }; }
   state(s: { tool: Tool; paused: boolean; slow: boolean; sound: boolean; live: number; cap: number; fight: { label: string; sub: string; stop: boolean }; captions: string }) {
     this.set('tool', s.tool, () => this.root.querySelectorAll('[data-tool]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.tool === s.tool))));
     this.set('pause', `${s.paused}`, () => { const b = this.q('#pause'); b.innerHTML = s.paused ? `${ic('play')}Play` : `${ic('pause')}Pause`; b.setAttribute('aria-pressed', String(s.paused)); });

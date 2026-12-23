@@ -2,7 +2,7 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { FighterProfile } from '../content/schema.ts';
 import type { ActorId, Influence, Source } from './events.ts';
-import { OPERATOR } from './events.ts';
+import { OPERATOR, WORLD } from './events.ts';
 import { add, clamp, dist, flat, len, lerp, mul, norm, qFromTo, qinv, qmirror, qmul, qx, qy, qz, Q_ID, type Q4, rot, smooth, sub, type V3, wrapPi } from './math.ts';
 import { type Move, MOVES } from './moves.ts';
 import { motor, Ragdoll, RAY_GROUND } from './ragdoll.ts';
@@ -36,7 +36,7 @@ export class Npc {
   /** Set on limb loss and cleared by the first successful injured recovery. */
   pendingInjury: { seq: number; by: ActorId; t: number; kind: 'arm' | 'leg'; from: V3 | null } | null = null;
   private feet: Record<Side, Foot>;
-  private strafeDir = 1; private downTime = 1; private crawlPhase = 0; private bad = 0;
+  private strafeDir = 1; private downTime = 1; private crawlPhase = 0; private home: V3 | null = null; private bad = 0;
 
   private sim: Sim;
   constructor(sim: Sim, id: ActorId, name: string, profile: FighterProfile, slot: number, at: V3, yaw: number) {
@@ -92,18 +92,30 @@ export class Npc {
   }
 
   /** Who gets the blame for something that just happened to this fighter without a direct hit. */
-  blame(window = 4): ActorId { return this.influence && this.sim.time - this.influence.t < window ? this.influence.by : this.id; }
+  blame(window = 4): ActorId {
+    if (this.sim.grab?.npc === this) return OPERATOR;
+    if (this.influence && this.sim.time - this.influence.t < window) return this.influence.by;
+    return this.conscious ? this.id : WORLD;
+  }
 
   limbLost(seam: SeamId, by: ActorId, seq: number) {
     const kind = isArmSeam(seam) ? 'arm' : 'leg';
     if (this.grip && !this.armOk(this.grip.side)) this.dropGrip();
-    if (this.move && !this.moveLive(this.move)) { this.move = null; this.moveHit = false; if (this.state === 'windup' || this.state === 'strike') this.set('recover'); }
+    // Whatever was being thrown is over, and a hit from before the cut must not count as recovering from it.
+    this.moveHit = false;
+    if (this.move) { this.move = null; if (this.state === 'windup' || this.state === 'strike') this.set('recover'); }
     if (!this.conscious) return;
     this.hitT = 0; this.stamina = Math.max(12, this.stamina - 18);
     this.influence = { by, source: 'saw', t: this.sim.time };
     this.pendingInjury = { seq, by, t: this.sim.time, kind, from: null };
     if (kind === 'leg') { if (this.upright) this.fall(by, 'saw'); }
     else if (this.upright) { this.balance = Math.min(this.balance, 0.45); this.set('stagger'); }
+  }
+
+  /** Forget the current opponent and anything being done to them. */
+  standDown() {
+    this.rival = null; this.dropGrip(); this.move = null; this.moveHit = false; this.feinting = false;
+    if (this.upright && this.state !== 'stagger' && this.state !== 'celebrate') this.set('idle');
   }
 
   // ---- grip -------------------------------------------------------------------------------------------------------
@@ -210,6 +222,9 @@ export class Npc {
       if (this.state !== 'idle') { this.move = null; this.dropGrip(); this.set('idle'); }
       const look = this.sim.lookTarget(this);
       if (look) this.face(look);
+      // Hold a spot. Without this the lean of the idle pose walks them slowly backwards.
+      if (!this.home || this.stateT < 0.5 || dist(flat(this.home), flat(me)) > 0.45) this.home = { ...me };
+      const back = flat(sub(this.home, me)); this.wantVel = mul(back, Math.min(2.5, 0.5 / Math.max(len(back), 0.01)));
       return;
     }
     const to = flat(sub(rival.rag.pos('pelvis'), me)), d = len(to), dir = norm(to);
@@ -508,7 +523,6 @@ export class Npc {
     const hand = this.handLocal();
     const contacts = SIDES.filter((s) => this.touching(`foreArm${s}`, hand, 0.16)).length + (this.arms === 0 ? 1 : 0) + 0.5 * SIDES.filter((s) => this.touching(`shin${s}`, { x: 0, y: -0.18, z: 0 }, 0.2)).length;
     this.crawlPhase += dt * 3.4;
-    const swipe = this.move && this.state === 'crawl' && this.stateT < this.move.windup + this.move.active;
     for (const s of SIDES) {
       const ph = Math.sin(this.crawlPhase + (s === 'L' ? 0 : Math.PI));
       this.arm(s, qmul(qz(0.35), qx(-1.9 - 0.65 * ph)), 0.9 - 0.6 * ph, 1.1);
@@ -522,6 +536,7 @@ export class Npc {
     this.wantVel = mul(f, wants ? (this.arms > 0 ? 0.55 : 0.2) * (0.6 + 0.4 * Math.sin(this.crawlPhase * 2)) : 0);
     if (rival && rival.conscious && gap < 1.15 && this.arms > 0 && this.cooldown <= 0 && !this.move) { this.move = MOVES.crawlSwipe!; this.moveSide = this.armOk('R') ? 'R' : 'L'; this.moveHit = false; this.stateT = 0; }
     if (this.move && rival) {
+      const swipe = this.stateT < this.move.windup + this.move.active;
       if (this.stateT > this.move.windup && swipe) { this.reach(this.moveSide, rival.rag.pos(rival.rag.has('shinL') ? 'shinL' : 'pelvis'), 0.1, 2.4); if (!this.moveHit) this.sim.resolveStrike(this, this.move); }
       if (!swipe) { if (!this.moveHit) this.sim.emit('ATTACK_WHIFF', this.id, this.id, 'fist', { target: rival.id }); this.move = null; this.cooldown = this.sim.rng.range(1.2, 2.4); }
     } else if (this.move) this.move = null;
@@ -547,7 +562,8 @@ export class Npc {
     this.sim.emit('INJURED_RECOVERY', pi.by, this.id, 'none', { how, lostPartKind: pi.kind, detachSeq: pi.seq });
   }
 
-  grabbed() { this.dropGrip(); this.move = null; if (this.conscious) { this.influence = { by: OPERATOR, source: 'hand', t: this.sim.time }; this.set('held'); } }
-  released() { if (this.state === 'held') { this.influence = { by: OPERATOR, source: 'hand', t: this.sim.time }; this.set('down'); this.downTime = this.sim.rng.range(0.5, 0.9); } }
+  /** Influence is physical, so it is recorded for bodies too. Only the conscious react. */
+  grabbed() { this.dropGrip(); this.move = null; this.influence = { by: OPERATOR, source: 'hand', t: this.sim.time }; if (this.conscious) this.set('held'); }
+  released() { this.influence = { by: OPERATOR, source: 'hand', t: this.sim.time }; if (this.state === 'held') { this.set('down'); this.downTime = this.sim.rng.range(0.5, 0.9); } }
   dispose() { this.dropGrip(); this.rag.dispose(); }
 }

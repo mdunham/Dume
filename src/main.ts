@@ -32,7 +32,7 @@ async function boot() {
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; game.input.cancelAll(); }); canvas.addEventListener('webglcontextrestored', () => { lost = false; });
   document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { sound.hush(); sound.suspend(); } else sound.unlock(); });
   addEventListener('pointerup', () => sound.unlock(), { capture: true });
-  const pwa = registerPwa(game); go.disabled = false; go.textContent = 'Open the workshop'; bar.parentElement!.style.visibility = 'hidden';
+  const pwa = registerPwa(game, (t) => { $('offline').textContent = t; }); go.disabled = false; go.textContent = 'Open the workshop'; bar.parentElement!.style.visibility = 'hidden';
   const open = () => { sound.unlock(); $('start').hidden = true; $('hud').hidden = false; game.begin(); pwa.started(); }; go.addEventListener('click', open, { once: true });
   if (import.meta.env.DEV || params.has('debug')) (window as unknown as Record<string, unknown>).__dume = { game, stage, ROSTER };
 }

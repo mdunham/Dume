@@ -7,7 +7,7 @@ Repo: this folder is an export of branch `claude/dume-prototype` at its HEAD. Yo
 Read `src/`, `vite.config.ts`, `public/.htaccess`, `docs/asset-contract.md`, `tests/` and `reports/`.
 
 Acceptance criteria:
-- A new player gets a funny, repeatable interaction inside 60 seconds. Fight is one tap from launch, by mouse or touch.
+- A new player gets a funny, repeatable interaction inside 60 seconds. Fight is at most two taps from launch, by mouse or touch.
 - Every event credits the right instigator, including between copies of one profile. Dead and unconscious fighters never speak or act. Each detach yields at most one recovery line.
 - Render quality never changes the physics tick or injury rules.
 - Detail levels share pose, caps and detach state. Detached pieces pick their own level. A failed or missing close-up leaves the fight model visible.

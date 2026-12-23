@@ -8,7 +8,7 @@ import type { Npc } from '../sim/npc.ts';
 import { PART_IDS, type PartId, SEAM_CHILD, SEAM_IDS, SEAM_PARENT } from '../sim/rig.ts';
 
 export type Lod = 'far' | 'fight' | 'closeup';
-type Template = { fight: THREE.Object3D; far: THREE.Object3D | null; closeup: THREE.Object3D | null; closeupState: 'idle' | 'loading' | 'ready' | 'failed'; profile: FighterProfile };
+type Template = { fight: THREE.Object3D; far: THREE.Object3D | null; closeup: THREE.Object3D | null; closeupState: 'idle' | 'loading' | 'ready' | 'failed' | 'broken'; profile: FighterProfile };
 const BASE = import.meta.env.BASE_URL;
 
 /** Returns every contract violation, so a bad export fails loudly instead of rendering half a fighter. */
@@ -16,8 +16,17 @@ export function checkContract(root: THREE.Object3D, p: FighterProfile, prefix = 
   const names = new Set<string>(); root.traverse((o) => names.add(o.name)); const bad: string[] = [];
   for (const id of PART_IDS) if (!names.has(prefix + p.assets.rigMapping[id]!)) bad.push(`missing part node ${prefix}${p.assets.rigMapping[id]}`);
   for (const s of SEAM_IDS) for (const c of p.assets.caps[s]) if (!names.has(prefix + c)) bad.push(`missing cap node ${prefix}${c}`);
+  // Names alone aren't enough: every part has to hold something drawable, or the renderer finds out mid-fight.
+  if (!bad.length) for (const id of PART_IDS) { const n = prefix + p.assets.rigMapping[id]!, sk = skin(root.getObjectByName(n)!, prefix); if (!sk.length) bad.push(`part ${n} has no mesh`); for (const m of sk) { if (!m.geometry.getAttribute('position')?.count) bad.push(`part ${n} has an empty mesh`); if (Array.isArray(m.material)) bad.push(`part ${n} uses a material list`); } }
   return bad;
 }
+const SPECIAL = /^(foot_|face_|cap_)/;
+/** The body surface of a part. An export with several materials arrives as a group of meshes, a simple one as a single mesh. */
+export function skin(node: THREE.Object3D, prefix = ''): THREE.Mesh[] {
+  const out: THREE.Mesh[] = [], walk = (o: THREE.Object3D) => { if (o !== node && SPECIAL.test(o.name.slice(prefix.length))) return; if (o instanceof THREE.Mesh) out.push(o); o.children.forEach(walk); };
+  walk(node); return out;
+}
+const free = (o: THREE.Object3D) => o.traverse((x) => { if (x instanceof THREE.Mesh) { x.geometry.dispose(); for (const m of [x.material].flat()) m.dispose(); } });
 
 export class FighterLibrary {
   private t = new Map<string, Template>(); private loader = new GLTFLoader(); private ktx: Promise<void> | null = null;
@@ -41,12 +50,14 @@ export class FighterLibrary {
   wantCloseup(id: string) {
     const t = this.t.get(id); if (!t || t.closeupState !== 'idle' || !t.profile.assets.closeup) return;
     t.closeupState = 'loading';
-    this.glb(t.profile.assets.closeup).then((s) => { if (checkContract(s, t.profile).length) throw new Error('contract'); t.closeup = s; t.closeupState = 'ready'; }).catch(() => { t.closeupState = 'failed'; setTimeout(() => { if (t.closeupState === 'failed') t.closeupState = 'idle'; }, 30000); });
+    this.glb(t.profile.assets.closeup).then((s) => { const bad = checkContract(s, t.profile); if (bad.length) { console.warn(`${id} close-up ignored: ${bad.join(', ')}`); free(s); t.closeupState = 'broken'; return; } t.closeup = s; t.closeupState = 'ready'; }).catch(() => { t.closeupState = 'failed'; setTimeout(() => { if (t.closeupState === 'failed') t.closeupState = 'idle'; }, 30000); });
   }
+  /** A model that loads but can't be used is dropped for good. Retrying wouldn't change it. */
+  reject(id: string, why: unknown) { const t = this.t.get(id)!; console.warn(`${id} close-up ignored:`, why); if (t.closeup) free(t.closeup); t.closeup = null; t.closeupState = 'broken'; }
   get(id: string) { return this.t.get(id)!; }
 }
 
-interface Level { seg: Record<PartId, THREE.Mesh>; feet: { mesh: THREE.Object3D; part: PartId }[]; face: Record<string, THREE.Object3D[]> }
+interface Level { seg: Record<PartId, THREE.Object3D>; skin: Record<PartId, THREE.Mesh[]>; feet: { mesh: THREE.Object3D; part: PartId }[]; face: Record<string, THREE.Object3D[]> }
 const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), va = new THREE.Vector3(), vb = new THREE.Vector3(), eul = new THREE.Euler();
 
 export class FighterView {
@@ -65,36 +76,41 @@ export class FighterView {
     this.show();
   }
   private addLevel(lod: Lod, src: THREE.Object3D, prefix: string) {
-    const c = src.clone(true), lv: Level = { seg: {} as Level['seg'], feet: [], face: {} }, map = this.npc.profile.assets.rigMapping;
-    for (const id of PART_IDS) { const m = c.getObjectByName(prefix + map[id]) as THREE.Mesh; lv.seg[id] = m; }
+    const c = src.clone(true), lv: Level = { seg: {} as Level['seg'], skin: {} as Level['skin'], feet: [], face: {} }, caps: [string, THREE.Object3D][] = [], map = this.npc.profile.assets.rigMapping;
+    for (const id of PART_IDS) { const m = c.getObjectByName(prefix + map[id]); if (!m) throw new Error(`no ${prefix}${map[id]}`); lv.seg[id] = m; lv.skin[id] = skin(m, prefix); }
     for (const id of PART_IDS) {
-      const m = lv.seg[id]; m.position.set(0, 0, 0); m.quaternion.identity(); this.groups[id].add(m);
+      const m = lv.seg[id]; m.position.set(0, 0, 0); m.quaternion.identity();
       m.traverse((o) => {
-        if (o instanceof THREE.Mesh) { o.castShadow = lod !== 'far' || !o.name.includes('face'); if (/face_|cap_/.test(o.name)) o.castShadow = false; o.receiveShadow = lod !== 'far'; o.frustumCulled = true; let k = this.matMap.get(o.material); if (!k) { k = (o.material as THREE.MeshStandardMaterial).clone(); this.matMap.set(o.material, k); this.mats.push(k); } o.material = k; }
+        if (o instanceof THREE.Mesh) { o.castShadow = lod !== 'far' || !o.name.includes('face'); if (/face_|cap_/.test(o.name)) o.castShadow = false; o.receiveShadow = lod !== 'far'; o.frustumCulled = true; let k = this.matMap.get(o.material); if (!k) { k = (o.material as THREE.MeshStandardMaterial).clone() as THREE.MeshStandardMaterial; this.matMap.set(o.material, k); this.mats.push(k); } o.material = k; }
         const n = o.name.slice(prefix.length);
         if (n.startsWith('foot_')) lv.feet.push({ mesh: o, part: id });
         else if (n.startsWith('face_')) (lv.face[n.slice(5)] ??= []).push(o);
-        else if (n.startsWith('cap_')) { const l = this.caps.get(n) ?? []; l.push(o); this.caps.set(n, l); o.visible = false; }
+        else if (n.startsWith('cap_')) { caps.push([n, o]); o.visible = false; }
       });
     }
+    for (const x of this.stains) for (const m of lv.skin[x.part]) this.paint(m, x);
+    // Nothing above touched the fighter on screen, so a model that fails half way leaves it as it was.
+    for (const id of PART_IDS) this.groups[id].add(lv.seg[id]);
+    for (const [n, o] of caps) this.caps.set(n, [...(this.caps.get(n) ?? []), o]);
     this.levels[lod] = lv;
   }
   private show() { for (const id of PART_IDS) for (const lod of ['far', 'fight', 'closeup'] as const) { const m = this.levels[lod]?.seg[id]; if (m) m.visible = lod === this.lodOf[id]; } }
 
   /** Pick detail from projected size, with a dead band so it never flickers. Purely visual: poses, caps and colliders are untouched. */
-  updateLod(px: (at: THREE.Vector3, metres: number) => number, allowCloseup: boolean, bias: number) {
-    const pick = (h: number, cur: Lod): Lod => {
+  updateLod(px: (at: THREE.Vector3, metres: number) => number, allow: 'body' | readonly PartId[] | null, bias: number) {
+    const pick = (h: number, cur: Lod, allowCloseup: boolean): Lod => {
       const hi = 760 * bias, lo = 120 * bias;
       if (cur === 'closeup') { if (h > hi * 0.82 && allowCloseup) return 'closeup'; } else if (h > hi && allowCloseup) { this.lib.wantCloseup(this.npc.profile.id); if (this.ensureCloseup()) return 'closeup'; }
+      if (!this.levels.far) return 'fight';
       if (cur === 'far') return h > lo * 1.25 ? 'fight' : 'far';
       return h < lo ? 'far' : 'fight';
     };
-    const was = this.bodyLod; this.bodyLod = pick(px(this.groups.chest.position, 1.8), was);
+    const was = this.bodyLod; this.bodyLod = pick(px(this.groups.chest.position, 1.8), was, allow === 'body');
     let dirty = was !== this.bodyLod;
-    for (const id of PART_IDS) { const next = this.npc.rag.has(id) ? this.bodyLod : pick(px(this.groups[id].position, 1.8), this.lodOf[id]); if (next !== this.lodOf[id] && this.levels[next]) { this.lodOf[id] = next; dirty = true; } }
+    for (const id of PART_IDS) { const next = this.npc.rag.has(id) ? this.bodyLod : pick(px(this.groups[id].position, 1.8), this.lodOf[id], Array.isArray(allow) && allow.includes(id)); if (next !== this.lodOf[id] && this.levels[next]) { this.lodOf[id] = next; dirty = true; } }
     if (dirty) this.show();
   }
-  private ensureCloseup() { if (this.levels.closeup) return true; const t = this.lib.get(this.npc.profile.id); if (!t.closeup) return false; this.addLevel('closeup', t.closeup, ''); for (const x of this.stains) this.paint(this.levels.closeup!.seg[x.part], x); this.syncCaps(); this.show(); return true; }
+  private ensureCloseup() { if (this.levels.closeup) return true; const t = this.lib.get(this.npc.profile.id); if (!t.closeup) return false; try { this.addLevel('closeup', t.closeup, ''); } catch (e) { this.lib.reject(this.npc.profile.id, e); return false; } this.syncCaps(); this.show(); return true; }
   get lod() { return this.bodyLod; }
   get closeupState() { return this.lib.get(this.npc.profile.id).closeupState; }
   partGroup(id: PartId) { return this.groups[id]; }
@@ -117,7 +133,7 @@ export class FighterView {
     }
     this.face(dt, mood);
     this.glow += ((mood.selected ? 1 : 0) - this.glow) * Math.min(1, dt * 12);
-    for (const m of this.mats) { m.emissive.setRGB(1, 0.62, 0.1); m.emissiveIntensity = this.glow * 0.018; }
+    for (const m of this.mats) if (m.emissive) { m.emissive.setRGB(1, 0.62, 0.1); m.emissiveIntensity = this.glow * 0.018; }
   }
   private face(dt: number, mood: { anger: number; talking: boolean; look: THREE.Vector3 | null }) {
     const n = this.npc, hurt = Math.max(0, 1 - n.hitT / 0.7), k = Math.min(1, dt * 14), out = !n.conscious;
@@ -142,7 +158,7 @@ export class FighterView {
   stain(part: PartId, world: { x: number; y: number; z: number }, r: number) {
     if (this.stains.length >= 26) return; const g = this.groups[part];
     const at = new THREE.Vector3(world.x, world.y, world.z).sub(g.position).applyQuaternion(qa.copy(g.quaternion).invert()); const L = at.length(); if (L > 0.26) at.multiplyScalar(0.26 / L);
-    const s = { part, at, r, seed: Math.random() * 9 }; this.stains.push(s); for (const lv of Object.values(this.levels)) this.paint(lv!.seg[part], s);
+    const s = { part, at, r, seed: Math.random() * 9 }; this.stains.push(s); for (const lv of Object.values(this.levels)) for (const m of lv!.skin[part]) this.paint(m, s);
   }
   private paint(mesh: THREE.Mesh, s: { at: THREE.Vector3; r: number; seed: number }) {
     const src = mesh.geometry, col = src.getAttribute('color'); if (!col) return;

@@ -25,23 +25,23 @@ export class Input {
     for (const [dx, dy] of tries) {
       const r = this.stage.ray(x + dx, y + dy), h = this.sim.world.castRay(new RAPIER.Ray(r.origin, r.direction), 40, true, undefined, undefined, undefined, undefined, (c) => { const o = this.sim.owners.get(c.handle); return !!o && o.kind !== 'static'; });
       const o = h && this.sim.owners.get(h.collider.handle); if (!h || !o || o.kind === 'static') continue;
-      const at = r.origin.clone().addScaledVector(r.direction, h.timeOfImpact); return o.kind === 'npc' ? { npc: o.npc, part: o.part, at } : { item: o.item, at };
+      const at = r.origin.clone().addScaledVector(r.direction, h.timeOfImpact); return o.kind === 'npc' ? { npc: o.npc, part: o.part, at } : { item: o.item, part: o.part, at };
     }
     return null;
   }
   private xy(e: PointerEvent | WheelEvent) { const b = this.el.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; }
   private down = (e: PointerEvent) => {
     if (!this.enabled) return; const { x, y } = this.xy(e); this.stage.seamHint = null; try { this.el.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
-    if (this.p.size >= 1) { this.endGrab(); for (const q of this.p.values()) q.mode = 'orbit'; this.p.set(e.pointerId, { x, y, x0: x, y0: y, t: performance.now(), hit: null, moved: true, mode: 'orbit', button: 0 }); this.pinch = 0; return; }
+    if (this.p.size >= 1) { this.endGrab(); for (const q of this.p.values()) { q.mode = 'orbit'; q.moved = true; /* part of a gesture now, so never a tap */ } this.p.set(e.pointerId, { x, y, x0: x, y0: y, t: performance.now(), hit: null, moved: true, mode: 'orbit', button: 0 }); this.pinch = 0; return; }
     const touch = e.pointerType !== 'mouse', hit = e.button === 0 ? this.pick(x, y, touch ? 30 : 6) : null;
     const canGrab = hit && this.tool === 'grab'; const q: Ptr = { x, y, x0: x, y0: y, t: performance.now(), hit, moved: false, mode: canGrab ? 'pending' : 'orbit', button: e.button }; this.p.set(e.pointerId, q);
     if (canGrab) setTimeout(() => { if (this.p.get(e.pointerId) === q && q.mode === 'pending') this.beginGrab(q); }, 190);
   };
   private beginGrab(q: Ptr) {
-    const h = q.hit!; const body = h.item ? h.item.body : h.npc!.rag.parts[h.part!].body; if (!body.isEnabled()) { q.mode = 'dead'; return; }
+    const h = q.hit!; const owner = h.item ? this.sim.npc(h.item.owner ?? null) : h.npc, body = h.part && owner ? owner.rag.parts[h.part].body : h.item!.body; if (!body.isEnabled()) { q.mode = 'dead'; return; }
     // Bodies move between touch and grab: take hold of the surface where the pointer is now if it's still there.
     const again = this.pick(q.x, q.y); const at = again && (again.item === h.item && again.npc === h.npc && again.part === h.part) ? again.at : new THREE.Vector3().copy(body.translation() as THREE.Vector3);
-    if (!this.sim.startGrab(h.item ? { item: h.item } : { npc: h.npc!, part: h.part! }, at)) { q.mode = 'dead'; return; }
+    if (!this.sim.startGrab(h.item ? { item: h.item, part: h.part } : { npc: h.npc!, part: h.part! }, at)) { q.mode = 'dead'; return; }
     q.mode = 'grab'; this.held = h.npc ?? null; this.depth = 0; this.plane.setFromNormalAndCoplanarPoint(this.stage.camera.getWorldDirection(new THREE.Vector3()), at); this.hooks.grabbed(this.held); this.drag(q);
   }
   private drag(q: Ptr) { const r = this.stage.ray(q.x, q.y), t = r.intersectPlane(this.plane, new THREE.Vector3()); if (t) { if (this.depth) t.addScaledVector(r.direction, this.depth); this.sim.moveGrab(t); } }

@@ -16,6 +16,8 @@ export interface SimEvent {
   source: Source;
   data: {
     strength?: number; part?: string; seam?: string; lostPartKind?: 'arm' | 'leg'; whole?: boolean; ownLimb?: boolean;
+    /** For PROP_HIT: which item, and for a limb whether it was an arm or a leg. */
+    item?: string; limb?: 'arm' | 'leg';
     /** For ATTACK_WHIFF, who the swing was meant for. For INJURED_RECOVERY, how they managed it. */
     target?: ActorId; how?: 'brace' | 'attack' | 'crawl'; detachSeq?: number; count?: number; lineId?: string; pos?: { x: number; y: number; z: number };
   };

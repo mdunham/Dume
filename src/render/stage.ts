@@ -4,7 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import type { Director } from '../dialogue/director.ts';
 import { AdaptiveScale, autoTier, type QualityId, type Tier, TIERS } from '../app/quality.ts';
 import type { Npc } from '../sim/npc.ts';
-import { SEAM_CHILD, SEAM_PARENT, type SeamId } from '../sim/rig.ts';
+import { type PartId, SEAM_CHILD, SEAM_PARENT, type SeamId } from '../sim/rig.ts';
 import type { Loose, Sim } from '../sim/sim.ts';
 import { buildArena, makeProps, propGeometry } from './arena.ts';
 import { FighterLibrary, FighterView } from './fighter.ts';
@@ -17,7 +17,7 @@ export class Stage {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(40, 1, 0.08, 60);
   lib: FighterLibrary; views = new Map<string, FighterView>(); gore = new Gore(); adaptive = new AdaptiveScale();
   private propMeshes = new Map<string, THREE.Mesh>(); private mats: ReturnType<typeof makeProps>; private bleeds: Bleed[] = [];
-  private blobs: THREE.InstancedMesh; private fit = 0; private sun: THREE.DirectionalLight; private ring: THREE.Mesh; private marker: THREE.Mesh; private lamps: THREE.Object3D[]; private east: THREE.Object3D; private north: THREE.Object3D; private lines: THREE.LineSegments | null = null;
+  private blobs: THREE.InstancedMesh; private fit = 0; private closeKey = ''; private sun: THREE.DirectionalLight; private ring: THREE.Mesh; private marker: THREE.Mesh; private lamps: THREE.Object3D[]; private east: THREE.Object3D; private north: THREE.Object3D; private lines: THREE.LineSegments | null = null;
   tier: Tier = TIERS.medium; tierId = 'medium'; yaw = 0.42; pitch = 0.3; dist = 5.3; target = new THREE.Vector3(0, 0.95, 0.6); shake = 0; private t = 0;
   lastOrbit = -9; private close = 0; selected: string | null = null; seamHint: { npc: Npc; seam: SeamId } | null = null; debug = false; w = 1; h = 1;
 
@@ -98,10 +98,14 @@ export class Stage {
 
   frame(sim: Sim, dir: Director, alpha: number, dt: number, simDt: number) {
     this.t += dt; this.syncViews(sim); this.frameCamera(sim, dt); const cam = this.camera.position; sim.operatorAt = { x: cam.x, y: cam.y, z: cam.z };
-    let closest: FighterView | null = null, big = 0; if (this.tier.closeup) for (const x of this.views.values()) { const s = this.px(x.partGroup('chest').position, 1.8); if (s > big) { big = s; closest = x; } }
+    // One close-up at a time, for whichever body or loose limb is biggest on screen. The current one gets a small edge so two never trade places every frame.
+    let best = '', big = 0, closeParts: 'body' | readonly PartId[] = 'body', closest: FighterView | null = null;
+    const bid = (key: string, s: number, x: FighterView, parts: 'body' | readonly PartId[]) => { if (key === this.closeKey) s *= 1.1; if (s > big) { big = s; best = key; closest = x; closeParts = parts; } };
+    if (this.tier.closeup) { for (const x of this.views.values()) bid(x.npc.id, this.px(x.partGroup('chest').position, 1.8), x, 'body'); for (const l of sim.loose) { const x = l.owner && l.body.isEnabled() ? this.views.get(l.owner) : undefined; if (x) bid(l.id, Math.max(...l.parts!.map((p) => this.px(x.partGroup(p).position, 1.8))) * 0.9, x, l.parts!); } }
+    this.closeKey = best;
     for (const x of this.views.values()) {
       const n = x.npc, r = n.rival ? this.views.get(n.rival) : undefined, lk = sim.lookTarget(n), look = r ? r.partGroup('head').position : lk ? w.set(lk.x, lk.y, lk.z) : null;
-      x.sync(alpha, simDt, { anger: dir.peak(n.id).value / 100, talking: n.speaking, look, selected: this.selected === n.id }); x.updateLod(this.px, x === closest, this.tier.lodBias);
+      x.sync(alpha, simDt, { anger: dir.peak(n.id).value / 100, talking: n.speaking, look, selected: this.selected === n.id }); x.updateLod(this.px, x === closest ? closeParts : null, this.tier.lodBias);
     }
     for (const l of sim.loose) { const m = this.propMeshes.get(l.id); if (m) this.place(m, l, alpha); }
     for (const b of this.bleeds) { b.t += simDt; b.next -= simDt; const x = this.views.get(b.npc); if (b.t < 9 && b.next <= 0 && simDt > 0 && x) { b.next = 0.09 + b.t * 0.06; for (const end of ['body', 'limb'] as const) if (end === 'body' || b.t < 2.5) if (x.stump(b.seam, end, v, w)) this.gore.spray(v, w, Math.max(0.1, 0.42 - b.t * 0.05)); } }

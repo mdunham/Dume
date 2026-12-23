@@ -125,7 +125,7 @@ export class Director {
 
   private facts(q: Request, n: Npc): Record<string, string | number | boolean | undefined> {
     const e = q.event, d = e?.data, about = this.sim.npc(q.trigger === 'KO' || q.trigger === 'DEATH' ? e!.victim : q.targetKind === 'rival' ? q.target : null);
-    const prop = e?.type === 'PROP_HIT' ? (e.source === 'limb' ? (this.sim.loose.find((l) => l.kind === 'limb' && l.influence)?.root?.match(/Arm/) ? 'arm' : 'leg') : e.source) : undefined;
+    const prop = e?.type === 'PROP_HIT' ? (e.source === 'limb' ? d?.limb : e.source) : undefined;
     return { speakerAlive: n.alive, remainingArms: n.arms, remainingLegs: n.legs, lostPartKind: d?.lostPartKind, how: d?.how, ownLimb: !!d?.ownLimb, ahead: !!about && n.stamina > about.stamina + 15, behind: !!about && n.stamina < about.stamina - 15, repeat: q.repeat, onFloor: !n.upright, selfStarted: e?.type === 'FIGHT_ASSIGNED' && e.instigator !== OPERATOR, byOperator: e?.instigator === OPERATOR, rivalKnown: !!about, rivalProfile: about?.profile.id, rivalAlive: about?.alive, rivalName: about?.name, sameProfile: !!about && about.profile.id === n.profile.id, prop };
   }
 

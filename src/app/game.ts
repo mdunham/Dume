@@ -87,7 +87,7 @@ export class Game {
   /** One display frame. ms is real time since the last one. */
   frame(ms: number) {
     const c0 = performance.now(), dt = Math.min(0.1, ms / 1000); this.input.tick();
-    const rate = this.paused ? 0 : this.slow ? 0.2 : 1; this.acc += dt * rate;
+    const rate = this.paused ? 0 : this.slow ? 0.2 : 1; this.acc += dt * rate; this.perf.dropped += Math.floor((Math.max(0, ms / 1000 - dt) * rate) / DT);
     // At most four ticks a frame: a phone that can't keep up slows down a little instead of spiralling.
     let n = 0; while (this.acc >= DT && n < 4) { this.acc -= DT; this.tick(); n++; } if (this.acc >= DT) { this.perf.dropped += Math.floor(this.acc / DT); this.acc %= DT; }
     if (this.paused) this.acc = 0; this.picked = this.picked.filter((id) => this.sim.npc(id));

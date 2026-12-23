@@ -14,7 +14,7 @@ const log = (s: Sim) => { const e: SimEvent[] = []; s.onEvent = (x) => e.push(x)
 
 describe('balance', () => {
   it('every fighter stands for ten seconds', () => {
-    const s = new Sim(3); ROSTER.forEach((p) => s.spawn(p)); steps(s, 600);
+    const s = new Sim(3); ROSTER.forEach((p) => s.spawn(p)); steps(s, 60); const from = s.npcs.map((n) => ({ ...n.rag.pos('pelvis') })); steps(s, 540); s.npcs.forEach((n, i) => expect(dist(n.rag.pos('pelvis'), from[i]!)).toBeLessThan(0.3));
     for (const n of s.npcs) { expect(n.state).toBe('idle'); expect(n.rag.pos('pelvis').y).toBeGreaterThan(n.rag.rig.standHeight * 0.85); }
     s.dispose();
   });

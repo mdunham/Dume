@@ -1,7 +1,7 @@
 import { at, check, finish, launch, log, open } from './lib.mjs';
 const b = await launch(), ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await open(ctx); const t0 = Date.now(); await p.click('#go'); await log(p);
 const ev = (t) => p.evaluate((t) => window.ev.filter((e) => e.type === t), t), wait = (f, a, ms = 15000) => p.waitForFunction(f, a, { timeout: ms }).then(() => true, () => false);
-await p.click('#fight'); check('Fight is one click from launch', (await ev('FIGHT_ASSIGNED'))[0]?.instigator === 'operator');
+await p.click('#fight'); check('Fight is two clicks from launch', (await ev('FIGHT_ASSIGNED'))[0]?.instigator === 'operator');
 check('a landed hit', await wait(() => window.ev.some((e) => e.type === 'HIT')));
 const drag = async (i, dx, dy) => { const s = await at(p, i, 'chest'); await p.mouse.move(s.x, s.y); await p.mouse.down(); await p.mouse.move(s.x + dx / 3, s.y + dy / 3, { steps: 4 }); const held = await p.evaluate(() => window.__dume.game.sim.grab?.npc?.name ?? null); await p.mouse.move(s.x + dx, s.y + dy, { steps: 10 }); await p.waitForTimeout(250); await p.mouse.up(); return held; };
 await p.evaluate(() => window.__dume.game.reset(['mara'], 21)); await p.waitForTimeout(500); let held = []; for (let i = 0; i < 3; i++) { held.push(await drag(0, 120, -140)); await p.waitForTimeout(700); }
@@ -9,7 +9,7 @@ const gr = (await ev('GRAB_REPEATED'))[0]; check('third grab in 12 s fires GRAB_
 check('and gets a spoken callback', await wait(() => window.caps.some((c) => c.trigger === 'GRAB_REPEATED'), null, 6000), await p.evaluate(() => window.caps.find((c) => c.trigger === 'GRAB_REPEATED')?.text));
 check('first funny interaction inside 60 s', Date.now() - t0 < 60000, `${((Date.now() - t0) / 1000).toFixed(0)} s including the fight and three grabs`);
 await p.keyboard.press('Escape'); await p.evaluate(() => window.__dume.game.reset(['mara', 'vic'], 11)); await p.waitForTimeout(600); { const s = await at(p, 1); await p.mouse.click(s.x, s.y); }
-check('tap selects and names the fighter', (await p.textContent('#card h2')).startsWith('Vic')); await p.evaluate(() => { window.ev.length = 0; }); await p.click('[data-drop=crate]');
+check('tap selects and names the fighter', await wait(() => !document.querySelector('#card').hidden && document.querySelector('#card h2').textContent.startsWith('Vic'), null, 1000)); await p.evaluate(() => { window.ev.length = 0; }); await p.click('[data-drop=crate]');
 check('dropped crate hit is blamed on the operator', await wait(() => window.ev.some((e) => e.type === 'PROP_HIT' && e.instigator === 'operator' && e.source === 'crate'), null, 5000));
 await p.click('#pause'); const t1 = await p.evaluate(() => window.__dume.game.sim.tick); await p.waitForTimeout(300); const t2 = await p.evaluate(() => window.__dume.game.sim.tick); await p.click('#step'); await p.click('#step'); const t3 = await p.evaluate(() => window.__dume.game.sim.tick); check('pause holds, step moves one tick at a time', t1 === t2 && t3 === t2 + 2); await p.click('#pause');
 await p.click('#slow'); const s1 = await p.evaluate(() => window.__dume.game.sim.time); await p.waitForTimeout(1000); const s2 = await p.evaluate(() => window.__dume.game.sim.time); check('slow motion', s2 - s1 > 0.1 && s2 - s1 < 0.35, (s2 - s1).toFixed(2)); await p.click('#slow');

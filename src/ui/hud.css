@@ -42,10 +42,12 @@ select,input[type=text]{font:500 17px var(--f);color:var(--ink);background:#0d11
 dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 .dbg{position:absolute;left:calc(12px + var(--l));top:calc(70px + var(--t));font:12px/1.4 ui-monospace,Consolas,monospace;background:#000b;padding:7px 9px;white-space:pre;border-radius:5px;max-height:60vh;overflow:hidden}
 .toast{position:absolute;left:50%;top:calc(118px + var(--t));transform:translateX(-50%);background:#22292d;border:1px solid var(--line);border-radius:8px;padding:9px 13px;display:flex;gap:12px;align-items:center;font-size:17px;max-width:calc(100vw - 24px)}
+#hud .toast{pointer-events:none}
 #start{position:fixed;inset:0;display:grid;align-items:center;padding:20px calc(7vw + var(--r)) 20px calc(7vw + var(--l));background:linear-gradient(90deg,#0d1012 0,#0d1012d9 38%,#0d101233 78%);overflow:auto}
 .start-in{max-width:430px}#start h1{font-size:clamp(84px,21vh,176px);line-height:.8;margin:0 0 .13em -.03em;font-weight:700;letter-spacing:-.015em;color:var(--amber)}
 .lede{font-size:clamp(20px,5vh,27px);line-height:1.15;margin:0 0 20px;text-wrap:balance}.big{background:var(--ink);color:#14181a;border-color:var(--ink);font-size:23px;font-weight:700;height:58px;padding:0 26px;min-width:230px}
 .bar{height:4px;width:230px;background:#fff2;margin-top:10px;border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--amber);transform:scaleX(0);transform-origin:0 0;transition:transform .2s}
+.offline{color:var(--dim);font-size:16px;margin:10px 0 0;min-height:1.3em}
 .note{color:var(--dim);font-size:17px;margin:18px 0 0;max-width:36ch}
 @media (max-width:1120px),(max-height:480px){.spawn span{display:none}.spawn{padding:0 4px}.bl button,.br button{min-width:50px;padding:0 6px;font-size:14px;height:52px}.bc button{height:52px}.bc .drop span{display:none}.fight{min-width:142px;font-size:22px}.fight small{max-width:136px;font-size:14px}.cap{font-size:21px;bottom:calc(74px + var(--b));max-width:min(560px,calc(100vw - 32px))}.big-cap .cap{font-size:26px}.hint{font-size:16px;top:calc(64px + var(--t))}.br{gap:5px}}
 @media (max-height:480px){.card{padding:8px 10px;width:196px}.card p{margin-bottom:4px}.card .row{margin-top:6px}}

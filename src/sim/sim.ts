@@ -26,10 +26,10 @@ export interface Loose {
   /** For limbs: whose it was, and which piece. */
   owner?: ActorId; root?: PartId; parts?: PartId[];
 }
-export type Owner = { kind: 'static'; id: string } | { kind: 'npc'; npc: Npc; part: PartId } | { kind: 'loose'; item: Loose; body?: { vel: V3 } };
+export type Owner = { kind: 'static'; id: string } | { kind: 'npc'; npc: Npc; part: PartId } | { kind: 'loose'; item: Loose; body?: { vel: V3 }; part?: PartId };
 export interface Fight { id: number; a: ActorId; b: ActorId; by: ActorId; over: boolean }
 export interface Fx { kind: 'blood' | 'spark' | 'dust' | 'spurt'; at: V3; dir: V3; power: number; npc?: ActorId; part?: PartId }
-interface Grab { anchor: RigidBody; joint: ImpulseJoint; target: V3; local: V3; npc: Npc | null; item: Loose | null; part: PartId | null }
+interface Grab { anchor: RigidBody; body: RigidBody; joint: ImpulseJoint; target: V3; local: V3; npc: Npc | null; item: Loose | null; part: PartId | null }
 
 const PART_RADIUS: Partial<Record<PartId, number>> = { head: 0.17, chest: 0.27, pelvis: 0.22 };
 
@@ -179,6 +179,8 @@ export class Sim {
     if (a === b || !a.conscious || !b.conscious) return false;
     if (a.rival === b.id && b.rival === a.id) return false;
     for (const f of this.fights) if (!f.over && [f.a, f.b].some((x) => x === a.id || x === b.id)) f.over = true;
+    // One opponent each: whoever was fighting either of them is out of it too.
+    for (const n of this.npcs) if (n === a || n === b || n.rival === a.id || n.rival === b.id) n.standDown();
     a.rival = b.id; b.rival = a.id;
     a.cooldown = this.rng.range(0.3, 1.1); b.cooldown = this.rng.range(0.3, 1.1);
     this.fights.push({ id: ++this.seq, a: a.id, b: b.id, by, over: false });
@@ -190,7 +192,7 @@ export class Sim {
     let any = false;
     for (const f of this.fights) if (!f.over && (!id || f.a === id || f.b === id)) {
       f.over = true; any = true;
-      for (const x of [f.a, f.b]) { const n = this.npc(x); if (n) { n.rival = null; n.dropGrip(); } }
+      for (const x of [f.a, f.b]) { const n = this.npc(x); n?.standDown(); }
       this.emit('FIGHT_INTERRUPTED', OPERATOR, f.a, 'none', { target: f.b });
     }
     return any;
@@ -245,7 +247,7 @@ export class Sim {
     return true;
   }
   detach(n: Npc, seam: SeamId, by: ActorId = OPERATOR): boolean {
-    const grabbedPart = this.grab?.npc === n ? this.grab.part : null;
+    const grabbedPart = this.grab?.npc === n ? this.grab.part : null, grip = this.grab?.local;
     const r = n.rag.detach(seam);
     if (!r) return false;
     if (n.grip && r.parts.includes(`foreArm${n.grip.side}`)) n.dropGrip();
@@ -253,9 +255,9 @@ export class Sim {
     const item: Loose = { id: `limb-${++this.ids}`, kind: 'limb', body: root.body, colliders: r.parts.flatMap((p) => n.rag.parts[p].colliders), radius: 0.12, mass: r.parts.reduce((a, p) => a + n.rag.parts[p].mass, 0), influence: { by, source: 'saw', t: this.time }, heldBy: null, vel: root.body.linvel(), prev: root.prev, owner: n.id, root: r.root, parts: r.parts };
     // A forearm cut from an already detached arm can't happen: detach() rejects seams on loose pieces.
     this.loose.push(item);
-    for (const id of r.parts) for (const c of n.rag.parts[id].colliders) this.owners.set(c.handle, { kind: 'loose', item, body: n.rag.parts[id] });
+    for (const id of r.parts) for (const c of n.rag.parts[id].colliders) this.owners.set(c.handle, { kind: 'loose', item, body: n.rag.parts[id], part: id });
     // The old constraint was sized for the whole fighter, so let go and take hold of the piece itself.
-    if (grabbedPart && r.parts.includes(grabbedPart)) { const to = this.grab!.target; this.releaseGrab(); this.startGrab({ item }, item.body.translation()); this.moveGrab(to); }
+    if (grabbedPart && r.parts.includes(grabbedPart)) { const to = this.grab!.target; this.releaseGrab(); const b = n.rag.parts[grabbedPart].body; this.startGrab({ item, part: grabbedPart }, add(b.translation(), rot(b.rotation(), grip!))); this.moveGrab(to); }
     const limbs = this.loose.filter((l) => l.kind === 'limb');
     if (limbs.length > MAX_DETACHED) { const old = limbs.find((l) => l !== item && l !== this.grab?.item); if (old) this.dropLoose(old); }
     const dir = norm(sub(root.body.translation(), r.anchor));
@@ -280,7 +282,9 @@ export class Sim {
 
   startGrab(target: { npc?: Npc; part?: PartId; item?: Loose }, at: V3): boolean {
     this.releaseGrab();
-    const body = target.item ? target.item.body : target.npc?.rag.parts[target.part!].body;
+    // A loose arm is two bodies: take hold of the segment that was touched.
+    const from = target.item ? (target.part ? this.npc(target.item.owner ?? null) : undefined) : target.npc;
+    const body = from ? from.rag.parts[target.part!].body : target.item?.body;
     if (!body || !body.isEnabled()) return false;
     if (target.item?.heldBy) this.npc(target.item.heldBy)?.dropGrip();
     const local = rot(qinv(body.rotation()), sub(at, body.translation()));
@@ -290,7 +294,7 @@ export class Sim {
     // Damped and force-capped: strong enough to swing a fighter, never a hard teleport.
     const k = M * 110, c = 2 * Math.sqrt(k * M) * 0.75;
     for (let a = 0; a < 3; a++) { RAPIER.SphericalImpulseJoint.prototype.configureMotorModel.call(joint as never, a, RAPIER.MotorModel.ForceBased); motor(joint, a, 0, 0, k, c, M * 9.81 * 3); }
-    this.grab = { anchor, joint, target: { ...at }, local, npc: target.npc ?? null, item: target.item ?? null, part: target.part ?? null };
+    this.grab = { anchor, body, joint, target: { ...at }, local, npc: target.npc ?? null, item: target.item ?? null, part: target.part ?? null };
     if (target.npc) { const n = target.npc; n.grabbed(); if (n.conscious) this.noteGrab(n); }
     if (target.item) target.item.influence = { by: OPERATOR, source: target.item.kind, t: this.time };
     return true;
@@ -338,7 +342,7 @@ export class Sim {
       const p = this.grab.anchor.translation(), d = sub(this.grab.target, p), max = GRAB_SPEED * DT, L = len(d);
       const next = L > max ? add(p, mul(d, max / L)) : this.grab.target;
       // Leash: if the body is snagged, the hand waits instead of winding up a huge pull.
-      const held = this.grab.npc ? this.grab.npc.rag.parts[this.grab.part!].body : this.grab.item!.body;
+      const held = this.grab.body;
       const at = add(held.translation(), rot(held.rotation(), this.grab.local)), pull = sub(next, at), P = len(pull);
       handTo = P > 0.6 ? add(at, mul(pull, 0.6 / P)) : next; handFrom = p;
     }
@@ -372,22 +376,26 @@ export class Sim {
     // Momentum passed between props carries the blame with it.
     if (a.kind !== 'loose' || b.kind !== 'loose') return;
     const [src, dst] = len(a.item.vel) > len(b.item.vel) ? [a.item, b.item] : [b.item, a.item];
+    if (this.grab?.item === dst) return;
+    if (this.grab?.item === src) { if (len(src.vel) > 1.5) dst.influence = { by: OPERATOR, source: src.kind, t: this.time }; return; }
     if (src.influence && len(src.vel) > 1.5 && this.time - src.influence.t < 4) dst.influence = { ...src.influence, t: this.time };
   }
   private looseHit(n: Extract<Owner, { kind: 'npc' }>, item: Loose, itemVel: V3) {
     const npc = n.npc, pv = npc.rag.parts[n.part].vel, rel = sub(itemVel, pv), speed = len(rel), itemSpeed = len(itemVel);
     if (item.heldBy === npc.id) return;
     // Kicking or shoving a resting prop passes the fighter's own influence on to it.
-    if (len(pv) > itemSpeed + 0.4) { if (npc.alive && len(pv) > 1 && !(item.influence && this.time - item.influence.t < 1)) item.influence = { by: npc.influence && this.time - npc.influence.t < 2 ? npc.influence.by : npc.id, source: item.kind, t: this.time }; }
+    const inHand = this.grab?.item === item;
+    if (!inHand && len(pv) > itemSpeed + 0.4) { if (npc.alive && len(pv) > 1 && !(item.influence && this.time - item.influence.t < 1)) item.influence = { by: npc.blame(2), source: item.kind, t: this.time }; }
     if (speed < 2.4) return;
     if (item.kind === 'limb' && item.owner === npc.id && item.influence?.source === 'saw' && this.time - item.influence.t < 1.2) return;
     if (!this.once(`${npc.id}:${item.id}`, 0.6)) return;
     let by: ActorId = WORLD;
-    if (item.influence && this.time - item.influence.t < 6) by = item.influence.by;
+    if (inHand) by = OPERATOR;
+    else if (item.influence && this.time - item.influence.t < 6) by = item.influence.by;
     else if (len(pv) > itemSpeed) by = npc.blame();
     const energy = Math.min(item.mass, 14) * speed, damage = clamp(energy * 0.32, 2, 34), bal = clamp(energy * 0.013, 0.1, 1.2);
     this.fx.push({ kind: 'dust', at: item.body.translation(), dir: norm(rel), power: clamp(energy / 60, 0.2, 1.5) });
-    this.emit('PROP_HIT', by, npc.id, item.kind, { strength: damage, part: n.part, ownLimb: item.owner === npc.id });
+    this.emit('PROP_HIT', by, npc.id, item.kind, { strength: damage, part: n.part, item: item.id, limb: item.root ? (item.root.includes('Arm') ? 'arm' : 'leg') : undefined, ownLimb: item.owner === npc.id });
     npc.impact(n.part, mul(norm(rel), Math.min(energy * 0.35, 70)), damage, bal, by, item.kind);
   }
   private bodyHit(a: Extract<Owner, { kind: 'npc' }>, b: Extract<Owner, { kind: 'npc' }>) {
