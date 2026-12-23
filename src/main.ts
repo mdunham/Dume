@@ -1,0 +1,39 @@
+import RAPIER from '@dimforge/rapier3d-compat';
+import '@fontsource/barlow-condensed/latin-500.css';
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-700.css';
+import './ui/hud.css';
+import { Game } from './app/game.ts';
+import { registerPwa } from './app/pwa.ts';
+import { loadSettings } from './app/settings.ts';
+import { ROSTER } from './content/profiles.ts';
+import { Stage } from './render/stage.ts';
+import { Sim } from './sim/sim.ts';
+import { Sound } from './ui/audio.ts';
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, go = $<HTMLButtonElement>('go'), bar = $('load');
+const progress = (v: number) => (bar.style.transform = `scaleX(${v})`);
+const paint = () => new Promise<void>((r) => setTimeout(r, 0));
+
+async function boot() {
+  const s = loadSettings(), canvas = $<HTMLCanvasElement>('view'), params = new URLSearchParams(location.search);
+  let stage: Stage; const fonts = Promise.all(['500', '600', '700'].map((w) => document.fonts.load(`${w} 40px "Barlow Condensed"`))).catch(() => {});
+  await Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]);
+  try { stage = new Stage(canvas); } catch { go.textContent = 'This browser has no 3D support'; return; }
+  let done = 0; const tick = () => progress(++done / 6);
+  await Promise.all([RAPIER.init().then(tick), ...ROSTER.map((p) => stage.lib.load(p).then(tick))]);
+  stage.setQuality(s.quality); await paint();
+  // Compile the solver's hot paths now rather than during the first punch.
+  const w = new Sim(9); const [a, b] = [w.spawn(ROSTER[0]!)!, w.spawn(ROSTER[1]!)!]; w.startFight(a, b); for (let i = 0; i < 90; i++) w.step(); w.detach(a, 'elbowL'); for (let i = 0; i < 10; i++) w.step(); w.dispose(); tick(); await paint();
+  const sound = new Sound(); sound.on = s.sound; const game = new Game(canvas, $('hud'), $('tags'), stage, sound, s);
+  const fit = () => { stage.resize(innerWidth, innerHeight); }; fit(); addEventListener('resize', fit); visualViewport?.addEventListener('resize', fit); addEventListener('orientationchange', () => { game.input.cancelAll(); setTimeout(fit, 250); });
+  game.frame(16); await stage.renderer.compileAsync(stage.scene, stage.camera).catch(() => {}); tick();
+  let last = performance.now(), lost = false; const loop = (t: number) => { requestAnimationFrame(loop); if (document.hidden || lost) { last = t; return; } const ms = Math.max(0.1, t - last); last = t; stage.sampleFrame(ms); game.frame(ms); }; requestAnimationFrame(loop);
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; game.input.cancelAll(); }); canvas.addEventListener('webglcontextrestored', () => { lost = false; });
+  document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { sound.hush(); sound.suspend(); } else sound.unlock(); });
+  addEventListener('pointerup', () => sound.unlock(), { capture: true });
+  const pwa = registerPwa(game); go.disabled = false; go.textContent = 'Open the workshop'; bar.parentElement!.style.visibility = 'hidden';
+  const open = () => { sound.unlock(); $('start').hidden = true; $('hud').hidden = false; game.begin(); pwa.started(); }; go.addEventListener('click', open, { once: true });
+  if (import.meta.env.DEV || params.has('debug')) (window as unknown as Record<string, unknown>).__dume = { game, stage, ROSTER };
+}
+boot().catch((e) => { console.error(e); go.disabled = false; go.textContent = 'Loading failed. Try again'; go.onclick = () => location.reload(); });

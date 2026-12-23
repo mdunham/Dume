@@ -34,6 +34,10 @@ function surface(nu: number, nv: number, at: (u: number, v: number) => P3, color
   return finish(pos, cl, idx);
 }
 function finish(pos: number[], cl: number[], idx: number[]) {
+  // Every piece must face outwards: flip the winding when the signed volume about the centroid is negative.
+  const m = [0, 1, 2].map((a) => { let t = 0; for (let i = a; i < pos.length; i += 3) t += pos[i]!; return (t * 3) / pos.length; }) as P3, V = (i: number) => new THREE.Vector3(pos[i * 3]! - m[0], pos[i * 3 + 1]! - m[1], pos[i * 3 + 2]! - m[2]);
+  let vol = 0; for (let i = 0; i < idx.length; i += 3) vol += V(idx[i]!).dot(V(idx[i + 1]!).cross(V(idx[i + 2]!)));
+  if (vol < 0) for (let i = 0; i < idx.length; i += 3) { const t = idx[i]!; idx[i] = idx[i + 1]!; idx[i + 1] = t; }
   const q = new THREE.BufferGeometry();
   q.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); q.setIndex(idx); q.computeVertexNormals();
   q.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(cl.map((c) => Math.max(0, Math.min(255, Math.round(c * 255))))), 3, true));
@@ -86,7 +90,7 @@ function build(p: FighterProfile, q: Quality) {
   parts.pelvis.push(loft([R(pe(waist + 0.012 * k), 0.141, 0.103), R(pe(waist + 0.01 * k), 0.15, 0.11), R(pe(waist - 0.024 * k), 0.158, 0.116), R(pe(waist - 0.026 * k), 0.148, 0.108)], q, beltC));
   if (!far) parts.pelvis.push(boxy([0, pe(waist - 0.007 * k), 0.113 * b * k], [0.024, 0.017, 0.006], [0.72, 0.66, 0.5]));
   const sw = p.shape.shoulders, openShirt = p.id === 'vic';
-  const torso: Ring[] = [R(ch(neckY + 0.012 * k), 0.052, 0.054, { z: -0.008 }), R(ch(neckY - 0.02 * k), 0.078, 0.066, { z: -0.01 }), R(ch(shY + 0.03 * k), 0.142 * sw, 0.082, { z: -0.012 }), R(ch(shY - 0.01 * k), 0.178 * sw, 0.1, { z: -0.004, e: 2.3 }), R(ch(shY - 0.08 * k), 0.185 * sw, 0.122, { z: 0.006, e: 2.4 }), R(ch(shY - 0.16 * k), 0.174, 0.122, { z: 0.008, e: 2.3 }), R(ch(shY - 0.25 * k), 0.15, 0.108, { z: 0.004 }), R(ch(waist), 0.138, 0.102), R(ch(waist - 0.03 * k), 0.132, 0.098)];
+  const torso: Ring[] = [R(ch(neckY + 0.012 * k), 0.052, 0.054, { z: -0.008 }), R(ch(neckY - 0.02 * k), 0.078, 0.066, { z: -0.01 }), R(ch(shY + 0.03 * k), 0.158 * sw, 0.082, { z: -0.012 }), R(ch(shY - 0.01 * k), 0.2 * sw, 0.1, { z: -0.004, e: 2.3 }), R(ch(shY - 0.08 * k), 0.192 * sw, 0.122, { z: 0.006, e: 2.4 }), R(ch(shY - 0.16 * k), 0.174, 0.122, { z: 0.008, e: 2.3 }), R(ch(shY - 0.25 * k), 0.15, 0.108, { z: 0.004 }), R(ch(waist), 0.138, 0.102), R(ch(waist - 0.03 * k), 0.132, 0.098)];
   if (p.id === 'len') { torso[6]!.rz *= 1.18; torso[7]!.rz *= 1.2; torso[6]!.z = 0.016; torso[7]!.z = 0.014; }
   parts.chest.push(loft(torso, q, shirt, 0.003, 3));
   if (openShirt && !far) { // open collar with a chain
@@ -113,7 +117,7 @@ function build(p: FighterProfile, q: Quality) {
     const s = side === 'L' ? 1 : -1, ua: PartId = `upperArm${side}`, fa: PartId = `foreArm${side}`, th: PartId = `thigh${side}`, si: PartId = `shin${side}`;
     const el = J.elbowL!.y, kn = J.kneeL!.y, arm = b * k * (p.id === 'vic' ? 0.94 : 1.04);
     const A = (y: number, r: number, r2 = r, o: Partial<Ring> = {}): Ring => ({ y, rx: r * arm, rz: r2 * arm, ...o });
-    parts[ua].push(loft([A(loc(ua, shY + 0.058 * k), 0.004), A(loc(ua, shY + 0.045 * k), 0.038, 0.036, { x: -0.004 * s }), A(loc(ua, shY), 0.063, 0.064), A(loc(ua, shY - 0.09 * k), 0.057, 0.06), A(loc(ua, shY - 0.18 * k), 0.052, 0.054), A(loc(ua, el + 0.03 * k), 0.046, 0.047), A(loc(ua, el - 0.01 * k), 0.045, 0.045), A(loc(ua, el - 0.045 * k), 0.026), A(loc(ua, el - 0.05 * k), 0.003)], q, shirt, 0.0028, 7 + s));
+    parts[ua].push(loft([A(loc(ua, shY + 0.047 * k), 0.004, 0.004, { x: -0.03 * s }), A(loc(ua, shY + 0.037 * k), 0.04, 0.038, { x: -0.02 * s }), A(loc(ua, shY + 0.004 * k), 0.064, 0.063, { x: -0.006 * s }), A(loc(ua, shY - 0.09 * k), 0.057, 0.06), A(loc(ua, shY - 0.18 * k), 0.052, 0.054), A(loc(ua, el + 0.03 * k), 0.046, 0.047), A(loc(ua, el - 0.01 * k), 0.045, 0.045), A(loc(ua, el - 0.045 * k), 0.026), A(loc(ua, el - 0.05 * k), 0.003)], q, shirt, 0.0028, 7 + s));
     const wr = el - 0.25 * k, fore = sleeveRolled ? skin : shirt;
     parts[fa].push(loft([A(loc(fa, el + 0.045 * k), 0.004), A(loc(fa, el + 0.035 * k), 0.03), A(loc(fa, el), 0.044, 0.045), A(loc(fa, el - 0.07 * k), 0.045, 0.047), A(loc(fa, el - 0.16 * k), 0.036, 0.037), A(loc(fa, wr), 0.027, 0.032), A(loc(fa, wr - 0.02 * k), 0.026, 0.032)], q, fore, sleeveRolled ? 0.0004 : 0.0028, 11 + s));
     if (sleeveRolled) parts[fa].push(loft([A(loc(fa, el + 0.02 * k), 0.044), A(loc(fa, el + 0.018 * k), 0.05, 0.051), A(loc(fa, el - 0.03 * k), 0.0515, 0.053), A(loc(fa, el - 0.034 * k), 0.044)], q, shade(shirt, 0.88), 0.0015, 13));
@@ -129,7 +133,7 @@ function build(p: FighterProfile, q: Quality) {
     parts[si].push(loft([T(loc(si, kn + 0.055 * k), 0.005), T(loc(si, kn + 0.045 * k), 0.036), T(loc(si, kn), 0.057, 0.06), T(loc(si, kn - 0.1 * k), 0.057, 0.064, { z: -0.01 }), T(loc(si, kn - 0.24 * k), 0.047, 0.051, { z: -0.004 }), T(loc(si, an + 0.09 * k), 0.046, 0.049), T(loc(si, an + 0.06 * k), 0.05, 0.053), T(loc(si, an + 0.05 * k), 0.04)], q, pants, 0.0035, 23 + s));
     // boot is its own node so the renderer can level it to the floor
     const foot: THREE.BufferGeometry[] = [], tall = p.id === 'vic' ? 0.14 : 0.1;
-    foot.push(loft([T(tall * k, 0.045, 0.049), T(tall * 0.96 * k, 0.05, 0.054), T(0.03 * k, 0.045, 0.054), T(-0.02 * k, 0.045, 0.062), T(-0.045 * k, 0.042, 0.055)], q, boots, 0.001, 3));
+    foot.push(loft([T(tall * k, 0.05, 0.053), T(tall * 0.96 * k, 0.057, 0.061), T(0.03 * k, 0.045, 0.054), T(-0.02 * k, 0.045, 0.062), T(-0.045 * k, 0.042, 0.055)], q, boots, 0.001, 3));
     const toe = p.id === 'vic' ? 0.75 : 1.12;
     const n = far ? 8 : q.seg; foot.push(surface(n, far ? 5 : 8, (u, v) => { const a = u * 2 * Math.PI, z = -0.07 + v * 0.27, w = (0.044 * (0.55 + 0.55 * Math.sin(Math.min(1, v * 1.15) * 2.6)) * (v > 0.75 ? 1 - (v - 0.75) * (4 - 3 * toe) * 0.9 : 1)) * b, h = (v < 0.35 ? 0.05 : 0.05 - (v - 0.35) * 0.04) * (v > 0.94 || v < 0.03 ? 0.55 : 1); const sy = Math.sin(a), cy = Math.cos(a); return [Math.sign(cy) * Math.abs(cy) ** 0.7 * Math.max(0.004, w) * k, (-0.03 + (sy > 0 ? sy * h : sy * 0.028)) * k, z * k]; }, (pt) => (pt[1] < -0.048 * k ? shade(boots, 0.45) : shade(boots, 1 + 0.25 * noise(pt[0] * 40, pt[1] * 40, pt[2] * 40)))));
     foot.push(boxy([0, -0.062 * k, 0.062 * k], [0.043 * b * k, 0.011 * k, 0.13 * k], [0.05, 0.045, 0.04]));
@@ -184,7 +188,7 @@ function build(p: FighterProfile, q: Quality) {
   if (L.hairStyle === 'bun') { hairShell((y, z, x) => y > 0.052 + z * 0.12 || (z < 0.012 && y > -0.045 && !(x > 0.06 && y < 0.02 && z > -0.03)), 0.075, 1); parts.head.push(ell([0, 0.09 * hk, -0.098 * hk], [0.04 * hk, 0.036 * hk, 0.036 * hk], q, shade(hair, 1.1))); parts.head.push(ell([0, 0.078 * hk, -0.079 * hk], [0.026 * hk, 0.026 * hk, 0.016 * hk], q, accent)); }
   if (L.hairStyle === 'pompadour') {
     hairShell((y, z, x) => y > 0.058 + z * 0.1 || (z < 0.02 && y > -0.03 && !(x > 0.06 && y < 0.018 && z > -0.03)), 0.09, 2);
-    parts.head.push(surface(q.seg, 6 * q.ring, (u, v) => { const a = u * 2 * Math.PI, r = Math.sin(Math.min(0.995, Math.max(0.02, v)) * Math.PI) ** 0.6, z = 0.088 - v * 0.17; return [Math.cos(a) * 0.058 * r * hk, (0.098 + 0.024 * Math.sin(v * 2.2 + 0.7) + Math.sin(a) * 0.03 * r) * hk, z * hk]; }, (pt) => mixc(shade(hair, 0.7 + 0.6 * Math.abs(noise(pt[0] * 150, pt[1] * 20, pt[2] * 14))), [0.7, 0.7, 0.72], pt[0] > 0.03 * hk ? 0.35 : 0)));
+    parts.head.push(surface(q.seg, 6 * q.ring, (u, v) => { const a = u * 2 * Math.PI, r = Math.max(0.0005, Math.sin(v * Math.PI)) ** 0.5, z = 0.094 - v * 0.185; return [Math.cos(a) * 0.066 * r * hk, (0.088 + 0.026 * Math.sin(v * 2.2 + 0.7) + Math.sin(a) * 0.032 * r) * hk, z * hk]; }, (pt) => mixc(shade(hair, 0.7 + 0.6 * Math.abs(noise(pt[0] * 150, pt[1] * 20, pt[2] * 14))), [0.7, 0.7, 0.72], pt[0] > 0.03 * hk ? 0.35 : 0)));
   }
   if (L.hairStyle === 'cap') {
     hairShell((y, z, x) => z < 0.01 && y > -0.04 && y < 0.06 && !(x > 0.06 && y < 0.018 && z > -0.03), 0.05, 3);
@@ -203,7 +207,7 @@ function build(p: FighterProfile, q: Quality) {
     // lids pivot on the eye centre: rotation 0 is open
     const lid = surface(n, far ? 3 : 6, (u, v) => { const a = u * 2 * Math.PI, bb = v * Math.PI * 0.5 + 0.003, rr = r * 1.09; return [Math.sin(bb) * Math.cos(a) * rr, Math.cos(bb) * rr, Math.sin(bb) * Math.sin(a) * rr]; }, () => shade(skin, 0.82));
     extra.push({ name: `face_lid${side}`, parent: H, geo: lid, at: [ex, ey, ez] });
-    const brow = ell([0, 0, 0], [0.0205 * hk, (fem ? 0.0033 : 0.0052) * hk, 0.0055 * hk], far ? Q.far : Q.fight, shade(p.id === 'mara' ? hair : hair, 0.8)); brow.rotateZ(-s * 0.1);
+    const brow = ell([0, 0, 0], [0.0205 * hk, (fem ? 0.0033 : 0.0052) * hk, 0.0055 * hk], far ? Q.far : Q.fight, shade(p.id === 'mara' ? hair : hair, 0.8)); brow.rotateZ(s * 0.05);
     extra.push({ name: `face_brow${side}`, parent: H, geo: brow, at: [ex, 0.0365 * hk, 0.0955 * hk] });
   }
   const mouth = ell([0, 0, 0], [0.019 * hk, 0.012 * hk, 0.006 * hk], far ? Q.far : Q.fight, [0.09, 0.015, 0.02]);
@@ -214,9 +218,7 @@ function build(p: FighterProfile, q: Quality) {
   const flesh = (pt: P3): RGB => { const n = noise(pt[0] * 160, pt[1] * 160, pt[2] * 160); return n > 0.35 ? [0.62, 0.3, 0.2] : mixc([0.42, 0.02, 0.025], [0.2, 0.005, 0.01], n * 0.5 + 0.5); };
   const capGeo = (r: number, up: number): THREE.BufferGeometry => {
     const n = far ? 7 : high ? 18 : 10, d = surface(n, far ? 2 : high ? 5 : 3, (u, v) => { const a = u * 2 * Math.PI, bb = Math.max(0.004, v) * Math.PI * 0.5, j = 1 + 0.07 * noise(Math.cos(a) * 4, v * 6, Math.sin(a) * 4); return [Math.sin(bb) * Math.cos(a) * r * j, Math.cos(bb) * r * 0.62 * up * j, Math.sin(bb) * Math.sin(a) * r * j]; }, flesh);
-    if (up < 0) { const ix = d.index!.array as Uint32Array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]!; ix[i] = ix[i + 1]!; ix[i + 1] = t; } d.computeVertexNormals(); }
     const bone = loft([{ y: r * 0.86 * up, rx: 0.002, rz: 0.002 }, { y: r * 0.85 * up, rx: r * 0.2, rz: r * 0.2 }, { y: r * 0.8 * up, rx: r * 0.24, rz: r * 0.24 }, { y: 0, rx: r * 0.2, rz: r * 0.2 }], far ? Q.far : Q.fight, [0.86, 0.8, 0.68]);
-    if (up < 0) { const ix = bone.index!.array as Uint32Array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]!; ix[i] = ix[i + 1]!; ix[i + 1] = t; } bone.computeVertexNormals(); }
     return join([d, bone]);
   };
   const seamR = { shoulder: 0.066 * b * k * (p.id === 'vic' ? 0.98 : 1.06), elbow: 0.05 * b * k, hip: 0.1 * b * k, knee: 0.064 * b * k };

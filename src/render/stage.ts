@@ -1,0 +1,108 @@
+// Owns the WebGL side: scene, camera, lights, per-fighter views, props, effects and resolution. Reads the sim, never writes it.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import type { Director } from '../dialogue/director.ts';
+import { AdaptiveScale, autoTier, type QualityId, type Tier, TIERS } from '../app/quality.ts';
+import type { Npc } from '../sim/npc.ts';
+import { SEAM_CHILD, SEAM_PARENT, type SeamId } from '../sim/rig.ts';
+import type { Loose, Sim } from '../sim/sim.ts';
+import { buildArena, makeProps, propGeometry } from './arena.ts';
+import { FighterLibrary, FighterView } from './fighter.ts';
+import { Gore } from './gore.ts';
+
+const v = new THREE.Vector3(), w = new THREE.Vector3(), q = new THREE.Quaternion();
+interface Bleed { npc: string; seam: SeamId; t: number; next: number }
+
+export class Stage {
+  renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(40, 1, 0.08, 60);
+  lib: FighterLibrary; views = new Map<string, FighterView>(); gore = new Gore(); adaptive = new AdaptiveScale();
+  private propMeshes = new Map<string, THREE.Mesh>(); private mats: ReturnType<typeof makeProps>; private bleeds: Bleed[] = [];
+  private sun: THREE.DirectionalLight; private ring: THREE.Mesh; private marker: THREE.Mesh; private lamps: THREE.Object3D[]; private lines: THREE.LineSegments | null = null;
+  tier: Tier = TIERS.medium; tierId = 'medium'; yaw = 0.42; pitch = 0.3; dist = 5.3; target = new THREE.Vector3(0, 0.95, 0.6); shake = 0; private t = 0;
+  selected: string | null = null; seamHint: { npc: Npc; seam: SeamId } | null = null; debug = false; w = 1; h = 1;
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: TIERS[autoTier()].antialias, powerPreference: 'high-performance', stencil: false });
+    const r = this.renderer; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = true;
+    this.lib = new FighterLibrary(r); this.scene.background = new THREE.Color('#0d1012'); this.scene.fog = new THREE.Fog('#0d1012', 16, 32);
+    const pm = new THREE.PMREMGenerator(r); this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.05).texture; this.scene.environmentIntensity = 0.38; pm.dispose();
+    const a = buildArena(); this.scene.add(a.group); this.lamps = a.lamps; this.mats = makeProps(); this.scene.add(this.gore.group);
+    this.sun = new THREE.DirectionalLight('#ffe2b8', 2.7); this.sun.position.set(-3.4, 8.4, 4.6); this.sun.target.position.set(0, 0, 0); this.sun.castShadow = true;
+    const c = this.sun.shadow.camera; c.left = c.bottom = -8.2; c.right = c.top = 8.2; c.near = 1; c.far = 20; this.sun.shadow.bias = -0.0008; this.sun.shadow.normalBias = 0.04;
+    const rim = new THREE.DirectionalLight('#7fb4d8', 1.15); rim.position.set(5, 4, -6); this.scene.add(this.sun, this.sun.target, rim, new THREE.HemisphereLight('#c8d6df', '#3a2c20', 0.55));
+    this.ring = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.455, 40), new THREE.MeshBasicMaterial({ color: '#ffb31f', transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; this.ring.renderOrder = 2;
+    this.marker = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.009, 6, 26), new THREE.MeshBasicMaterial({ color: '#ff3b22', depthTest: false, transparent: true })); this.marker.visible = false; this.marker.renderOrder = 9; this.scene.add(this.ring, this.marker);
+    this.setQuality('auto');
+  }
+  setQuality(id: QualityId) {
+    const k = id === 'auto' ? autoTier() : id; this.tierId = k; this.tier = TIERS[k]; this.adaptive.enabled = true; this.adaptive.min = this.tier.minScale; this.adaptive.reset(); this.gore.budget = this.tier.budget;
+    this.sun.shadow.mapSize.set(this.tier.shadow, this.tier.shadow); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; this.resize();
+  }
+  resize(w0 = this.w, h0 = this.h) { this.w = Math.max(1, w0); this.h = Math.max(1, h0); this.applyScale(); this.camera.aspect = this.w / this.h; this.camera.fov = this.camera.aspect < 0.8 ? 56 : 40; this.camera.updateProjectionMatrix(); }
+  private applyScale() { this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, this.tier.dprCap) * this.adaptive.scale); this.renderer.setSize(this.w, this.h, false); }
+  /** Feed real frame times; only the 3D buffer changes size, the HUD is DOM and stays sharp. */
+  sampleFrame(ms: number) { if (this.adaptive.push(ms)) this.applyScale(); }
+
+  private px = (at: THREE.Vector3, metres: number) => { const d = Math.max(0.1, at.distanceTo(this.camera.position)); return (metres * this.h * this.renderer.getPixelRatio()) / (2 * d * Math.tan((this.camera.fov * Math.PI) / 360)); };
+
+  clear() { for (const x of this.views.values()) x.dispose(); this.views.clear(); for (const m of this.propMeshes.values()) m.removeFromParent(); this.propMeshes.clear(); this.gore.clear(); this.bleeds = []; this.seamHint = null; }
+
+  /** Drain visual events produced by the steps that just ran. */
+  effects(sim: Sim) {
+    for (const f of sim.fx.splice(0)) {
+      const view = f.npc ? this.views.get(f.npc) : undefined;
+      if (f.kind === 'dust') { this.gore.puff(f.at, f.power); this.shake = Math.min(0.05, this.shake + f.power * 0.012); }
+      if (f.kind === 'blood') { this.gore.spray(f.at, f.dir, f.power); if (this.gore.level && f.part) view?.stain(f.part, f.at, 0.045 + f.power * 0.03); this.shake = Math.min(0.05, this.shake + f.power * 0.014); }
+      if (f.kind === 'spurt') {
+        this.gore.spray(f.at, f.dir, f.power); this.gore.spray(f.at, { x: -f.dir.x, y: 0.4, z: -f.dir.z }, f.power * 0.7); this.shake = 0.05;
+        const n = sim.npc(f.npc!), seam = n && (Object.keys(SEAM_CHILD) as SeamId[]).filter((s) => SEAM_CHILD[s] === f.part)[0];
+        if (seam) { this.bleeds.push({ npc: f.npc!, seam, t: 0, next: 0 }); if (this.gore.level && view) { view.stain(SEAM_PARENT[seam], f.at, 0.13); view.stain(SEAM_CHILD[seam], f.at, 0.12); } }
+      }
+    }
+  }
+
+  private syncViews(sim: Sim) {
+    for (const n of sim.npcs) if (!this.views.has(n.id)) { const x = new FighterView(n, this.lib); this.views.set(n.id, x); this.scene.add(x.root); }
+    for (const [id, x] of this.views) if (!sim.npcs.includes(x.npc)) { x.dispose(); this.views.delete(id); this.bleeds = this.bleeds.filter((b) => b.npc !== id); }
+    const live = new Set<string>();
+    for (const l of sim.loose) if (l.kind !== 'limb') { live.add(l.id); if (!this.propMeshes.has(l.id)) { const m = new THREE.Mesh(propGeometry[l.kind]!, this.mats[l.kind]); m.castShadow = m.receiveShadow = true; this.propMeshes.set(l.id, m); this.scene.add(m); } }
+    for (const [id, m] of this.propMeshes) if (!live.has(id)) { m.removeFromParent(); this.propMeshes.delete(id); }
+  }
+  private place(o: THREE.Object3D, l: Loose, a: number) { const t = l.body.translation(), r = l.body.rotation(), p = l.prev; o.position.set(p.p.x, p.p.y, p.p.z).lerp(v.set(t.x, t.y, t.z), a); o.quaternion.set(p.q.x, p.q.y, p.q.z, p.q.w).slerp(q.set(r.x, r.y, r.z, r.w), a); }
+
+  private frameCamera(sim: Sim, dt: number) {
+    const sel = this.selected ? this.views.get(this.selected) : undefined; v.set(0, 0, 0); let k = 0;
+    for (const x of this.views.values()) if (x.npc.conscious || this.views.size < 3) { const g = x.partGroup('pelvis').position, wt = x.npc.rival || x === sel ? 2.4 : 1; v.addScaledVector(g, wt); k += wt; }
+    if (k) v.multiplyScalar(1 / k); else v.set(0, 0.9, 0.6); v.y = 0.5 + v.y * 0.45; v.x = Math.max(-4.5, Math.min(4.5, v.x)); v.z = Math.max(-4.5, Math.min(4.5, v.z));
+    if (sel) { const c = 1 - Math.min(1, Math.max(0, (this.dist - 2.2) / 2.6)); if (c > 0) v.lerp(w.copy(sel.partGroup('head').position).lerp(sel.partGroup('chest').position, Math.min(1, Math.max(0, this.dist - 1.1))), c); }
+    // While something is in the operator's hand the frame holds still, so the drag plane doesn't drift.
+    this.target.lerp(v, 1 - Math.exp(-dt * (sim.grab ? 0.5 : 2.6))); this.shake *= Math.exp(-dt * 9);
+    const cp = Math.cos(this.pitch), d = this.dist; this.camera.position.set(this.target.x + Math.sin(this.yaw) * cp * d, Math.max(0.25, this.target.y + Math.sin(this.pitch) * d), this.target.z + Math.cos(this.yaw) * cp * d);
+    this.camera.position.x += Math.sin(this.t * 71) * this.shake; this.camera.position.y += Math.sin(this.t * 83 + 1) * this.shake; this.camera.lookAt(this.target); this.camera.updateMatrixWorld();
+  }
+
+  frame(sim: Sim, dir: Director, alpha: number, dt: number, simDt: number) {
+    this.t += dt; this.syncViews(sim); this.frameCamera(sim, dt); const cam = this.camera.position; sim.operatorAt = { x: cam.x, y: cam.y, z: cam.z };
+    let closest: FighterView | null = null, big = 0; if (this.tier.closeup) for (const x of this.views.values()) { const s = this.px(x.partGroup('chest').position, 1.8); if (s > big) { big = s; closest = x; } }
+    for (const x of this.views.values()) {
+      const n = x.npc, r = n.rival ? this.views.get(n.rival) : undefined, lk = sim.lookTarget(n), look = r ? r.partGroup('head').position : lk ? w.set(lk.x, lk.y, lk.z) : null;
+      x.sync(alpha, simDt, { anger: dir.peak(n.id).value / 100, talking: n.speaking, look, selected: this.selected === n.id }); x.updateLod(this.px, x === closest, this.tier.lodBias);
+    }
+    for (const l of sim.loose) { const m = this.propMeshes.get(l.id); if (m) this.place(m, l, alpha); }
+    for (const b of this.bleeds) { b.t += simDt; b.next -= simDt; const x = this.views.get(b.npc); if (b.t < 9 && b.next <= 0 && simDt > 0 && x) { b.next = 0.09 + b.t * 0.06; for (const end of ['body', 'limb'] as const) if (end === 'body' || b.t < 2.5) if (x.stump(b.seam, end, v, w)) this.gore.spray(v, w, Math.max(0.1, 0.42 - b.t * 0.05)); } }
+    this.bleeds = this.bleeds.filter((b) => b.t < 9); this.gore.update(simDt);
+    const s = this.selected ? this.views.get(this.selected) : undefined; this.ring.visible = !!s; if (s) { const p = s.partGroup('pelvis').position; this.ring.position.set(p.x, s.npc.groundY + 0.012, p.z); this.ring.scale.setScalar(1 + Math.sin(this.t * 4) * 0.03); }
+    this.marker.visible = false; if (this.seamHint) { const { npc, seam } = this.seamHint, j = npc.rag.joints.get(seam); if (j) { const p = npc.rag.point(j.spec.parent, j.a1); this.marker.visible = true; this.marker.position.set(p.x, p.y, p.z); this.marker.quaternion.copy(this.camera.quaternion); } }
+    this.lamps.forEach((l, i) => { l.rotation.z = Math.sin(this.t * 0.9 + i * 2) * (0.012 + this.shake); });
+    this.drawDebug(sim); this.renderer.render(this.scene, this.camera);
+  }
+  private drawDebug(sim: Sim) {
+    if (!this.debug) { if (this.lines) this.lines.visible = false; return; }
+    if (!this.lines) { this.lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, depthTest: false, transparent: true })); this.lines.frustumCulled = false; this.lines.renderOrder = 10; this.scene.add(this.lines); }
+    const b = sim.world.debugRender(), g = this.lines.geometry; g.dispose(); g.setAttribute('position', new THREE.BufferAttribute(b.vertices, 3)); g.setAttribute('color', new THREE.BufferAttribute(b.colors, 4)); this.lines.visible = true;
+  }
+  /** Screen position of a world point in CSS pixels; null when behind the camera. */
+  project(p: { x: number; y: number; z: number }): { x: number; y: number } | null { v.set(p.x, p.y, p.z).project(this.camera); return v.z > 1 ? null : { x: (v.x * 0.5 + 0.5) * this.w, y: (-v.y * 0.5 + 0.5) * this.h }; }
+  ray(x: number, y: number) { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2((x / this.w) * 2 - 1, -(y / this.h) * 2 + 1), this.camera); return r.ray; }
+  stats() { const i = this.renderer.info; return { calls: i.render.calls, tris: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, scale: this.adaptive.scale, pixelRatio: this.renderer.getPixelRatio(), tier: this.tierId, lods: [...this.views.values()].map((x) => `${x.npc.name}:${x.lod}`) }; }
+}

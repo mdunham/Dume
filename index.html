@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dume</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="description" content="A ragdoll workshop full of people who will not let it go.">
+<meta name="theme-color" content="#0d1012">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dume">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+</head>
+<body>
+<canvas id="view" aria-label="Workshop floor. Drag fighters and props."></canvas>
+<div id="tags" aria-hidden="true"></div>
+<div id="hud" hidden></div>
+<div id="start">
+  <div class="start-in">
+    <h1>DUME</h1>
+    <p class="lede">You run the workshop. They work here. Nobody is happy about it.</p>
+    <button id="go" class="big" disabled>Loading</button>
+    <div class="bar" role="progressbar" aria-label="Loading"><i id="load"></i></div>
+    <p class="note">For adults: swearing, cartoon brutality and limbs that come off. You can turn the blood and the insults down in Settings.</p>
+  </div>
+</div>
+<noscript>Dume needs JavaScript and WebGL.</noscript>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
