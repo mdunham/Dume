@@ -61,7 +61,7 @@ export class Game {
     if (c.px >= c.strokes * SAW_STROKE) { c.strokes++; const at = n.rag.point(j.spec.parent, j.a1), pan = this.pan(at), deep = c.px / SAW_CUT; this.stage.sawStroke(n, seam, at, deep); this.sound.play('saw', { vol: 0.75, pan, rate: 1.25 - deep * 0.3 }); this.sound.play(c.strokes % 2 ? 'squelch' : 'squeeze', { vol: 0.35 + deep * 0.4, pan: -pan * 0.5, delay: 0.05 }); if (deep > 0.35) this.sound.play('crunch', { vol: 0.25 + deep * 0.4, pan, delay: 0.1, rate: 0.8 }); }
     if (c.px < SAW_CUT) return false; this.cuts.delete(k); this.sim.detach(n, seam); return true;
   };
-  private heard(e: SimEvent) { if (this.show && (e.type === 'KNOCKDOWN' || e.type === 'KO' || (e.type === 'HIT' && (e.data.strength ?? 0) > 9))) this.show.jolt(e.type === 'HIT' ? 3 : 8); if (e.type === 'COMBO') this.hud.combo(e.data.name || 'Combo', e.data.count ?? 3); const at = e.data.pos ?? this.sim.npc(e.victim)?.rag.pos('chest'); const side = at ? this.pan(at) : 0; this.film(e); this.sound.event(e, side); this.howl(e, side); if (e.type === 'KO' || e.type === 'DEATH') { if (this.dir.current === null) this.sound.hush(); } if (e.type === 'PROP_HIT' && e.instigator === OPERATOR) this.next(3); if (e.type === 'GRAB_REPEATED') this.next(2); }
+  private heard(e: SimEvent) { if (this.show && (e.type === 'KNOCKDOWN' || e.type === 'KO' || (e.type === 'HIT' && (e.data.strength ?? 0) > 9))) this.show.jolt(e.type === 'HIT' ? 3 : 8); if (e.type === 'COMBO' && !this.show) this.hud.combo(e.data.name || 'Combo', e.data.count ?? 3); const at = e.data.pos ?? this.sim.npc(e.victim)?.rag.pos('chest'); const side = at ? this.pan(at) : 0; this.film(e); this.sound.event(e, side); this.howl(e, side); if (e.type === 'KO' || e.type === 'DEATH') { if (this.dir.current === null) this.sound.hush(); } if (e.type === 'PROP_HIT' && e.instigator === OPERATOR) this.next(3); if (e.type === 'GRAB_REPEATED') this.next(2); }
   /** Tell the camera which way a blow went, and keep it off the big moments while the player's hands are full. */
   private film(e: SimEvent) { const a = this.sim.npc(e.instigator)?.rag.pos('pelvis'), b = this.sim.npc(e.victim)?.rag.pos('pelvis'); this.stage.shot.hear(e, a && b && a !== b ? new THREE.Vector3(b.x - a.x, 0, b.z - a.z).normalize() : null, !!this.sim.grab || !!this.sim.piloted || this.input.active > 0 || this.paused); }
   /** Losing a limb, dying awake, getting stabbed, bitten or thrown off something is worth a scream. */
@@ -75,10 +75,12 @@ export class Game {
   private next(done: number) { if (this.hint < 0 || done < this.hint) return; this.hint = done + 1; this.hintT = 0; if (this.hint >= HINTS.length) { this.hint = -1; this.s.seenHints = true; saveSettings(this.s); } }
 
   // ---- the title screen: strangers brawling, silently, until someone clocks in ----
+  /** Nothing moves on the title for people who asked for less motion, or pressed pause. */
+  hold = false; private get still() { return !this.running && (this.hold || !this.show); }
   private show: { t: number; idle: number; n: number; jolt: (hard: number) => void; quip: (c: Caption | null, name: string, accent: string) => void } | null = null;
   attract(jolt: (hard: number) => void, quip: (c: Caption | null, name: string, accent: string) => void) { this.show = { t: 0, idle: 0, n: 0, jolt, quip }; this.stage.aside = this.stage.asideTo = 1; this.bout(); }
   private bout() { const CARD = [['boone', 'vic'], ['mara', 'dusty'], ['roz', 'len'], ['vic', 'mara'], ['dusty', 'boone'], ['len', 'roz']], x = this.show!; this.reset(CARD[(x.n++ + Math.floor(Math.random() * (x.n === 1 ? 6 : 1))) % 6]!); x.t = x.idle = 0; this.stage.dist = 4.5; const [a, b] = this.sim.npcs; if (a && b) this.sim.startFight(a, b); }
-  private host(dt: number) { const x = this.show!; x.t += dt; x.idle = this.sim.activeFights.length ? 0 : x.idle + dt; if (x.idle > 5 || x.t > 50) this.bout(); const c = this.dir.current, p = c && profileById(c.profileId); x.quip(c, c?.name ?? '', p?.look.accent ?? ''); }
+  private host(dt: number) { const x = this.show!; if (this.hold) return; x.t += dt; x.idle = this.sim.activeFights.length ? 0 : x.idle + dt; if (x.idle > 5 || x.t > 50) this.bout(); const c = this.dir.current, p = c && profileById(c.profileId); x.quip(c, c?.name ?? '', p?.look.accent ?? ''); }
 
   begin() { if (this.show) { this.show = null; this.stage.home(); this.reset(['mara', 'vic']); } this.running = true; this.input.enabled = true; void this.cast(); if (!this.s.seenHints) this.hint = 0; }
   spawn = (p: FighterProfile) => { const n = this.sim.spawn(p); if (VOICES[p.id]) void this.sound.cast(p.id, voiceUrl(p.id)); if (n) this.pick(n.id); };
@@ -132,11 +134,11 @@ export class Game {
     addEventListener('keyup', (e) => this.held.delete(e.key.toLowerCase())); addEventListener('blur', () => { this.held.clear(); this.stick.x = this.stick.y = 0; });
   }
 
-  private tick() { const t = performance.now(); this.sim.step(); this.dir.update(DT); const p = this.perf.step; p.push(performance.now() - t); if (p.length > 4000) p.splice(0, 2000); this.perf.ticks++; }
+  private tick() { if (this.perf.ticks % 30 === 0) this.sim.operatorAt = this.stage.stand; const t = performance.now(); this.sim.step(); this.dir.update(DT); const p = this.perf.step; p.push(performance.now() - t); if (p.length > 4000) p.splice(0, 2000); this.perf.ticks++; }
   /** One display frame. ms is real time since the last one. */
   frame(ms: number) {
     const c0 = performance.now(), dt = Math.min(0.1, ms / 1000); this.input.tick(); this.steer();
-    const rate = this.paused ? 0 : (this.slow ? 0.2 : 1) * this.stage.shot.rate(dt); this.acc += dt * rate; this.perf.dropped += Math.floor((Math.max(0, ms / 1000 - dt) * rate) / DT);
+    const rate = this.paused || this.still ? 0 : (this.slow ? 0.2 : 1) * this.stage.shot.rate(dt); this.acc += dt * rate; this.perf.dropped += Math.floor((Math.max(0, ms / 1000 - dt) * rate) / DT);
     // At most four ticks a frame: a phone that can't keep up slows down a little instead of spiralling.
     let n = 0; while (this.acc >= DT && n < 4) { this.acc -= DT; this.tick(); n++; } if (this.acc >= DT) { this.perf.dropped += Math.floor(this.acc / DT); this.acc %= DT; }
     if (this.paused) this.acc = 0; this.picked = this.picked.filter((id) => this.sim.npc(id));

@@ -38,10 +38,11 @@ async function boot() {
   let last = performance.now(), lost = false; const loop = (t: number) => { requestAnimationFrame(loop); if (document.hidden || lost) { last = t; return; } const ms = Math.max(0.1, t - last); last = t; stage.sampleFrame(ms); game.frame(ms); }; requestAnimationFrame(loop);
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; game.input.cancelAll(); }); canvas.addEventListener('webglcontextrestored', () => { lost = false; });
   document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { sound.hush(); sound.suspend(); } else sound.unlock(); });
-  addEventListener('pointerup', () => sound.unlock(), { capture: true });
+  addEventListener('pointerup', () => { if (game.running) sound.unlock(); }, { capture: true });
   const pwa = registerPwa(game, (t) => { $('offline').textContent = t; }); go.disabled = false; label.textContent = 'Clock in';
   // Someone is always already fighting when you turn up.
   const loose = $('loose'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let said = -1; if (!calm) game.attract((hard) => loose.animate([{ transform: 'rotate(21deg)' }, { transform: `rotate(${21 + hard}deg)` }, { transform: `rotate(${21 - hard * 0.6}deg)` }, { transform: `rotate(${21 + hard * 0.3}deg)` }, { transform: 'rotate(21deg)' }], { duration: 900, easing: 'ease-in-out' }), (c, name, accent) => { const k = c?.key ?? 0; if (k === said) return; said = k; quip.classList.toggle('on', !!c); if (c) { const b = document.createElement('b'); b.textContent = name; b.style.color = accent; quip.replaceChildren(b, c.text); } });
+  const still = $<HTMLButtonElement>('still'); still.hidden = calm; still.addEventListener('click', () => { game.hold = !game.hold; still.textContent = game.hold ? 'Resume' : 'Pause'; still.setAttribute('aria-label', game.hold ? 'Resume the background fight' : 'Pause the background fight'); });
   document.documentElement.classList.replace('booting', 'ready');
   const open = () => { sound.unlock(); $('start').hidden = true; $('hud').hidden = false; game.begin(); pwa.started(); }; go.addEventListener('click', open, { once: true });
   if (import.meta.env.DEV || params.has('debug')) (window as unknown as Record<string, unknown>).__dume = { game, stage, ROSTER, voices: VOICES };

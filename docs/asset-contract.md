@@ -6,7 +6,7 @@ Every fighter loads through the same importer (`src/render/fighter.ts`). A file 
 
 | File | Budget |
 |---|---|
-| `fight.glb` | 7–11k triangles, plus a far index of about a quarter of that, 1.5 MB |
+| `fight.glb` | 7–11k triangles, plus a far index of about a quarter of that, about 1 MB after `scripts/cast/pack.mjs` |
 | `portrait.webp` | 112 px square |
 
 Both are cached for offline play. Portraits are renders of the model: `node scripts/browser/models.mjs <dir> --portraits`.

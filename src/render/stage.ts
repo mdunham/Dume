@@ -56,7 +56,9 @@ export class Stage {
   aside = 0; asideTo = 0;
   private lean(dt: number) { if (!this.aside && !this.asideTo) return; this.aside += (this.asideTo - this.aside) * (1 - Math.exp(-dt * 4)); if (Math.abs(this.aside - this.asideTo) < 0.004) this.aside = this.asideTo; if (!this.aside) { this.camera.clearViewOffset(); return; } const up = this.w < this.h * 0.9; this.camera.setViewOffset(this.w, this.h, up ? 0 : -this.w * 0.2 * this.aside, up ? this.h * 0.235 * this.aside : 0, this.w, this.h); }
   /** Back to where a new shift starts. */
-  home() { this.yaw = Math.PI - 0.42; this.pitch = 0.3; this.dist = 5.3; this.asideTo = 0; }
+  home() { this.yaw = Math.PI - 0.42; this.pitch = 0.3; this.dist = 5.3; this.asideTo = this.fit = this.close = this.low = this.drift = 0; this.target.set(0, 0.95, 0.6); }
+  /** Where the player is standing, near enough. Without shake or beats and on a coarse grid, because people in the simulation look at it. */
+  get stand() { const c = Math.cos(this.pitch) * this.dist, r = (x: number) => Math.round(x * 2) / 2; return { x: r(this.target.x + Math.sin(this.yaw) * c), y: r(this.target.y + Math.sin(this.pitch) * this.dist), z: r(this.target.z + Math.cos(this.yaw) * c) }; }
   /** Feed real frame times; only the 3D buffer changes size, the HUD is DOM and stays sharp. */
   sampleFrame(ms: number) { if (this.adaptive.push(ms)) this.applyScale(); }
 
@@ -131,6 +133,7 @@ export class Stage {
     if (sim.dog && !this.dog) { this.dog = this.kennel ??= new DogView(); this.dog.wash(); this.scene.add(this.dog.root); } else if (!sim.dog && this.dog) { this.dog.root.removeFromParent(); this.dog = null; }
     const live = new Set<string>();
     for (const l of sim.loose) if (l.kind !== 'limb') { live.add(l.id); if (!this.propMeshes.has(l.id)) { const m = new THREE.Mesh(propGeometry[l.kind]!, this.mats[l.kind]); m.castShadow = m.receiveShadow = true; this.propMeshes.set(l.id, m); this.scene.add(m); } }
+    for (const id of this.falls.keys()) if (!sim.loose.some((l) => l.id === id)) this.falls.delete(id);
     for (const [id, m] of this.propMeshes) if (!live.has(id)) { m.removeFromParent(); this.propMeshes.delete(id); }
   }
   private place(o: THREE.Object3D, l: Loose, a: number) { const t = l.body.translation(), r = l.body.rotation(), p = l.prev; o.position.set(p.p.x, p.p.y, p.p.z).lerp(v.set(t.x, t.y, t.z), a); o.quaternion.set(p.q.x, p.q.y, p.q.z, p.q.w).slerp(q.set(r.x, r.y, r.z, r.w), a); }
@@ -171,7 +174,7 @@ export class Stage {
     this.low += ((a && b && auto && this.pitch > 0.12 && this.pitch < 0.6 ? 0.13 : 0) - this.low) * (1 - Math.exp(-dt * 1.2));
     const cp = Math.cos(this.pitch), base = this.dist > 3 ? this.dist * (1 - this.close * 0.34) : this.dist;
     // Back off far enough to keep everyone who is awake in frame. Zooming in past 3 m turns this off.
-    let need = 0; if (this.dist > 3) { const th = Math.tan((this.camera.fov * Math.PI) / 360) * Math.min(1.5, this.camera.aspect) * 0.86, sx = Math.cos(this.yaw), sz = -Math.sin(this.yaw), fx = Math.sin(this.yaw), fz = Math.cos(this.yaw); for (const x of this.views.values()) if (x.npc.conscious) { const g = x.partGroup('chest').position, dx = g.x - this.target.x, dz = g.z - this.target.z; need = Math.max(need, (Math.abs(dx * sx + dz * sz) + 0.35) / th + (dx * fx + dz * fz) * cp); } if (this.dog && sim.dog && sim.dog.state !== 'leave') { const g = this.dog.at, dx = g.x - this.target.x, dz = g.z - this.target.z; need = Math.max(need, (Math.abs(dx * sx + dz * sz) + 0.3) / th + (dx * fx + dz * fz) * cp); } need = Math.min(need, 14) * (1 - 0.75 * shot.m); }
+    let need = 0; if (this.dist > 3) { const th = Math.tan((this.camera.fov * Math.PI) / 360) * Math.min(1.5, this.camera.aspect) * 0.86, sx = Math.cos(this.yaw), sz = -Math.sin(this.yaw), fx = Math.sin(this.yaw), fz = Math.cos(this.yaw); for (const x of this.views.values()) if (x.npc.conscious) { const g = x.partGroup('chest').position, dx = g.x - this.target.x, dz = g.z - this.target.z; need = Math.max(need, (Math.abs(dx * sx + dz * sz) + 0.35) / th + (dx * fx + dz * fz) * cp); } if (this.dog && sim.dog && sim.dog.state !== 'leave') { const g = this.dog.at, dx = g.x - this.target.x, dz = g.z - this.target.z; need = Math.max(need, (Math.abs(dx * sx + dz * sz) + 0.3) / th + (dx * fx + dz * fz) * cp); } need = Math.min(need, this.camera.aspect < 0.8 ? 26 : 14) * (1 - 0.75 * shot.m); }
     this.fit += (Math.max(0, need - base) - this.fit) * (1 - Math.exp(-dt * (sim.grab ? 0.6 : shot.m > 0.1 ? 4 : 2)));
     this.place3(Math.max(1.6, (base + this.fit) * (1 - shot.push)), Math.max(0.05, this.pitch - this.low - shot.dip), this.yaw + shot.swing, sim.grab ? 0 : 1);
   }
@@ -181,7 +184,7 @@ export class Stage {
   }
 
   frame(sim: Sim, dir: Director, alpha: number, dt: number, simDt: number) {
-    this.t += dt; this.lean(dt); this.syncViews(sim); this.frameCamera(sim, dt); const cam = this.camera.position; sim.operatorAt = { x: cam.x, y: cam.y, z: cam.z };
+    this.t += dt; this.lean(dt); this.syncViews(sim); this.frameCamera(sim, dt); const cam = this.camera.position;
     for (const x of this.views.values()) {
       const n = x.npc, foe = n.pilot ? n.focus : n.rival, r = foe ? this.views.get(foe) : undefined, lk = sim.lookTarget(n), look = r ? r.partGroup('head').position : lk ? w.set(lk.x, lk.y, lk.z) : null;
       x.sync(alpha, simDt, { anger: dir.peak(n.id).value / 100, talking: n.speaking, look, selected: this.selected === n.id }); x.updateLod(this.px, this.tier.lodBias);

@@ -109,7 +109,7 @@ export class Hud {
     if (!!p !== t.on) { t.on = !!p; t.el.style.visibility = p ? '' : 'hidden'; } if (!p) return; t.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; const w = (Math.round(anger / 6.25) / 16).toFixed(3); if (w !== t.w) { t.w = w; t.bar.style.transform = `scaleX(${w})`; } const c = `tag${out ? ' out' : ''}${picked ? ' picked' : ''}`; if (c !== t.c) { t.c = c; t.el.className = c; }
   }
   /** Instance ids start over after a reset, so nothing keyed on them may survive one. */
-  reset() { this.pruneTags(new Set()); delete this.last.card; }
+  reset() { clearTimeout(this.comboT); this.q('#combo').classList.remove('on'); this.pruneTags(new Set()); delete this.last.card; }
   pruneTags(ids: Set<string>) { for (const [id, t] of this.tags) if (!ids.has(id)) { t.el.remove(); this.tags.delete(id); } }
   debug(t: string | null) { const d = this.q('#dbg'); if (d.hidden === !!t) d.hidden = !t; if (t) d.textContent = t; }
 }

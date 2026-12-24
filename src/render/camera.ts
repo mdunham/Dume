@@ -41,8 +41,9 @@ export class CameraOperator {
 
   /** How fast the world should run this frame. */
   rate(dt: number) {
-    if (this.steady) return 1; if (this.stop > 0) { this.stop -= dt; return 0.04; }
-    const b = this.beat; if (!b || b.rate >= 1) return 1; const x = b.age / b.dur, k = ease(x / 0.06) * (1 - ease((x - 0.55) / 0.4)); return 1 + (b.rate - 1) * k;
+    if (this.steady) return 1; const b = this.beat; let r = 1; if (b && b.rate < 1) { const x = b.age / b.dur; r = 1 + (b.rate - 1) * ease(x / 0.06) * (1 - ease((x - 0.55) / 0.4)); }
+    // Only the part of the frame that is still held stands still, so a slow phone doesn't hold every punch for longer.
+    const held = Math.min(dt, this.stop); if (held <= 0) return r; this.stop -= held; return (held * 0.04 + (dt - held) * r) / dt;
   }
   get slowing() { const b = this.beat; return !!b && b.rate < 0.6 && b.age < b.dur * 0.7; }
 
